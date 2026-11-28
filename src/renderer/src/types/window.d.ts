@@ -3,7 +3,7 @@ import { Nodo, ResultadoImportacion } from './nodo';
 import type { NotaRapida } from './notasRapidas';
 import type { CalendarioVisible, EstadoCalendarioGoogle, EventoOtroCalendario } from './calendarioGoogle';
 import type { CopiaEnDrive, EstadoCopiaSeguridad, OrigenCopia } from './copiaSeguridad';
-import type { Evento, CrearEventoInput, ListarEventosInput, ModificarEventoInput } from './eventos';
+import type { Evento, CrearEventoInput, ListarEventosInput, ModificarEventoInput, ItemAgenda } from './eventos';
 import type { Categoria, CrearCategoriaInput, ListarCategoriasInput, ModificarCategoriaInput } from './categorias';
 import type { HorarioCursado, CrearHorarioInput, ListarHorariosInput, ModificarHorarioInput } from './horarios';
 import type { Perfil } from './perfil';
@@ -12,7 +12,7 @@ import type {
   EliminarMetaInput, CopiarMetasInput, EstadisticasMetasInput,
 } from './metas';
 import type { PeriodoEstadisticas, ResumenCuestionarios, ResumenFlashcards, ResumenMaterial, ResumenProyecto, ResumenSesiones } from './estadisticas';
-import type { Deck, Flashcard, FlashcardPendiente, RepeticionMaterial } from './flashcards';
+import type { Deck, Flashcard, FlashcardPendiente, RepasoMazo, RepeticionMaterial } from './flashcards';
 import type { Notificacion } from './notificaciones';
 import type {
   Proyecto,
@@ -115,7 +115,7 @@ declare global {
 
       // Gestion de perfil
       obtenerPerfil: (datos: { id: number }) => Promise<Perfil>;
-      modificarPerfil: (datos: { id: number; nombre: string; apellido: string; email: string }) => Promise<Perfil>;
+      modificarPerfil: (datos: { id: number; nombre: string; apellido: string; apodo?: string; email: string }) => Promise<Perfil>;
       cambiarPasswordActual: (datos: { id: number; passwordActual: string; passwordNueva: string }) => Promise<void>;
       eliminarUsuario: (datos: { id: number }) => Promise<void>;
       obtenerFotoPerfil: (datos: { id: number }) => Promise<string | null>;
@@ -130,11 +130,12 @@ declare global {
       listarEventos: (datos: ListarEventosInput) => Promise<Evento[]>;
       modificarEvento: (datos: ModificarEventoInput) => Promise<Evento>;
       eliminarEvento: (datos: { id: number; usuarioId: number }) => Promise<{ ok: boolean }>;
+      agendaEventos: (datos: { usuarioId: number; desde: string; hasta: string }) => Promise<ItemAgenda[]>;
 
       // Gestion de categorias
       listarCategorias(d: { usuarioId: number; idProyecto?: number | null }): Promise<Categoria[]>;
       crearCategoria(d: { usuarioId: number; idProyecto?: number | null; nombre: string }): Promise<Categoria>;
-      modificarCategoria(d: { usuarioId: number; id: number; nombre: string }): Promise<Categoria>;
+      modificarCategoria(d: { usuarioId: number; id: number; nombre?: string; tono?: number | null }): Promise<Categoria>;
       eliminarCategoria(d: { usuarioId: number; id: number }): Promise<{ ok: true }>;
 
       // Gestion de horarios
@@ -161,7 +162,7 @@ declare global {
       alSonarNotificacion: (escuchar: () => void) => () => void;
 
       // Enlaces externos
-      abrirEnlace: (datos: { enlace: 'github-dana' | 'github-caro' | 'github-ludmila' | 'correo' }) => Promise<void>;
+      abrirEnlace: (datos: { enlace: 'github-dana' | 'github-alba' | 'github-caro' | 'github-ludmila' }) => Promise<void>;
 
       // Gestion de flashcards
       crearDeck: (datos: { usuarioId: number; nombre: string; descripcion?: string; materiaAsociada?: string }) => Promise<Deck>;
@@ -175,7 +176,11 @@ declare global {
       listarFlashcardsPendientes: (usuarioId: number) => Promise<FlashcardPendiente[]>;
       registrarRevision: (datos: { usuarioId: number; flashcardId: number; dificultad: 'dificil' | 'intermedio' | 'facil' }) => Promise<FlashcardPendiente>;
       listarRepeticionesMaterial: (usuarioId: number) => Promise<RepeticionMaterial[]>;
-      guardarRepeticionMaterial: (datos: { usuarioId: number; nodoId: number; intervaloDias: 1 | 3 | 7 | 14 }) => Promise<RepeticionMaterial>;
+      guardarRepeticionMaterial: (datos: { usuarioId: number; nodoId: number; intervaloDias: 1 | 3 | 7 | 14; proximaRevision?: string }) => Promise<RepeticionMaterial>;
+      pausarRepaso: (datos: { usuarioId: number; tipo: 'material' | 'mazo'; id: number; pausado: boolean; proximaRevision?: string; hasta?: string | null }) => Promise<void>;
+      fijarLimiteMazo: (datos: { usuarioId: number; deckId: number; hasta: string | null }) => Promise<void>;
+      marcarMaterialRepasado: (datos: { usuarioId: number; nodoId: number }) => Promise<string | Date>;
+      listarRepasoMazos: (usuarioId: number) => Promise<RepasoMazo[]>;
 
       // Gestion de proyectos
       crearProyecto: (datos: CrearProyectoDatos) => Promise<Proyecto>;
@@ -258,6 +263,8 @@ declare global {
       alProgresoDictado: (escuchar: (avance: number) => void) => () => void;
       // Bienestar (avisos si planificás o estudiás demasiado)
       bienestarActivo: (datos: { usuarioId: number }) => Promise<boolean>;
+      // Antes de crear sesiones: recomendaciones si algún día pasa de 6 u 8 horas planificadas (vacío si está bien).
+      avisoBienestarAlPlanificar: (datos: { usuarioId: number; sesiones: { fecha: string; duracion: number }[] }) => Promise<string[]>;
 
       // Notas rápidas (post-its) de una carpeta
       listarNotasRapidas: (datos: { usuarioId: number; idNodo: number }) => Promise<NotaRapida[]>;
@@ -276,6 +283,8 @@ declare global {
       listarCalendariosGoogle: () => Promise<CalendarioVisible[]>;
       elegirCalendariosGoogle: (datos: { ids: string[] }) => Promise<EstadoCalendarioGoogle>;
       eventosOtrosCalendarios: (datos: { desde: string; hasta: string }) => Promise<EventoOtroCalendario[]>;
+      actualizarCalendarioGoogle: () => Promise<void>;
+      coloresCalendarioGoogle: (datos: { tonos: string[]; material: string; metas: string }) => Promise<void>;
       abrirEventoGoogle: (datos: { id: string }) => Promise<void>;
       estadoCopiaSeguridad: () => Promise<EstadoCopiaSeguridad>;
       configurarCopiaSeguridad: (datos: { automatica: boolean }) => Promise<EstadoCopiaSeguridad>;
@@ -285,7 +294,7 @@ declare global {
       copiasEnDrive: () => Promise<CopiaEnDrive[]>;
       elegirArchivoCopia: () => Promise<{ nombre: string } | null>;
       restaurarCopia: (datos: { origen: OrigenCopia; password: string; desdeInicio: boolean }) => Promise<{ fecha: string }>;
-      reiniciarSyntra: () => Promise<void>;
+      reiniciarSyntra: () => Promise<{ recargar: boolean }>;
       cambiarBienestar: (datos: { usuarioId: number; activo: boolean }) => Promise<boolean>;
     };
   }

@@ -5,4 +5,5 @@ export const eventosApi = {
   crearEvento: (datos: unknown) => ipcRenderer.invoke('eventos:crear', datos),
   modificarEvento: (datos: unknown) => ipcRenderer.invoke('eventos:modificar', datos),
   eliminarEvento: (datos: unknown) => ipcRenderer.invoke('eventos:eliminar', datos),
+  agendaEventos: (datos: unknown) => ipcRenderer.invoke('eventos:agenda', datos),
 };

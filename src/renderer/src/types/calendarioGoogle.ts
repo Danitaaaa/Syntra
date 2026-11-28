@@ -35,5 +35,7 @@ export interface EventoOtroCalendario {
   todoElDia: boolean;
   lugar: string | null;
   calendario: string;
+  idCalendario: string;
   color: string | null;
+  deGmail: boolean; // lo creó Gmail (vuelos, reservas)
 }

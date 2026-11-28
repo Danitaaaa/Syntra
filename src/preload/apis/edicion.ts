@@ -7,6 +7,7 @@ export const edicionApi = {
     consultarEdicion: (clave: unknown) => ipcRenderer.invoke('edicion:consultar', clave),
     listarConflictos: (datos: unknown) => ipcRenderer.invoke('edicion:listarConflictos', datos),
     obtenerConflicto: (clave: unknown) => ipcRenderer.invoke('edicion:obtenerConflicto', clave),
+    tomarConflicto: (clave: unknown) => ipcRenderer.invoke('edicion:tomarConflicto', clave),
     resolverConflicto: (datos: unknown) => ipcRenderer.invoke('edicion:resolverConflicto', datos),
     claveEdicion: (datos: { entidad: 'archivo' | 'evento' | 'meta'; id: number }) => ipcRenderer.invoke('edicion:clave', datos),
     iniciarSincronizacion: (datos: { idUsuario: number }) => ipcRenderer.invoke('sincronizacion:iniciar', datos),

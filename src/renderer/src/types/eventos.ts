@@ -57,3 +57,15 @@ export interface ListarEventosInput {
   desde?: string;
   hasta?: string;
 }
+// Lo que el Calendario muestra además de los eventos (espejo de ItemAgenda del main).
+export type GrupoAgenda = 'clases' | 'sesiones' | 'material' | 'metas';
+
+export interface ItemAgenda {
+  clave: string;
+  grupo: GrupoAgenda;
+  id: number;
+  titulo: string;
+  inicio: string; // ISO, o AAAA-MM-DD si es de todo el día
+  fin: string;
+  todoElDia: boolean;
+}

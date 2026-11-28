@@ -23,7 +23,7 @@ const NOMBRES_PROVEEDOR: Record<string, string> = {
   azure: 'GptMini (Azure)',
   luna: 'Luna (Azure)', // materiales guardados antes del cambio a GptMini
   gemini: 'Gemini',
-  gemma: 'Gemma (sin internet)',
+  gemma: 'Gemma, la IA local (puede ser menos precisa)',
 };
 export const nombreProveedorIA = (proveedor: string) => NOMBRES_PROVEEDOR[proveedor] ?? proveedor;
 
@@ -156,6 +156,8 @@ export interface MaterialIAApi {
   responderCuestionario(datos: { idMaterialIA: number; respuestas: RespuestaUsuario[] }): Promise<ResultadoCuestionario>;
   listarIntentosCuestionario(datos: { idMaterialIA: number }): Promise<IntentoCuestionario[]>;
   // Guarda un mapa mental editado (se valida en el main con el mismo esquema que usa la IA).
+  // Mapa mental a mano (sin IA): se crea con la idea central y se abre en el editor.
+  crearMapaMental(): Promise<MaterialIA>;
   editarMapaMental(datos: { idMaterialIA: number; contenido: MapaMental }): Promise<MaterialIA>;
   // Resúmenes como documento editable que se guarda como Word en Material › "Resúmenes".
   generarResumenDocumento(datos: { trabajoId: string; idArchivo: number; indicaciones?: string }): Promise<RespuestaResumenDocumento>;
@@ -163,4 +165,11 @@ export interface MaterialIAApi {
   // De la API general de IA (cola): los que usa el front de Material con IA.
   cancelar(idTrabajo: string): Promise<boolean>;
   onProgreso(callback: (progreso: ProgresoIA) => void): () => void;
+  estadoOllama(): Promise<{ corriendo: boolean; modeloInstalado: boolean }>;
+  iaLocalActiva(): Promise<boolean>;
+  onPreguntarIALocal(callback: (pedido: { id: string }) => void): () => void;
+  responderIALocal(datos: { id: string; usar: boolean }): Promise<void>;
+  cambiarIaLocal(usarLocal: boolean): Promise<boolean>;
+  onLeerEscaneado(callback: (pedido: { id: string; nombre: string; datos: Uint8Array; modo: 'imagenes' | 'texto' }) => void): () => void;
+  responderEscaneado(datos: { id: string; resultado: { texto: string } | { imagenes: string[] } | { error: string } }): Promise<void>;
 }

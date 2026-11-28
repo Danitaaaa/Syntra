@@ -69,6 +69,8 @@ export interface SesionEstudio {
   contenido: string;
   idArchivo: number | null;
   idDeck: number | null;
+  // Mapas mentales y cuestionarios generados con IA para la sesión.
+  materialesIA: { idMaterialIA: number; tipo: 'resumen' | 'cuestionario' | 'mapaMental'; titulo: string }[];
 }
 
 export interface OpcionesSesionEstudio {
@@ -113,6 +115,7 @@ export interface CrearSesionEstudioEntrada {
   recibirNotificacion: boolean;
   metas: string[];
   idDeck?: number | null;
+  idsMaterialIA?: number[];
 }
 
 export interface ModificarSesionEstudioEntrada {
@@ -127,6 +130,7 @@ export interface ModificarSesionEstudioEntrada {
   descansoCortoMin?: number;
   descansoLargoMin?: number;
   idDeck?: number | null;
+  idsMaterialIA?: number[];
   idsMetodosEstudio?: number[];
 }
 

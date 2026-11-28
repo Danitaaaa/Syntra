@@ -9,4 +9,8 @@ export const repeticionEspaciadaApi = {
     ipcRenderer.invoke('repeticionEspaciada:listarMaterial', usuarioId),
   guardarRepeticionMaterial: (datos: unknown) =>
     ipcRenderer.invoke('repeticionEspaciada:guardarMaterial', datos),
+  pausarRepaso: (datos: unknown) => ipcRenderer.invoke('repeticionEspaciada:pausar', datos),
+  marcarMaterialRepasado: (datos: unknown) => ipcRenderer.invoke('repeticionEspaciada:materialRepasado', datos),
+  listarRepasoMazos: (usuarioId: number) => ipcRenderer.invoke('repeticionEspaciada:listarMazos', usuarioId),
+  fijarLimiteMazo: (datos: unknown) => ipcRenderer.invoke('repeticionEspaciada:limiteMazo', datos),
 };

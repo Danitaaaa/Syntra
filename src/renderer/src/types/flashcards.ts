@@ -33,4 +33,14 @@ export interface RepeticionMaterial {
   nombre: string;
   intervaloDias: number;
   proximaRevision: string | Date;
+  pausada: boolean;
+}
+
+export interface RepasoMazo {
+  deckId: number;
+  nombre: string;
+  cantidad: number;
+  proximaRevision: string | Date | null;
+  pausado: boolean; // repasado: se marcó así o pasó la fecha límite
+  hasta: string | null; // fecha límite (AAAA-MM-DD)
 }

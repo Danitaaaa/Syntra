@@ -5,6 +5,7 @@ export interface Categoria {
   usuarioId: number | null;
   idProyecto: number | null;
   nombre: string;
+  tono: number | null; // tono de la paleta (0-5); null = automático (sale del nombre)
   // Solo al listar sin proyecto: nombre del proyecto al que pertenece (para agrupar/filtrar).
   nombreProyecto?: string | null;
 }
@@ -19,7 +20,8 @@ export interface CrearCategoriaInput {
 export interface ModificarCategoriaInput {
   usuarioId: number;
   id: number;
-  nombre: string;
+  nombre?: string;
+  tono?: number | null;
 }
 
 export interface EliminarCategoriaInput {
