@@ -37,7 +37,7 @@ export function VerificarCodigoPage() {
                             Creaste tu cuenta con: {email}
                         </p>
                         <Input
-                            placeholder="Código"
+                            placeholder="Código" aria-label="Código de verificación"
                             value={codigo}
                             onChange={e => setCodigo(e.target.value)}
                         />

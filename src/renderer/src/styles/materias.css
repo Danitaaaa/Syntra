@@ -55,7 +55,7 @@
 }
 
 .materias-pestana--activa { border-bottom-color: var(--color-primary); color: var(--color-text); font-weight: 700; }
-.materias-pestana--agregar { color: var(--color-primary); }
+.materias-pestana--agregar { color: var(--color-primary-text); }
 
 /* Tarjeta de la formación */
 .materias-resumen,
@@ -84,7 +84,7 @@
   height: 52px;
   border-radius: var(--radio-md);
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .materias-etiqueta {
@@ -92,7 +92,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--color-frost-suave);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -109,7 +109,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
 }
 
@@ -128,7 +128,7 @@
   cursor: pointer;
 }
 
-.materias-icono:hover { background: var(--color-frost-suave); color: var(--color-primary); }
+.materias-icono:hover { background: var(--color-frost-suave); color: var(--color-primary-text); }
 
 /* Estados: pastilla en la tarjeta y opciones del modal */
 .materias-pildora { align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 0.8125rem; }
@@ -227,7 +227,7 @@
 
 .materias-paso--actual { color: var(--color-text); font-weight: 700; }
 .materias-paso--actual span { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-white); }
-.materias-paso--hecho { color: var(--color-success); }
+.materias-paso--hecho { color: var(--color-success-text); }
 .materias-paso--hecho span { border-color: transparent; background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); }
 
 /* Revisión del plan */
@@ -397,7 +397,7 @@
 /* Estados: pastilla en formularios, revisión del plan y modal de materia (colores originales). */
 .materias-estado--aprobada { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: color-mix(in srgb, var(--color-success) 75%, var(--color-text)); }
 .materias-estado--regular { background: color-mix(in srgb, var(--color-warning) 20%, var(--color-surface)); color: color-mix(in srgb, var(--color-warning) 55%, var(--color-text)); }
-.materias-estado--cursando { background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)); color: var(--color-primary); }
+.materias-estado--cursando { background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)); color: var(--color-primary-text); }
 .materias-estado--libre { background: var(--color-frost-suave); color: var(--color-steel); }
 .materias-estado--no_cursada { background: transparent; color: var(--color-text-secondary); border: 1px dashed var(--color-frost-blue); }
 
@@ -540,7 +540,7 @@
   border-radius: 999px;
   background: var(--color-surface);
   font: inherit;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
 }
 
@@ -597,7 +597,7 @@
 }
 
 .plan-ia-ayuda__cabecera span:first-child {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -619,7 +619,7 @@
   height: 30px;
   border-radius: 50%;
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .plan-ia-ayuda__opciones {
@@ -707,7 +707,7 @@
   background: transparent;
   font: inherit;
   font-size: 0.8125rem;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
 }
 .materias-recursar:hover { border-color: var(--color-primary); }
@@ -736,7 +736,7 @@
 .cuatris-receso input {
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);

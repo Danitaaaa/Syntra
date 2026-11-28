@@ -40,7 +40,7 @@
 }
 
 .tareas-ruta button:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: underline;
 }
 
@@ -51,7 +51,7 @@
   border: 1.5px solid var(--color-primary);
   border-radius: 999px;
   background: var(--tareas-superficie);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -178,7 +178,7 @@
 
 .tareas-filtro--activo {
   border: 1.5px solid var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -315,7 +315,7 @@
 }
 
 .tarea-columna__hechas button:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: underline;
 }
 
@@ -336,7 +336,7 @@
 .tarea-zona-soltar--activa {
   border-color: var(--color-primary);
   background: var(--tareas-soltar-fondo);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 700;
 }
 
@@ -438,7 +438,7 @@ button.tarea-tarjeta__titulo {
 }
 
 button.tarea-tarjeta__titulo:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .tarea-tarjeta__meta {
@@ -588,7 +588,7 @@ button.tarea-tarjeta__titulo:hover {
 .tarea-campo textarea,
 .tarea-campo select {
   padding: 9px 11px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text-primary);

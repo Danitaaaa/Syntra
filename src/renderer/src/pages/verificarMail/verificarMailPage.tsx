@@ -48,7 +48,7 @@ export function VerificarMailPage() {
                         </p>
 
                         <Input
-                            placeholder="Código"
+                            placeholder="Código" aria-label="Código de verificación"
                             value={codigo}
                             onChange={e => setCodigo(e.target.value)}
                         />

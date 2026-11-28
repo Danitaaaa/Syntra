@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Pencil } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
 import { CartelError } from '../../components/comunes/cartelError';
 import { MapaMentalDibujo } from '../../components/ia/mapaMentalDibujo';
@@ -16,7 +16,8 @@ export function MapaMentalIAPage() {
   const idMaterialIA = Number(useParams().id);
   const [material, setMaterial] = useState<MaterialIA | null>(null);
   const [error, setError] = useState('');
-  const [editando, setEditando] = useState(false);
+  // Recién creado a mano, se abre directo en el editor.
+  const [editando, setEditando] = useState(useSearchParams()[0].get('editar') === '1');
   const { exito } = usarAvisos();
 
   async function guardar(contenido: MapaMental) {

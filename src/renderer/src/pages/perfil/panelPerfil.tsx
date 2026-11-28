@@ -69,7 +69,7 @@ function ContenidoPerfil({ onCerrar }: { onCerrar: () => void }) {
   }
 
   return (
-    <div className="panel-perfil__fondo" onClick={onCerrar}>
+    <div className="panel-perfil__fondo" onClick={onCerrar} role="dialog" aria-modal="true" aria-label="Perfil">
       <div className="panel-perfil" onClick={(e) => e.stopPropagation()}>
         <div className="panel-perfil__avatar">
           <FotoPerfil foto={foto} />

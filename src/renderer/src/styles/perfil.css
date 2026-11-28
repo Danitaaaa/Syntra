@@ -54,7 +54,7 @@
 .perfil__boton-lateral--contorno {
   border: 1px solid var(--color-primary);
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .perfil__boton-lateral--contorno:hover {
@@ -83,7 +83,7 @@
   font-family: var(--fuente-display);
   font-size: 1.6rem;
   font-weight: var(--peso-bold);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .perfil__dato {
@@ -100,7 +100,7 @@
   font-family: var(--fuente-display);
   font-size: var(--tamano-lg);
   font-weight: var(--peso-bold);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .perfil__campo {
@@ -125,7 +125,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font: inherit;
   font-size: var(--tamano-xs);
   text-decoration: underline;
@@ -180,7 +180,7 @@
   padding: var(--espacio-sm) var(--espacio-md);
   border-radius: var(--radio-md);
   background: color-mix(in srgb, var(--color-success) 15%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-text);
   font-size: var(--tamano-sm);
   text-align: center;
 }

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { hablar } from '../utils/hablar';
-import { activarModoVoz, usarVozPropia } from '../voz/narrador';
+import { activarModoVoz, detener, usarVozPropia } from '../voz/narrador';
 import { EVENTO_MODO_VOZ } from '../voz/bienvenida';
 
 type ModoVoz = boolean | null;
@@ -32,14 +32,16 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     if (modoVoz === null) {
       window.localStorage.removeItem(CLAVE_MODO_VOZ);
     } else {
-      // Con sesión abierta se guarda para ese usuario; sin sesión, para el login de esta compu.
+      // Con sesión abierta se guarda para ese usuario. La última elección también queda para el login
+      // de esta compu: si no, al volver a abrir Syntra sin sesión arrancaba con voz.
       const idUsuario = window.localStorage.getItem('usuarioId');
       if (idUsuario) window.localStorage.setItem(`syntra:modoVoz:${idUsuario}`, modoVoz ? 'si' : 'no');
-      else window.localStorage.setItem(CLAVE_MODO_VOZ, String(modoVoz));
+      window.localStorage.setItem(CLAVE_MODO_VOZ, String(modoVoz));
     }
     // Con modo voz habla siempre la voz de Syntra (aunque haya NVDA); sin modo voz, nada.
     activarModoVoz(modoVoz !== false);
     usarVozPropia(modoVoz !== false);
+    if (modoVoz === false) detener(); // que no siga hablando lo que había empezado
   }, [modoVoz]);
 
 

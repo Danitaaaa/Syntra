@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Brain, ClipboardList, FileText, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Brain, ClipboardList, FileText, PenLine, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
 import { Button } from '../../components/ui/button/button';
@@ -85,6 +85,16 @@ export function MaterialesIAPage({ tipo }: { tipo: TipoMaterialIA }) {
     ));
   }
 
+  // Mapa mental a mano: se crea y se abre directo en el editor.
+  async function crearAMano() {
+    try {
+      const mapa = await window.api.crearMapaMental();
+      navigate(`${RUTA_TIPO_IA[tipo]}/${mapa.idMaterialIA}?editar=1`);
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo crear el mapa.'));
+    }
+  }
+
   async function eliminar(material: MaterialIA) {
     const ok = await confirmar(`¿Eliminar "${material.titulo}"?`, {
       titulo: 'Confirmar eliminación',
@@ -110,9 +120,16 @@ export function MaterialesIAPage({ tipo }: { tipo: TipoMaterialIA }) {
         <section className={styles.reviewPanel}>
           <div className={styles.panelHeading}>
             <div><h2>{textos.titulo}</h2><p>{textos.detalle}</p></div>
-            <Button onClick={() => setEligiendo(true)}>
-              <span className="metodos-ia__boton-icono"><Sparkles size={16} /> Generar desde Material</span>
-            </Button>
+            <div className="metodos-ia__acciones">
+              {tipo === 'mapaMental' && (
+                <Button variant="secondary" onClick={() => void crearAMano()}>
+                  <span className="metodos-ia__boton-icono"><PenLine size={16} /> Crear a mano</span>
+                </Button>
+              )}
+              <Button onClick={() => setEligiendo(true)}>
+                <span className="metodos-ia__boton-icono"><Sparkles size={16} /> Generar desde Material</span>
+              </Button>
+            </div>
           </div>
 
           {cargando ? (
@@ -124,7 +141,11 @@ export function MaterialesIAPage({ tipo }: { tipo: TipoMaterialIA }) {
                   <span className={styles.reviewIcon}><Icono size={19} /></span>
                   <div className={styles.reviewText}>
                     <strong>{material.titulo}</strong>
-                    <span>{material.nombreArchivo ? `De: ${material.nombreArchivo}` : 'El archivo original ya no está en Material'}</span>
+                    <span>
+                      {material.nombreArchivo
+                        ? `De: ${material.nombreArchivo}`
+                        : material.proveedores.length === 0 ? 'Hecho a mano' : 'El archivo original ya no está en Material'}
+                    </span>
                     <small>{formatearFecha(material.fechaCreacion)}</small>
                   </div>
                   <div className="metodos-ia__acciones">

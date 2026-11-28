@@ -472,7 +472,7 @@ export function HorariosPage(): JSX.Element {
         </footer>
  
         {modalAbierto && (
-          <div className="horarios__overlay" onClick={() => setModalAbierto(false)}>
+          <div className="horarios__overlay" onClick={() => setModalAbierto(false)} role="dialog" aria-modal="true" aria-label="Horario">
             <div className="horarios__modal" onClick={(e) => e.stopPropagation()}>
               <h3 className="horarios__modal-titulo">
                 {editandoId !== null ? 'Editar horario' : 'Nuevo horario'}

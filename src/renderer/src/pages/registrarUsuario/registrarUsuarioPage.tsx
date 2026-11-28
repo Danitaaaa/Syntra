@@ -146,6 +146,11 @@ export function RegistrarUsuarioPage() {
                 </div>
                 </div>
 
+                <p className="registro-privacidad">
+                    Tus datos quedan en esta compu. Al registrarte aceptás los{" "}
+                    <button type="button" className="boton-enlace registro-terminos" onClick={() => navigate('/terminos')}>Términos y usos</button>.
+                </p>
+
                 <div className="login-actions registro-actions">
                     <Button onClick={() => void registrar()} disabled={registrando}>Registrarse</Button>
                     <Button variant="secondary" onClick={() => navigate("/")}>Cancelar</Button>

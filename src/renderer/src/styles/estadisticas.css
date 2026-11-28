@@ -28,7 +28,7 @@
 }
 
 .estadisticas__kpi-valor {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-family: var(--fuente-display, inherit);
   font-size: var(--tamano-xl);
   line-height: 1.15;
@@ -96,7 +96,7 @@
 }
 
 .estadisticas__vacio a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 
@@ -419,7 +419,7 @@
 
 .estadisticas__enlace {
   align-self: flex-start;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: var(--tamano-sm);
   font-weight: 600;
 }
@@ -515,7 +515,7 @@
 }
 
 .estadisticas__vacio a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 
@@ -542,5 +542,5 @@
 
 .estadisticas__desplegar[aria-expanded="true"] {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }

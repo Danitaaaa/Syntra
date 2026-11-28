@@ -180,12 +180,12 @@
 .cuaderno-nota__tipo--final { background: var(--color-storm); color: var(--color-surface); }
 .cuaderno-nota__fecha { color: var(--color-steel); font-size: 0.875rem; }
 .cuaderno-nota__valor { font-size: 1.5rem; font-weight: 700; text-align: right; }
-.cuaderno-nota__valor--aprobado { color: var(--color-success); }
+.cuaderno-nota__valor--aprobado { color: var(--color-success-text); }
 .cuaderno-nota__valor--desaprobado { color: var(--color-error); }
 
 /* Estados de nota: aprobado en verde, desaprobado en rojo, como se pidió. */
 .cuaderno-estado { justify-self: start; padding: 3px 12px; border-radius: 999px; font-size: 0.8125rem; }
-.cuaderno-estado--aprobado { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: var(--color-success); }
+.cuaderno-estado--aprobado { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: var(--color-success-text); }
 .cuaderno-estado--desaprobado { background: var(--color-error-bg); color: var(--color-error-texto); }
 .cuaderno-estado--sin_definir { background: var(--color-frost-suave); color: var(--color-steel); }
 .cuaderno-estado--pendiente { border: 1px solid var(--color-frost-blue); color: var(--color-steel); }
@@ -250,7 +250,7 @@
 
 .cuaderno-promedio strong {
   font-size: 1.3rem;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .cuaderno-promedio--oculto {

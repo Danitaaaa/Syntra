@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  CalendarDays, Check, Copy, FileText, FileUp, FolderUp, ImagePlus, LoaderCircle, MessageCircle, Mic, PanelLeft, PanelLeftClose, Pencil,
+  Check, Copy, FileText, FileUp, FolderUp, ImagePlus, LoaderCircle, MessageCircle, Mic, PanelLeft, PanelLeftClose, Pencil,
   Plus, Search, SendHorizontal, Sparkles, Square, Trash2, X,
 } from 'lucide-react';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
@@ -11,7 +11,10 @@ import { usarAvisos } from '../../hooks/usarAvisos';
 import { usarPreferencia } from '../../hooks/usarPreferencia';
 import { obtenerUsuarioId } from '../../../lib/sesion';
 import { nombreProveedorIA } from '../../types/ia';
-import type { ConversacionIA, DocumentoChat, LecturaAdjuntos, MensajeIA } from '../../types/chatIA';
+import { DATOS_AGENDA, type ConversacionIA, type DatoAgenda, type DocumentoChat, type LecturaAdjuntos, type MensajeIA } from '../../types/chatIA';
+import { DatosAgendaIA } from '../../components/chat/datosAgendaIA';
+import { ModalPlanEstudio } from '../../components/chat/modalPlanEstudio';
+import { usarSegundoPlano } from '../../components/materialIA/segundoPlano';
 import type { Archivo } from '../../types/nodo';
 import { ModalAbrirMaterial } from '../../components/sesionEstudio/modalAbrirMaterial';
 import { usarDictado } from '../../hooks/usarDictado';
@@ -83,6 +86,10 @@ export function ChatIAPage() {
   const [documentos, setDocumentos] = useState<DocumentoChat[]>([]);
   // La IA ve tu agenda y tu material (clases, eventos, sesiones, tareas, archivos) para ayudarte a organizarte.
   const [conAgenda, setConAgenda] = usarPreferencia<boolean>(`chat:agenda:${obtenerUsuarioId() ?? 0}`, true);
+  // Cuáles de sus datos ve la IA (los elige el usuario; por defecto, todos).
+  const [datosAgenda, setDatosAgenda] = usarPreferencia<DatoAgenda[]>(`chat:datos:${obtenerUsuarioId() ?? 0}`, DATOS_AGENDA.map((d) => d.dato));
+  // El planificador sigue abierto aunque se cambie de pantalla (mientras la IA piensa, es un cartel al costado).
+  const { abrir: abrirSegundoPlano } = usarSegundoPlano();
   const [leyendoArchivos, setLeyendoArchivos] = useState(false);
   const [menuAdjuntar, setMenuAdjuntar] = useState(false);
   const [buscandoEnSyntra, setBuscandoEnSyntra] = useState(false);
@@ -309,7 +316,8 @@ export function ChatIAPage() {
         trabajoId: trabajo.trabajoId,
         idConversacion,
         texto: pregunta,
-        conAgenda,
+        conAgenda: conAgenda && datosAgenda.length > 0,
+        datosAgenda,
         ...(imagenes.length ? { imagenes } : {}),
         ...(docs.length ? { documentos: docs } : {}),
       });
@@ -637,17 +645,13 @@ export function ChatIAPage() {
           )}
 
           <div className="chat-ia__opciones">
-            <button
-              type="button"
-              className={`chat-ia__agenda${conAgenda ? ' chat-ia__agenda--activa' : ''}`}
-              aria-pressed={conAgenda}
-              onClick={() => setConAgenda((v) => !v)}
-              title={conAgenda
-                ? 'La IA ve tus clases, eventos, sesiones, tareas y material para ayudarte a organizarte. Tocá para apagarlo.'
-                : 'La IA no ve tu agenda. Tocá para que pueda usarla.'}
-            >
-              <CalendarDays size={14} aria-hidden="true" />
-              {conAgenda ? 'Usa tu agenda' : 'Sin tu agenda'}
+            <DatosAgendaIA activa={conAgenda} setActiva={setConAgenda} datos={datosAgenda} setDatos={setDatosAgenda} />
+            <button type="button" className="chat-ia__agenda chat-ia__plan" onClick={() => abrirSegundoPlano('planEstudio', (cerrar) => (
+                <ModalPlanEstudio usuarioId={obtenerUsuarioId() ?? 0} datosAgenda={conAgenda ? datosAgenda : []} onCerrar={cerrar} />
+              ))}
+              title="La IA te propone planes de sesiones de estudio; elegís uno y lo editás antes de crearlo">
+              <Sparkles size={14} aria-hidden="true" />
+              Armar plan de estudio
             </button>
           </div>
 
@@ -760,7 +764,7 @@ export function ChatIAPage() {
       {buscandoEnSyntra && <ModalAbrirMaterial onElegir={(a) => void adjuntarDeMaterial(a)} onCerrar={() => setBuscandoEnSyntra(false)} />}
 
       {imagenAmpliada && (
-        <div className="chat-ia__ampliada" role="dialog" aria-label="Imagen ampliada" onClick={() => setImagenAmpliada(null)}>
+        <div className="chat-ia__ampliada" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setImagenAmpliada(null)}>
           <img src={imagenComoSrc(imagenAmpliada)} alt="Imagen adjunta" />
         </div>
       )}

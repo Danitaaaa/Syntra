@@ -43,13 +43,14 @@
 }
 
 :root[data-modo="oscuro"] .banner {
-  background: var(--color-primary-dark);
+  background-color: var(--color-primary-dark);
 }
 
 /* Con imagen propia: la foto de fondo y un velo oscuro para que el texto se lea */
 .banner--imagen {
   background-position: center;
   background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .banner--imagen::before {

@@ -1,6 +1,6 @@
 // src/renderer/src/pages/flashcards/flashcardsPage.tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, ChevronRight, Pencil, RotateCcw, Search, SkipForward, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarClock, Check, ChevronRight, Pause, Pencil, Play, RotateCcw, Search, SkipForward, Sparkles, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
 import { Button } from '../../components/ui/button/button';
@@ -9,7 +9,7 @@ import { TextoConFormulas } from '../../components/comunes/textoConFormulas';
 import { LARGO_PREGUNTA, LARGO_RESPUESTA, pegarConFormulas, tieneFormulas } from '../../utils/formulas';
 import { TarjetaFlashcard } from '../../components/flashcards/tarjetaFlashcard';
 import { ModalFlashcardsIA } from '../../components/materialIA/modalFlashcardsIA';
-import type { Deck, Flashcard } from '../../types/flashcards';
+import type { Deck, Flashcard, RepasoMazo } from '../../types/flashcards';
 import { ESTILOS_TARJETA, usarEstiloFlashcards, type EstiloTarjeta } from '../../hooks/usarEstiloFlashcards';
 import { avisarGuardadoIA, usarRecargaAlGuardarIA, usarSegundoPlano } from '../../components/materialIA/segundoPlano';
 import { usarAvisos } from '../../hooks/usarAvisos';
@@ -31,9 +31,103 @@ function ultimaRevision(fecha?: string | Date | null): string {
   return valor.toDateString() === new Date().toDateString() ? 'Hoy' : valor.toLocaleDateString();
 }
 
+// "AAAA-MM-DD" en hora local (el campo de fecha usa ese formato).
+function aTexto(fecha: Date): string {
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}
+
+// El repaso del mazo. Sigue el ciclo de siempre (difícil 1 día, intermedio 3, fácil 6) hasta la fecha límite
+// (por ejemplo, el parcial); después, o si se marca "Ya está repasado", el mazo pasa a Repasados y sus tarjetas
+// no vuelven a aparecer. "Volver a repasar" lo reactiva desde hoy, con otra fecha límite si hace falta (un recuperatorio).
+function RepasoDelMazo({ repaso, onCambio, onError }: { repaso: RepasoMazo; onCambio: () => Promise<void>; onError: (m: string) => void }) {
+  const hoy = aTexto(new Date());
+  const [eligiendo, setEligiendo] = useState(false);
+  const [fecha, setFecha] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const proxima = repaso.proximaRevision ? aTexto(new Date(repaso.proximaRevision)) : null;
+  const dia = (f: string) => new Date(`${f}T00:00`).toLocaleDateString();
+
+  async function hacer(accion: () => Promise<void>) {
+    try {
+      setGuardando(true);
+      await accion();
+      setEligiendo(false);
+      await onCambio();
+    } catch (fallo) {
+      onError(fallo instanceof Error ? fallo.message : 'No se pudo cambiar el repaso.');
+    } finally {
+      setGuardando(false);
+    }
+  }
+  const usuarioId = usuarioIdActual();
+  const fijarLimite = (hasta: string | null) => hacer(() => window.api.fijarLimiteMazo({ usuarioId, deckId: repaso.deckId, hasta }));
+  const darPorRepasado = () => hacer(() => window.api.pausarRepaso({ usuarioId, tipo: 'mazo', id: repaso.deckId, pausado: true }));
+  const volverARepasar = () =>
+    hacer(() => window.api.pausarRepaso({ usuarioId, tipo: 'mazo', id: repaso.deckId, pausado: false, hasta: fecha || null }));
+
+  if (eligiendo) {
+    return (
+      <div className={styles.deckRepaso}>
+        <label className={styles.deckRepasoFecha}>
+          {repaso.pausado ? 'Repasar hasta (opcional)' : 'Repasar hasta'}
+          <input type="date" min={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />
+        </label>
+        {repaso.pausado ? (
+          <button type="button" className={styles.deckRepasoBoton} disabled={guardando} onClick={() => void volverARepasar()}>
+            <Play size={14} aria-hidden="true" /> Volver a repasar
+          </button>
+        ) : (
+          <>
+            <button type="button" className={styles.deckRepasoBoton} disabled={guardando || !fecha} onClick={() => void fijarLimite(fecha)}>
+              <Check size={14} aria-hidden="true" /> Listo
+            </button>
+            {repaso.hasta && (
+              <button type="button" className={styles.deckRepasoBoton} disabled={guardando} onClick={() => void fijarLimite(null)}>Sin fecha límite</button>
+            )}
+          </>
+        )}
+        <button type="button" className={styles.deckRepasoBoton} onClick={() => setEligiendo(false)}>Cancelar</button>
+      </div>
+    );
+  }
+
+  if (repaso.pausado) {
+    return (
+      <div className={styles.deckRepaso}>
+        <span className={styles.deckRepasoEstado}>
+          <CalendarClock size={14} aria-hidden="true" />
+          {repaso.hasta && repaso.hasta < hoy ? `Repasado hasta el ${dia(repaso.hasta)}` : 'Marcado como repasado'}
+        </span>
+        <button type="button" className={styles.deckRepasoBoton} onClick={() => { setFecha(''); setEligiendo(true); }}>
+          <Play size={14} aria-hidden="true" /> Volver a repasar
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.deckRepaso}>
+      <span className={styles.deckRepasoEstado}>
+        <CalendarClock size={14} aria-hidden="true" />
+        {repaso.cantidad === 0 || !proxima ? 'Sin tarjetas para repasar' : proxima <= hoy ? 'Toca repasar hoy' : `Próximo repaso: ${dia(proxima)}`}
+        {repaso.hasta ? ` · hasta el ${dia(repaso.hasta)}` : ''}
+      </span>
+      <button type="button" className={styles.deckRepasoBoton} onClick={() => { setFecha(repaso.hasta ?? ''); setEligiendo(true); }}>
+        {repaso.hasta ? 'Cambiar fecha límite' : 'Poner fecha límite'}
+      </button>
+      <button type="button" className={styles.deckRepasoBoton} disabled={guardando} onClick={() => void darPorRepasado()}>
+        <Check size={14} aria-hidden="true" /> Ya está repasado
+      </button>
+    </div>
+  );
+}
+
 export function FlashcardsPage() {
   const { confirmar } = usarAvisos();
   const [mazos, setMazos] = useState<Deck[]>([]);
+  // Repasos de cada mazo: próximo repaso y si está pausado (por ejemplo, ya se aprobó).
+  const [repasos, setRepasos] = useState<Map<number, RepasoMazo>>(new Map());
   const [busqueda, setBusqueda] = useState('');
   const [nombre, setNombre] = useState('');
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -51,7 +145,12 @@ export function FlashcardsPage() {
   const cargarMazos = useCallback(async () => {
     try {
       setError('');
-      setMazos(await window.api.listarDecks(usuarioIdActual()));
+      const [lista, repasosMazos] = await Promise.all([
+        window.api.listarDecks(usuarioIdActual()),
+        window.api.listarRepasoMazos(usuarioIdActual()),
+      ]);
+      setMazos(lista);
+      setRepasos(new Map(repasosMazos.map((r) => [r.deckId, r])));
     } catch (fallo) {
       setError(fallo instanceof Error ? fallo.message : 'No se pudieron cargar los mazos.');
     } finally {
@@ -223,7 +322,7 @@ export function FlashcardsPage() {
               </Button>
             </div>
             <div className={styles.deckGrid}>
-              {filtrados.map((mazo) => (
+              {filtrados.filter((mazo) => !repasos.get(mazo.idDeck)?.pausado).map((mazo) => (
                 <article className={styles.deckCard} key={mazo.idDeck}>
                   <input
                     className={styles.itemCheckbox}
@@ -244,9 +343,35 @@ export function FlashcardsPage() {
                   <Link className={styles.deckOpenLink} to={`/flashcards/${mazo.idDeck}`} aria-label={`Abrir mazo ${mazo.nombre}`}>
                     <ChevronRight className={styles.chevron} size={20} />
                   </Link>
+                  {repasos.get(mazo.idDeck) && (
+                    <RepasoDelMazo repaso={repasos.get(mazo.idDeck)!} onCambio={cargarMazos} onError={setError} />
+                  )}
                 </article>
               ))}
             </div>
+
+            {filtrados.some((mazo) => repasos.get(mazo.idDeck)?.pausado) && (
+              <section className={styles.repasados} aria-label="Mazos repasados">
+                <h2 className={styles.repasadosTitulo}><span>Repasados</span></h2>
+                <p className={styles.repasadosNota}>
+                  Ya no aparecen para repasar. Si los necesitás otra vez (por ejemplo, para un recuperatorio), tocá "Volver a repasar".
+                  El historial de repasos de cada tarjeta se borra a los 60 días; el mazo y sus tarjetas quedan.
+                </p>
+                <div className={styles.deckGrid}>
+                  {filtrados.filter((mazo) => repasos.get(mazo.idDeck)?.pausado).map((mazo) => (
+                    <article className={`${styles.deckCard} ${styles.deckCardRepasado}`} key={mazo.idDeck}>
+                      <span className={styles.deckIcon}><BookOpen size={22} /></span>
+                      <Link className={styles.deckCardText} to={`/flashcards/${mazo.idDeck}`}>
+                        <strong>{mazo.nombre}</strong>
+                        <span>{mazo.cantidadFlashcards ?? 0} {(mazo.cantidadFlashcards ?? 0) === 1 ? 'tarjeta' : 'tarjetas'}</span>
+                      </Link>
+                      <span className={styles.repasadoCheck} aria-label="Repasado"><Check size={16} aria-hidden="true" /></span>
+                      <RepasoDelMazo repaso={repasos.get(mazo.idDeck)!} onCambio={cargarMazos} onError={setError} />
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
           </>
         ) : (
           <div className={styles.empty}>

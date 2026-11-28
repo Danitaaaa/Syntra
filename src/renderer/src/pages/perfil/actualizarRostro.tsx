@@ -54,7 +54,7 @@ export function ActualizarRostro({ usuarioId, onCerrar, onListo, onOlvide }: Pro
   }
 
   return (
-    <div className="perfil__modal-overlay">
+    <div className="perfil__modal-overlay" role="dialog" aria-modal="true" aria-label="Actualizar rostro">
       <div className="perfil__modal">
         <h3 className="perfil__titulo">Actualizar rostro</h3>
         {confirmada ? (

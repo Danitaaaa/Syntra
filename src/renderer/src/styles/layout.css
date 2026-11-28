@@ -267,7 +267,7 @@
 
 .app-boton--contorno {
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .app-boton--contorno:hover {

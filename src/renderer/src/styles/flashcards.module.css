@@ -104,25 +104,23 @@
   place-items: center;
   border-radius: 13px;
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .deckCardText {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 8px;
-  min-width: 0;
+  min-width: 90px; /* si no, el nombre quedaba en una columna angosta */
   color: inherit;
   text-decoration: none;
 }
 
 .deckCardText strong {
-  overflow: hidden;
   color: var(--color-text);
   font-size: 1.02rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .deckCardText span {
@@ -138,6 +136,60 @@
 .chevron {
   flex: 0 0 auto;
   color: var(--color-text-light);
+}
+
+.deckCard { flex-wrap: wrap; }
+
+/* Repaso del mazo: próximo repaso, pausar y volver a repasar */
+.deckRepaso {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+
+.deckRepasoEstado {
+  display: inline-flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+}
+
+.deckRepasoBoton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.deckRepasoBoton:disabled { opacity: 0.55; cursor: default; }
+
+.deckRepasoFecha {
+  display: inline-flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+}
+
+.deckRepasoFecha input {
+  padding: 4px 6px;
+  border: 1px solid var(--color-border-input);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
 }
 
 .deckOpenLink {
@@ -202,7 +254,7 @@
   place-items: center;
   border-radius: 18px;
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .empty h3 {
@@ -263,7 +315,7 @@
 .createForm textarea {
   width: 100%;
   padding: 12px 13px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -361,7 +413,7 @@
   align-items: center;
   align-self: flex-start;
   gap: 8px;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -434,7 +486,7 @@
 .editButton[aria-pressed="true"] {
   border-color: var(--color-border);
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .editButton:focus-visible {
@@ -511,7 +563,7 @@
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
 }
 
@@ -609,7 +661,7 @@
 .styleOptionActive {
   border-color: var(--color-primary);
   background: var(--color-frost-claro);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 
@@ -723,7 +775,7 @@
 
 .skipButton:hover:not(:disabled) {
   border-color: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .skipButton:disabled {
@@ -783,13 +835,13 @@
 .medium {
   border-color: var(--color-warning) !important;
   background: color-mix(in srgb, var(--color-warning) 15%, var(--color-surface));
-  color: var(--color-warning);
+  color: var(--color-warning-text);
 }
 
 .easy {
   border-color: var(--color-success) !important;
   background: color-mix(in srgb, var(--color-success) 15%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .finishedIcon {
@@ -797,7 +849,7 @@
   height: 62px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-success) 15%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .studyShell h1 {
@@ -863,4 +915,54 @@
     animation: none;
     transition: none;
   }
+}
+/* Mazos repasados: después de la fecha límite o marcados así. Grises, con un tilde. */
+.repasados {
+  margin-top: 28px;
+}
+
+.repasadosTitulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 6px;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.repasadosTitulo::before,
+.repasadosTitulo::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-input);
+}
+
+.repasadosNota {
+  margin: 0 0 14px;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.deckCardRepasado {
+  min-height: 0;
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+  box-shadow: none;
+}
+
+.deckCardRepasado .deckIcon {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.repasadoCheck {
+  display: grid;
+  flex: 0 0 30px;
+  height: 30px;
+  place-items: center;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--color-text-light);
+  color: var(--color-surface);
 }

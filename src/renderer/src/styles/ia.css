@@ -65,7 +65,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 6px 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radio-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -207,7 +207,7 @@
   align-self: flex-start;
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   cursor: pointer;
   padding: 2px 0;
   font-size: var(--tamano-sm);
@@ -239,3 +239,32 @@
 .ia-mapa__raiz {
   font-weight: var(--peso-bold);
 }
+
+/* Qué se envía a la IA y a dónde */
+.aviso-datos-ia {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  color: var(--color-text-light);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.aviso-datos-ia svg { flex-shrink: 0; margin-top: 1px; color: var(--color-primary-text); }
+:root[data-modo='oscuro'] .aviso-datos-ia svg { color: var(--color-primary-light); }
+
+/* IA local apagada y sin IA en línea */
+.pregunta-ia-local { width: min(480px, 94vw); align-items: center; text-align: center; padding: 24px; }
+.pregunta-ia-local h3 { margin: 0; }
+.pregunta-ia-local p { margin: 0; color: var(--color-text-light); line-height: 1.5; }
+.pregunta-ia-local__icono {
+  display: inline-flex;
+  padding: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+  color: var(--color-warning-text);
+}
+.pregunta-ia-local__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

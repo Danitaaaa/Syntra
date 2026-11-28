@@ -7,6 +7,7 @@ import { EditorSesion } from '../../components/sesionEstudio/editorSesion';
 import { ListaObjetivos } from '../../components/sesionEstudio/listaObjetivos';
 import { PanelPomodoro, type ConfiguracionPomodoro } from '../../components/sesionEstudio/panelPomodoro';
 import { TarjetaLateral } from '../../components/sesionEstudio/tarjetaLateral';
+import { MaterialIASesion } from '../../components/sesionEstudio/materialIASesion';
 import { TarjetaProximaSesion } from '../../components/sesionEstudio/tarjetaProximaSesion';
 import { PanelMetodos } from '../../components/sesionEstudio/panelMetodos';
 import { ModalConfirmar } from '../../components/sesionEstudio/modalConfirmar';
@@ -143,6 +144,15 @@ export function SesionEstudioPage() {
       () => window.api.modificarSesionEstudio({ usuarioId, idSesion, idDeck }),
       idDeck === null ? 'Se quitó el mazo de la sesión.' : 'Se eligió el mazo para la sesión.',
       'No se pudo guardar el mazo.'
+    );
+  }
+
+  // Guarda los mapas mentales y cuestionarios conectados a la sesión.
+  async function cambiarMaterialIA(idsMaterialIA: number[], mensaje: string) {
+    await accion(
+      () => window.api.modificarSesionEstudio({ usuarioId, idSesion, idsMaterialIA }),
+      mensaje,
+      'No se pudo conectar el mapa a la sesión.'
     );
   }
 
@@ -308,8 +318,14 @@ export function SesionEstudioPage() {
                   </TarjetaLateral>
 
                   <TarjetaLateral titulo="Métodos de estudio" id="metodos">
-                    <PanelMetodos sesion={sesion} usuarioId={usuarioId} onCambiarMazo={cambiarMazo} />
+                    <PanelMetodos sesion={sesion} usuarioId={usuarioId} onCambiarMazo={cambiarMazo} onCambiarMaterialIA={cambiarMaterialIA} />
                   </TarjetaLateral>
+
+                  {sesion.materialesIA.length > 0 && (
+                    <TarjetaLateral titulo="Generado con IA" id="material-ia">
+                      <MaterialIASesion materiales={sesion.materialesIA} />
+                    </TarjetaLateral>
+                  )}
 
                   <TarjetaLateral titulo="Próxima sesión" id="proxima">
                     <TarjetaProximaSesion sesion={proxima} cargando={cargandoProxima} />

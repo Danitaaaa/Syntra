@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Link2, Plus } from 'lucide-react';
-import type { Proyecto } from '../../types/proyectos';
+import type { ListarProyectosCriterios, Proyecto } from '../../types/proyectos';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
 import { CartelError } from '../../components/comunes/cartelError';
 import { ModalConfirmarEliminar } from '../../components/nodos/modalConfirmarEliminar';
@@ -12,11 +12,20 @@ import { obtenerUsuarioId } from '../../../lib/sesion';
 import '../../styles/nodos.css';
 import '../../styles/proyectos.css';
 
+// Opciones de orden del listado: cada una es un campo y una dirección.
+const ORDENES: { valor: string; texto: string; ordenarPor: ListarProyectosCriterios['ordenarPor']; direccion: ListarProyectosCriterios['direccion'] }[] = [
+    { valor: 'nombre', texto: 'Nombre (A-Z)', ordenarPor: 'nombre', direccion: 'ASC' },
+    { valor: 'recientes', texto: 'Más recientes', ordenarPor: 'fecha_creacion', direccion: 'DESC' },
+    { valor: 'fin', texto: 'Fecha de fin', ordenarPor: 'fecha_fin', direccion: 'ASC' },
+];
+
 export function ProyectosPage() {
     const navigate = useNavigate();
     const idUsuario = obtenerUsuarioId();
     const [proyectos, setProyectos] = useState<Proyecto[]>([]);
     const [busqueda, setBusqueda] = useState('');
+    const [orden, setOrden] = useState(ORDENES[0].valor);
+    const [ocultarFinalizados, setOcultarFinalizados] = useState(false);
     const [mostrarCrear, setMostrarCrear] = useState(false);
     const [mostrarUnirse, setMostrarUnirse] = useState(false);
     const [aEliminar, setAEliminar] = useState<Proyecto | null>(null);
@@ -29,13 +38,16 @@ export function ProyectosPage() {
                 await window.api.listarProyectos({
                     idUsuario,
                     busqueda: busqueda || undefined,
+                    incluirFinalizados: !ocultarFinalizados,
+                    ordenarPor: ORDENES.find((o) => o.valor === orden)?.ordenarPor,
+                    direccion: ORDENES.find((o) => o.valor === orden)?.direccion,
                 }),
             );
         } catch (e) {
             console.error('No se pudo listar los proyectos', e);
             setError(e instanceof Error ? e.message : 'No se pudo cargar el listado.');
         }
-    }, [busqueda, idUsuario]);
+    }, [busqueda, idUsuario, orden, ocultarFinalizados]);
 
     useEffect(() => {
         void cargar();
@@ -64,6 +76,19 @@ export function ProyectosPage() {
             onBuscar={setBusqueda}
         >
             {error && <CartelError mensaje={error} onCerrar={() => setError(null)} />}
+
+            <div className="proyectos-filtros">
+                <label className="proyectos-filtros__orden">
+                    Ordenar por
+                    <select value={orden} onChange={(e) => setOrden(e.target.value)}>
+                        {ORDENES.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
+                    </select>
+                </label>
+                <label className="proyectos-filtros__check">
+                    <input type="checkbox" checked={ocultarFinalizados} onChange={(e) => setOcultarFinalizados(e.target.checked)} />
+                    Ocultar finalizados
+                </label>
+            </div>
 
             <div className="proyectos-grilla">
                 {proyectos.map((p) => (

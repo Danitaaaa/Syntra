@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
-import { Evento, CrearEventoInput, ModificarEventoInput, Prioridad, Recordatorio, UnidadTiempo } from '../../types/eventos';
+import { Evento, CrearEventoInput, ModificarEventoInput, Prioridad, Recordatorio, UnidadTiempo, ItemAgenda, GrupoAgenda } from '../../types/eventos';
 import { Categoria as CategoriaRegistro } from '../../types/categorias';
 import type { RolMiembro } from '../../types/proyectos';
 import { obtenerUsuarioId } from '../../../lib/sesion';
@@ -12,7 +12,14 @@ import { usarAvisos } from '../../hooks/usarAvisos';
 import { BannerEdicion } from '../../components/proyectos/bannerEdicion';
 import { ConflictosProyecto } from '../../components/proyectos/conflictosProyecto';
 import { BotonGoogleCalendar } from '../../components/eventos/botonGoogleCalendar';
-import type { CambioTraido, EventoOtroCalendario } from '../../types/calendarioGoogle';
+import type { CalendarioVisible, CambioTraido, EventoOtroCalendario } from '../../types/calendarioGoogle';
+import { usarPreferencia } from '../../hooks/usarPreferencia';
+import { TONOS, claseTono, tonoDeMateria } from '../../utils/tonos';
+import { colorCss, colorDeTono } from '../../utils/coloresCss';
+import { conTeclado } from '../../utils/conTeclado';
+import {
+  PanelCalendarios, CAPAS, CLAVE_GMAIL, claveCapa, claveCategoria, claveGoogle, type GrupoCategorias,
+} from '../../components/eventos/panelCalendarios';
 import '../../styles/eventos.css';
 
 const UNIDADES: { valor: UnidadTiempo; etiqueta: string }[] = [
@@ -55,6 +62,26 @@ const NOMBRES_MES = [
   'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
+// A dónde lleva cada cosa de la agenda (se edita en su pantalla).
+const RUTA_AGENDA: Record<GrupoAgenda, (item: ItemAgenda) => string> = {
+  clases: () => '/horarios',
+  sesiones: (item) => `/sesiones/${item.id}`,
+  material: () => '/repeticion-espaciada',
+  metas: () => '/dashboard',
+};
+const NOMBRE_CAPA = Object.fromEntries(CAPAS.map((c) => [c.capa, c.nombre])) as Record<GrupoAgenda, string>;
+
+// Para "ocultar repetidos": el mismo título sin mayúsculas, tildes ni los prefijos que agrega Syntra.
+const normalizar = (titulo: string) =>
+  titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(meta|repasar|estudiar [^:]+):\s*/, '').replace(/\s+/g, ' ').trim();
+
+const diaDe = (inicio: string, todoElDia: boolean) => {
+  if (todoElDia) return inicio.slice(0, 10);
+  const f = new Date(inicio);
+  return formatoFechaISO(f.getFullYear(), f.getMonth(), f.getDate());
+};
+
 function mensajeDeError(err: unknown, porDefecto: string): string {
   // Electron antepone "Error invoking remote method ...: Error: " al mensaje real.
   const texto = err instanceof Error ? err.message : '';
@@ -89,21 +116,23 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
   // De Google: eventos de otros calendarios (solo se ven) y cambios hechos en Google que ya se trajeron.
   const [otros, setOtros] = useState<EventoOtroCalendario[]>([]);
   const [cambiosGoogle, setCambiosGoogle] = useState<CambioTraido[]>([]);
+  const [calendariosGoogle, setCalendariosGoogle] = useState<CalendarioVisible[]>([]);
+  // Clases, sesiones de estudio, repasos de material y metas del mes (solo en el calendario personal).
+  const [agenda, setAgenda] = useState<ItemAgenda[]>([]);
   const [categorias, setCategorias] = useState<CategoriaRegistro[]>([]);
   const [diaSeleccionado, setDiaSeleccionado] = useState<number>(hoy.getDate());
   const [modalAbierto, setModalAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
 
-  // Se guardan las ocultas (no las visibles): una categoría nueva, propia o llegada por sincronización, aparece tildada.
-  const [categoriasOcultas, setCategoriasOcultas] = useState<Set<string>>(new Set());
-  // Grupos de categorías de proyecto desplegados (en /eventos arrancan plegados para ocupar poco lugar).
-  const [gruposAbiertos, setGruposAbiertos] = useState<Set<string>>(new Set());
+  // Se guarda lo oculto (no lo visible): una categoría o calendario nuevo aparece tildado. Se recuerda al volver.
+  const [listaOcultas, setListaOcultas] = usarPreferencia<string[]>(`calendario:${usuarioId}:ocultas`, []);
+  const ocultas = useMemo(() => new Set(listaOcultas), [listaOcultas]);
+  const [listaPlegados, setListaPlegados] = usarPreferencia<string[]>(`calendario:${usuarioId}:plegados`, []);
+  const plegados = useMemo(() => new Set(listaPlegados), [listaPlegados]);
+  const [ocultarRepetidos, setOcultarRepetidos] = usarPreferencia(`calendario:${usuarioId}:sinRepetidos`, false);
   const [errorCategoria, setErrorCategoria] = useState<string | null>(null);
   // Proyecto del evento que se está editando/creando: define qué categorías ofrece el formulario.
   const [formIdProyecto, setFormIdProyecto] = useState<number | null>(null);
-  const [nuevaCategoriaNombre, setNuevaCategoriaNombre] = useState('');
-  const [categoriaEditandoId, setCategoriaEditandoId] = useState<number | null>(null);
-  const [categoriaEditandoNombre, setCategoriaEditandoNombre] = useState('');
 
   const [formTitulo, setFormTitulo] = useState('');
   const [formDescripcion, setFormDescripcion] = useState('');
@@ -164,6 +193,19 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
     cargarCategorias();
   }, [usuarioId, idProyecto]);
 
+  // Google Calendar usa los mismos colores que se ven acá (salen de la paleta elegida).
+  useEffect(() => {
+    if (idProyecto !== undefined) return;
+    const colores = {
+      tonos: TONOS.map((t) => colorDeTono(t.id)),
+      material: colorCss('var(--color-accent)'),
+      metas: colorCss('var(--color-warning)'),
+    };
+    if ([...colores.tonos, colores.material, colores.metas].every((c) => /^#[0-9a-f]{6}$/.test(c))) {
+      window.api.coloresCalendarioGoogle(colores).catch(() => {});
+    }
+  }, [idProyecto]);
+
   // Cambios que llegan de otras PCs. En modo proyecto solo escucha ese proyecto;
   // en /eventos escucha todos (muestra personales + los de mis proyectos).
   // La recarga es silenciosa para que no parpadee el "Cargando...".
@@ -187,6 +229,15 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
       // Los otros calendarios de Google solo se muestran en el calendario personal.
       if (idProyecto === undefined) {
         window.api.eventosOtrosCalendarios({ desde, hasta }).then(setOtros).catch(() => setOtros([]));
+        window.api.agendaEventos({ usuarioId, desde: new Date(desde).toISOString(), hasta: new Date(hasta).toISOString() })
+          .then(setAgenda)
+          .catch((e) => {
+            console.error(e);
+            setAgenda([]);
+          });
+      } else {
+        setOtros([]);
+        setAgenda([]);
       }
     } finally {
       if (!silencioso) setCargando(false);
@@ -198,9 +249,8 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
   const puedeGestionarCategorias = puede(rol, 'evento.editar'); // crear/editar/eliminar: propietario y editor
 
   const gruposCategorias = useMemo(() => {
-    type Item = { nombre: string; registro?: CategoriaRegistro; editable: boolean };
     const propias = categorias.filter((c) => idProyecto !== undefined || c.idProyecto == null);
-    const grupos: { clave: string; titulo: string | null; items: Item[] }[] = [{
+    const grupos: GrupoCategorias[] = [{
       clave: 'propias',
       titulo: null,
       items: propias.map((registro) => ({
@@ -241,9 +291,7 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
     setCategorias(resultado);
   }
 
-  async function agregarCategoria(): Promise<void> {
-    const nombre = nuevaCategoriaNombre.trim();
-    if (!nombre) return;
+  async function agregarCategoria(nombre: string): Promise<void> {
     const existe = gruposCategorias[0].items.some((i) => i.nombre.toLowerCase() === nombre.toLowerCase());
     if (existe) {
       setErrorCategoria('Ya existe una categoría con ese nombre.');
@@ -252,17 +300,14 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
     try {
       setErrorCategoria(null);
       await window.api.crearCategoria({ usuarioId, idProyecto, nombre });
-      setNuevaCategoriaNombre('');
       await cargarCategorias();
     } catch (err) {
       setErrorCategoria(mensajeDeError(err, 'No se pudo crear la categoría.'));
     }
   }
 
-  async function guardarRenombreCategoria(id: number): Promise<void> {
-    const nombre = categoriaEditandoNombre.trim();
+  async function guardarRenombreCategoria(id: number, nombre: string): Promise<void> {
     const actual = categorias.find((c) => c.id === id);
-    setCategoriaEditandoId(null);
     if (!nombre || !actual || nombre === actual.nombre) return;
     try {
       setErrorCategoria(null);
@@ -271,6 +316,23 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
     } catch (err) {
       setErrorCategoria(mensajeDeError(err, 'No se pudo renombrar la categoría.'));
     }
+  }
+
+  async function cambiarColorCategoria(id: number, tono: number | null): Promise<void> {
+    try {
+      setErrorCategoria(null);
+      await window.api.modificarCategoria({ usuarioId, id, tono });
+      await cargarCategorias();
+      window.api.actualizarCalendarioGoogle().catch(() => {});
+    } catch (err) {
+      setErrorCategoria(mensajeDeError(err, 'No se pudo cambiar el color.'));
+    }
+  }
+
+  // El color de un evento es el de su categoría (el que se eligió o, si no, el automático por el nombre).
+  function tonoDeCategoria(evento: Evento): number {
+    const propia = categorias.find((c) => c.nombre === evento.categoria && (c.idProyecto ?? null) === (evento.idProyecto ?? null));
+    return propia?.tono ?? tonoDeMateria(evento.categoria, []);
   }
 
   async function eliminarCategoria(categoria: CategoriaRegistro): Promise<void> {
@@ -285,26 +347,26 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
 
   // Los eventos guardan la categoría como texto: solo se ocultan las que el usuario destildó.
   const eventosVisibles = useMemo(
-    () => eventos.filter((e) => !categoriasOcultas.has(e.categoria)),
-    [eventos, categoriasOcultas]
+    () => (ocultas.has(claveCapa('eventos')) ? [] : eventos.filter((e) => !ocultas.has(claveCategoria(e.categoria)))),
+    [eventos, ocultas]
   );
+  const agendaVisible = useMemo(() => agenda.filter((a) => !ocultas.has(claveCapa(a.grupo))), [agenda, ocultas]);
 
-  function alternarGrupo(clave: string): void {
-    setGruposAbiertos((prev) => {
-      const siguiente = new Set(prev);
-      if (siguiente.has(clave)) siguiente.delete(clave);
-      else siguiente.add(clave);
-      return siguiente;
-    });
-  }
+  // De Google: sin los calendarios destildados, sin lo de Gmail si se ocultó y, si se pidió, sin lo que ya está en Syntra.
+  const otrosVisibles = useMemo(() => {
+    const deSyntra = new Set([
+      ...eventos.map((e) => `${diaDe(new Date(e.fecha).toISOString(), false)}|${normalizar(e.titulo)}`),
+      ...agenda.map((a) => `${diaDe(a.inicio, a.todoElDia)}|${normalizar(a.titulo)}`),
+    ]);
+    return otros.filter((e) => !ocultas.has(claveGoogle(e.idCalendario))
+      && !(e.deGmail && ocultas.has(CLAVE_GMAIL))
+      && !(ocultarRepetidos && deSyntra.has(`${diaDe(e.inicio, e.todoElDia)}|${normalizar(e.titulo)}`)));
+  }, [otros, eventos, agenda, ocultas, ocultarRepetidos]);
 
-  function alternarCategoria(nombre: string): void {
-    setCategoriasOcultas((prev) => {
-      const siguiente = new Set(prev);
-      if (siguiente.has(nombre)) siguiente.delete(nombre);
-      else siguiente.add(nombre);
-      return siguiente;
-    });
+  const alternarEn = (lista: string[], clave: string) => (lista.includes(clave) ? lista.filter((c) => c !== clave) : [...lista, clave]);
+
+  function mostrarClaves(claves: string[], visibles: boolean): void {
+    setListaOcultas((prev) => (visibles ? prev.filter((c) => !claves.includes(c)) : [...new Set([...prev, ...claves])]));
   }
 
   function eventosDelDia(dia: number): Evento[] {
@@ -322,11 +384,12 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
 
   function otrosDelDia(dia: number): EventoOtroCalendario[] {
     const fechaBuscada = formatoFechaISO(anio, mesIndex, dia);
-    return otros.filter((e) => {
-      if (e.todoElDia) return e.inicio === fechaBuscada;
-      const f = new Date(e.inicio);
-      return formatoFechaISO(f.getFullYear(), f.getMonth(), f.getDate()) === fechaBuscada;
-    });
+    return otrosVisibles.filter((e) => diaDe(e.inicio, e.todoElDia) === fechaBuscada);
+  }
+
+  function agendaDelDia(dia: number): ItemAgenda[] {
+    const fechaBuscada = formatoFechaISO(anio, mesIndex, dia);
+    return agendaVisible.filter((a) => diaDe(a.inicio, a.todoElDia) === fechaBuscada);
   }
 
   // Si el evento se movió desde Google en los últimos días, se avisa en su tarjeta.
@@ -508,7 +571,10 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                 <button className="eventos-boton-nav" onClick={() => cambiarMes(-1)}>‹</button>
                 <button className="eventos-boton-nav" onClick={() => cambiarMes(1)}>›</button>
                 <BotonGoogleCalendar
-                  onEstado={(estado) => setCambiosGoogle(estado.ultimosCambios)}
+                  onEstado={(estado) => {
+                    setCambiosGoogle(estado.ultimosCambios);
+                    setCalendariosGoogle(estado.conectado && estado.verOtros ? estado.calendariosVisibles : []);
+                  }}
                   onSincronizado={() => void cargarEventos(true)}
                 />
                 {puede(rol, 'evento.crear') && (
@@ -531,9 +597,11 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                 const eventosDia = eventosDelDia(dia);
                 const seleccionado = dia === diaSeleccionado;
                 const visibles = eventosDia.slice(0, MAX_EVENTOS_VISIBLES_POR_DIA);
-                const otrosDia = idProyecto === undefined ? otrosDelDia(dia) : [];
-                const otrosVisibles = otrosDia.slice(0, Math.max(0, MAX_EVENTOS_VISIBLES_POR_DIA - visibles.length));
-                const restantes = eventosDia.length + otrosDia.length - visibles.length - otrosVisibles.length;
+                const agendaDia = agendaDelDia(dia);
+                const agendaVisibles = agendaDia.slice(0, Math.max(0, MAX_EVENTOS_VISIBLES_POR_DIA - visibles.length));
+                const otrosDia = otrosDelDia(dia);
+                const otrosEnCelda = otrosDia.slice(0, Math.max(0, MAX_EVENTOS_VISIBLES_POR_DIA - visibles.length - agendaVisibles.length));
+                const restantes = eventosDia.length + agendaDia.length + otrosDia.length - visibles.length - agendaVisibles.length - otrosEnCelda.length;
 
                 return (
                   <div
@@ -541,16 +609,29 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                     className={`eventos-celda${seleccionado ? ' eventos-celda--seleccionada' : ''}`}
                     onClick={() => setDiaSeleccionado(dia)}
                   >
-                    <span className="eventos-celda-numero">{dia}</span>
+                    {/* Con el teclado se elige el día desde el número (Tab y Enter). */}
+                    <span
+                      className="eventos-celda-numero"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Día ${dia}`}
+                      aria-pressed={seleccionado}
+                      onKeyDown={conTeclado(() => setDiaSeleccionado(dia))}
+                    >
+                      {dia}
+                    </span>
 
                     {visibles.map((evento) => (
                       <div
                         key={evento.id}
-                        className={`eventos-pildora eventos-prioridad--${evento.prioridad}`}
+                        className={`eventos-pildora eventos-pildora--evento ${claseTono(tonoDeCategoria(evento))}`}
+                        role="button"
+                        tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
                           abrirModalEditarEvento(evento);
                         }}
+                        onKeyDown={conTeclado(() => abrirModalEditarEvento(evento))}
                         title={
                           evento.id < 0
                             ? `${evento.titulo} (clase recurrente)`
@@ -559,6 +640,7 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                               : evento.titulo
                         }
                       >
+                        {evento.prioridad === 'importante' && <span className="eventos-importante" aria-label="Importante">! </span>}
                         {evento.titulo}
                         {!idProyecto && evento.nombreProyecto && (
                           <span className="eventos-chip-proyecto"> · {evento.nombreProyecto}</span>
@@ -566,12 +648,22 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                       </div>
                     ))}
 
-                    {otrosVisibles.map((e) => (
+                    {agendaVisibles.map((a) => (
+                      <div
+                        key={a.clave}
+                        className={`eventos-pildora eventos-pildora--agenda cal-capa--${a.grupo}`}
+                        title={`${a.titulo} · ${NOMBRE_CAPA[a.grupo]}`}
+                      >
+                        {a.titulo}
+                      </div>
+                    ))}
+
+                    {otrosEnCelda.map((e) => (
                       <div
                         key={e.id}
                         className="eventos-pildora eventos-pildora--google"
-                        style={{ borderColor: e.color ?? undefined }}
-                        title={`${e.titulo} · ${e.calendario} (Google)`}
+                        style={{ '--color-cal': e.color ?? undefined } as React.CSSProperties}
+                        title={`${e.titulo} · ${e.deGmail ? 'Gmail' : e.calendario} (Google)`}
                       >
                         {e.titulo}
                       </div>
@@ -585,95 +677,43 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
           </div>
 
           <div className="eventos-col-lateral">
-            <h3 className="eventos-subtitulo-chico">Categorías</h3>
-            <div className="eventos-categorias">
-              {gruposCategorias.map((grupo) => (
-                <div key={grupo.clave}>
-                  {grupo.titulo && (
-                    <button
-                      type="button"
-                      className="eventos-categoria-grupo"
-                      onClick={() => alternarGrupo(grupo.clave)}
-                      aria-expanded={gruposAbiertos.has(grupo.clave)}
-                      style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center',
-                               background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer',
-                               color: 'inherit', font: 'inherit', fontWeight: 600 }}
-                    >
-                      <span>{grupo.titulo}</span>
-                      <span>{gruposAbiertos.has(grupo.clave) ? '▾' : '▸'} {grupo.items.length}</span>
-                    </button>
-                  )}
-                  {(!grupo.titulo || gruposAbiertos.has(grupo.clave)) && grupo.items.map((item) => {
-                    const cat = item.registro;
-                    return (
-                      <div key={`${grupo.clave}:${item.nombre}`} className="eventos-fila-categoria">
-                        <input
-                          type="checkbox"
-                          checked={!categoriasOcultas.has(item.nombre)}
-                          onChange={() => alternarCategoria(item.nombre)}
-                        />
-                        {cat && categoriaEditandoId === cat.id ? (
-                          <input
-                            autoFocus
-                            className="eventos-input-inline"
-                            value={categoriaEditandoNombre}
-                            onChange={(e) => setCategoriaEditandoNombre(e.target.value)}
-                            onBlur={() => guardarRenombreCategoria(cat.id)}
-                            onKeyDown={(e) => e.key === 'Enter' && guardarRenombreCategoria(cat.id)}
-                          />
-                        ) : (
-                          <span
-                            className="eventos-categoria-nombre"
-                            onClick={() => {
-                              if (!cat || !item.editable) return;
-                              setCategoriaEditandoId(cat.id);
-                              setCategoriaEditandoNombre(cat.nombre);
-                            }}
-                            title={cat && item.editable ? 'Tocar para renombrar' : undefined}
-                          >
-                            {item.nombre}
-                          </span>
-                        )}
-                        {cat && item.editable && (
-                          <button
-                            className="eventos-boton-quitar-categoria"
-                            onClick={() => eliminarCategoria(cat)}
-                            aria-label={`Eliminar categoría ${cat.nombre}`}
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-              {puedeGestionarCategorias && (
-                <div className="eventos-nueva-categoria">
-                  <input
-                    className="eventos-input-inline"
-                    placeholder="Nueva categoría..."
-                    value={nuevaCategoriaNombre}
-                    onChange={(e) => setNuevaCategoriaNombre(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && agregarCategoria()}
-                  />
-                  <button className="eventos-boton-nav" onClick={agregarCategoria}>+</button>
-                </div>
-              )}
-              {errorCategoria && <div className="eventos-error">{errorCategoria}</div>}
-            </div>
+            <h3 className="eventos-subtitulo-chico">{idProyecto ? 'Categorías' : 'Calendarios'}</h3>
+            <PanelCalendarios
+              modoProyecto={idProyecto !== undefined}
+              grupos={gruposCategorias}
+              ocultas={ocultas}
+              alternar={(clave) => setListaOcultas((prev) => alternarEn(prev, clave))}
+              mostrar={mostrarClaves}
+              plegados={plegados}
+              alternarPlegado={(clave) => setListaPlegados((prev) => alternarEn(prev, clave))}
+              puedeGestionar={puedeGestionarCategorias}
+              onCrear={agregarCategoria}
+              onRenombrar={guardarRenombreCategoria}
+              onColor={cambiarColorCategoria}
+              onEliminar={eliminarCategoria}
+              error={errorCategoria}
+              calendariosGoogle={calendariosGoogle}
+              ocultarRepetidos={ocultarRepetidos}
+              setOcultarRepetidos={setOcultarRepetidos}
+            />
 
             <h3 className="eventos-subtitulo-chico">Eventos del día</h3>
             {cargando && <p className="eventos-texto-secundario">Cargando...</p>}
-            {!cargando && eventosDelDia(diaSeleccionado).length === 0 && otrosDelDia(diaSeleccionado).length === 0 && (
+            {!cargando && eventosDelDia(diaSeleccionado).length === 0 && agendaDelDia(diaSeleccionado).length === 0
+              && otrosDelDia(diaSeleccionado).length === 0 && (
               <p className="eventos-texto-secundario">No hay eventos para este día.</p>
             )}
             {eventosDelDia(diaSeleccionado).map((evento) => (
-              <div key={evento.id} className={`eventos-tarjeta eventos-prioridad--${evento.prioridad}`}>
+              <div key={evento.id} className={`eventos-tarjeta eventos-tarjeta--evento ${claseTono(tonoDeCategoria(evento))}`}>
                 <div className="eventos-tarjeta-cabecera">
                   <div className="eventos-tarjeta-titulo">{evento.titulo}</div>
                   <span className="eventos-badge">{evento.categoria}</span>
                 </div>
+                {evento.prioridad !== 'media' && (
+                  <div className={`eventos-tarjeta-prioridad eventos-prioridad--${evento.prioridad}`}>
+                    {evento.prioridad === 'importante' ? '! Importante' : 'Leve'}
+                  </div>
+                )}
                 {!idProyecto && evento.nombreProyecto && (
                   <div className="eventos-tarjeta-meta">Proyecto: {evento.nombreProyecto}</div>
                 )}
@@ -713,11 +753,25 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                 )}
               </div>
             ))}
-            {idProyecto === undefined && otrosDelDia(diaSeleccionado).map((e) => (
-              <div key={e.id} className="eventos-tarjeta eventos-tarjeta--google" style={{ borderColor: e.color ?? undefined }}>
+            {agendaDelDia(diaSeleccionado).map((a) => (
+              <div key={a.clave} className={`eventos-tarjeta eventos-tarjeta--agenda cal-capa--${a.grupo}`}>
+                <div className="eventos-tarjeta-cabecera">
+                  <div className="eventos-tarjeta-titulo">{a.titulo}</div>
+                  <span className="eventos-badge">{NOMBRE_CAPA[a.grupo]}</span>
+                </div>
+                <div className="eventos-tarjeta-meta">
+                  {a.todoElDia ? 'Todo el día' : `${horaCorta(a.inicio)} – ${horaCorta(a.fin)}`}
+                </div>
+                <div className="eventos-tarjeta-acciones">
+                  <button className="eventos-boton-nav" onClick={() => navigate(RUTA_AGENDA[a.grupo](a))}>Ver</button>
+                </div>
+              </div>
+            ))}
+            {otrosDelDia(diaSeleccionado).map((e) => (
+              <div key={e.id} className="eventos-tarjeta eventos-tarjeta--google" style={{ '--color-cal': e.color ?? undefined } as React.CSSProperties}>
                 <div className="eventos-tarjeta-cabecera">
                   <div className="eventos-tarjeta-titulo">{e.titulo}</div>
-                  <span className="eventos-badge">{e.calendario}</span>
+                  <span className="eventos-badge">{e.deGmail ? 'Gmail' : e.calendario}</span>
                 </div>
                 <div className="eventos-tarjeta-meta">
                   {e.todoElDia ? 'Todo el día' : `${horaCorta(e.inicio)} – ${horaCorta(e.fin)}`}
@@ -739,7 +793,7 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
           </div>
 
           {modalAbierto && (
-            <div className="eventos-overlay">
+            <div className="eventos-overlay" role="dialog" aria-modal="true" aria-label="Evento">
               <div className="eventos-modal">
                 <h3 className="eventos-modal-titulo">{editandoId !== null ? 'Editar Evento' : 'Nuevo Evento'}</h3>
                 {editandoId !== null && edicionEvento.clave && (
@@ -751,13 +805,13 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
 
                 <input
                   className="eventos-input"
-                  placeholder="Ingrese el nombre del nuevo evento..."
+                  placeholder="Ingrese el nombre del nuevo evento..." aria-label="Nombre del evento"
                   value={formTitulo}
                   onChange={(e) => setFormTitulo(e.target.value)}
                 />
                 <textarea
                   className="eventos-input eventos-input--area"
-                  placeholder="Ingrese una breve descripción del nuevo evento..."
+                  placeholder="Ingrese una breve descripción del nuevo evento..." aria-label="Descripción del evento"
                   value={formDescripcion}
                   onChange={(e) => setFormDescripcion(e.target.value)}
                 />
@@ -778,7 +832,7 @@ function EventosContenido({ usuarioId }: { usuarioId: number }): JSX.Element {
                 )}
 
                 <label className="eventos-etiqueta">Hora</label>
-                <input
+                <input aria-label="Hora"
                   className="eventos-input"
                   type="time"
                   value={formHora}

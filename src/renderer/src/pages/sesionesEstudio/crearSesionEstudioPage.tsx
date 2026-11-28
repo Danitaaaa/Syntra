@@ -111,6 +111,14 @@ export function CrearSesionEstudioPage() {
     if (idMateria === '') return;
     setSuperpuestas(null);
 
+    // Bienestar: si ese día ya pasa de 6 u 8 horas planificadas, se recomienda repartir (se puede crear igual).
+    const recomendaciones = await window.api
+      .avisoBienestarAlPlanificar({ usuarioId, sesiones: [{ fecha: desdeInputFechaHora(fecha), duracion }] })
+      .catch(() => [] as string[]);
+    if (recomendaciones.length && !(await avisos.confirmar(recomendaciones.join('\n\n'), { titulo: 'Recomendación de bienestar', textoConfirmar: 'Crear igual' }))) {
+      return;
+    }
+
     setEnviando(true);
     setError(null);
     try {

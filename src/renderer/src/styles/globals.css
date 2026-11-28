@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 a {
   text-decoration: none;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 tr th,
 tr td {
@@ -28,7 +28,7 @@ button, input, select, textarea {
 .auth-layout,
 .login-normal {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(280px, 1fr);
+  grid-template-columns: minmax(300px, 420px) minmax(280px, 1fr);
   align-items: center;
   gap: clamp(32px, 8vw, 120px);
   width: min(1100px, 100%);
@@ -123,6 +123,16 @@ button, input, select, textarea {
   text-align: center;
 }
 
+/* Un botón que se ve como link: se puede usar con el teclado (Tab y Enter). */
+.boton-enlace {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .link-register {
   cursor: pointer;
   font-weight: var(--peso-bold);
@@ -131,7 +141,7 @@ button, input, select, textarea {
 .forgot-password {
   margin: 0;
   cursor: pointer;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -231,3 +241,47 @@ button, input, select, textarea {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Aviso en el inicio de sesión: cómo apagar el modo voz (solo cuando está activado) */
+.aviso-voz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+.aviso-voz svg { flex-shrink: 0; color: var(--color-primary-text); }
+.aviso-voz p { margin: 0; }
+.aviso-voz kbd {
+  padding: 0 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-family: inherit;
+}
+:root[data-modo="oscuro"] .aviso-voz svg { color: var(--color-primary-light); }
+
+/* Contraseña con ojito para verla */
+.campo-password { position: relative; }
+.campo-password input { width: 100%; padding-right: 44px; box-sizing: border-box; }
+.campo-password__ojo {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-light);
+  cursor: pointer;
+}
+.campo-password__ojo:hover { color: var(--color-text); }
+.campo-password__ojo:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 1px; }
+
+.registro-privacidad { margin: 0; color: var(--color-text-light); font-size: 0.85rem; }
+.registro-terminos { color: var(--color-primary-text); font-size: 1rem; font-weight: var(--peso-bold); text-decoration: underline; }

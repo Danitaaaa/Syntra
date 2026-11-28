@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronRight, ImageIcon, ImageUp, List, ListChecks, Monitor, Moon, NotebookPen, Palette, Sun, UserRound,
+  ChevronRight, FileText, ImageIcon, ImageUp, List, ListChecks, Monitor, Moon, NotebookPen, Palette, Sun, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { PlantillaLayout } from "../plantillaLayout/plantillaLayout";
@@ -13,6 +13,7 @@ import { PALETAS } from "../../styles/temas/paletas";
 import { VistaPreviaBanner } from "./vistaPreviaBanner";
 import { AjustesCalendarioGoogle } from "../../components/ajustes/calendarioGoogle";
 import { AjustesCopiaSeguridad } from "../../components/ajustes/copiaSeguridad";
+import { AjustesIA } from "../../components/ajustes/ajustesIA";
 import "../../styles/ajustes.css";
 
 const opcionesModo: { valor: PreferenciaModo; etiqueta: string; icono: LucideIcon }[] = [
@@ -280,13 +281,23 @@ export function AjustesPage() {
             Avisarme si planifico o estudio demasiado en un día
           </label>
           <p className="ajustes__ayuda">
-            Te llega una notificación si tenés 4 sesiones o más (o 5 horas planificadas) en el día, y otra si ya estudiaste 4 horas.
+            Al crear una sesión, si ese día pasa de 6 u 8 horas planificadas, Syntra te recomienda repartirla (podés crearla igual).
+            También te llega una notificación si ese día tenés 4 sesiones o más, si ya estudiaste 6 horas, otra a las 8 y otra si pasás
+            8 horas con Syntra abierta: cuenta todo el día, aunque cierres y vuelvas a abrir Syntra.
             Solo avisa: no cambia ni bloquea nada.
           </p>
         </section>
 
+        <AjustesIA />
         <AjustesCalendarioGoogle />
         <AjustesCopiaSeguridad />
+
+        <p className="ajustes__legal">
+          <button type="button" className="boton-enlace" onClick={() => navigate("/terminos")}>
+            <FileText size={16} aria-hidden="true" /> Términos y usos
+          </button>
+          <span>Versión 1.0</span>
+        </p>
       </div>
     </PlantillaLayout>
   );

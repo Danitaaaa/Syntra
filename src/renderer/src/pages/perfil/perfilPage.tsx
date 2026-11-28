@@ -27,6 +27,7 @@ export function PerfilPage() {
   const [foto, setFoto] = useState<string | null>(null);
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
+  const [apodo, setApodo] = useState("");
   const [email, setEmail] = useState("");
   const [passwordActual, setPasswordActual] = useState("");
   const [passwordNueva, setPasswordNueva] = useState("");
@@ -55,6 +56,7 @@ export function PerfilPage() {
     setPerfil(datos);
     setNombre(datos.nombre);
     setApellido(datos.apellido);
+    setApodo(datos.apodo);
     setEmail(datos.email);
     setPasswordActual("");
     setPasswordNueva("");
@@ -103,7 +105,7 @@ export function PerfilPage() {
 
     setGuardando(true);
     try {
-      const actualizado = await window.api.modificarPerfil({ id: usuarioId, nombre, apellido, email });
+      const actualizado = await window.api.modificarPerfil({ id: usuarioId, nombre, apellido, apodo, email });
       if (cambiaPassword) {
         await window.api.cambiarPasswordActual({ id: usuarioId, passwordActual, passwordNueva });
       }
@@ -186,6 +188,10 @@ export function PerfilPage() {
             <div className="perfil__campo">
               <span className="perfil__etiqueta">Apellido</span>
               <Input value={apellido} onChange={(e) => setApellido(e.target.value)} />
+            </div>
+            <div className="perfil__campo">
+              <span className="perfil__etiqueta">Apodo (cómo te ven en los proyectos)</span>
+              <Input value={apodo} onChange={(e) => setApodo(e.target.value)} />
             </div>
             <div className="perfil__campo">
               <span className="perfil__etiqueta">Correo electrónico</span>

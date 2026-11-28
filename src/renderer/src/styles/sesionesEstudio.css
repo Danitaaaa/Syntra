@@ -94,7 +94,7 @@
 
 .sesiones__estado--en_curso {
   background: color-mix(in srgb, var(--color-primary) 13%, var(--color-surface));
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .sesiones__estado--pausada {
@@ -109,7 +109,7 @@
 
 .sesiones__estado--completada {
   background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 /* Anillo de progreso */
@@ -243,7 +243,7 @@
   border: 0;
   border-radius: var(--radio-sm);
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font: inherit;
   font-size: var(--tamano-sm);
   font-weight: var(--peso-medium);
@@ -364,7 +364,7 @@
   padding: 8px;
   border-radius: var(--radio-sm);
   background: var(--color-frost-suave);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .tarjeta-sesion__nombre {
@@ -404,7 +404,7 @@
 .listado-sesiones__crear {
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font: inherit;
   font-weight: var(--peso-medium);
   cursor: pointer;
@@ -670,7 +670,7 @@
 
 .sesion__aviso--bloqueo svg {
   flex-shrink: 0;
-  color: var(--color-warning);
+  color: var(--color-warning-text);
 }
 
 .practica-activa__icono {
@@ -681,7 +681,7 @@
   height: 44px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-warning) 18%, var(--color-surface));
-  color: var(--color-warning);
+  color: var(--color-warning-text);
 }
 
 .practica-activa__no-mostrar {
@@ -698,7 +698,7 @@
   padding: 8px 14px;
   border-radius: var(--radio-sm);
   background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
-  color: var(--color-success);
+  color: var(--color-success-text);
   font-size: var(--tamano-sm);
 }
 
@@ -916,7 +916,7 @@
 }
 
 .editor-sesion__estado--ok {
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .editor-sesion__estado--error {
@@ -983,7 +983,7 @@
 }
 
 .editor-sesion__hoja .ProseMirror a {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   text-decoration: underline;
 }
 
@@ -1139,7 +1139,7 @@
 
 .menu-pestana__opcion svg {
   flex-shrink: 0;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .menu-pestana__opcion:hover {
@@ -1271,7 +1271,7 @@ button.abrir-material__item:hover {
   border: none;
   border-radius: 6px;
   background: none;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: inherit;
   cursor: pointer;
 }
@@ -1521,7 +1521,7 @@ button.abrir-material__item:hover {
 .pomodoro-config__campo input {
   width: 100%;
   padding: 5px 6px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radio-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -1666,7 +1666,7 @@ button.abrir-material__item:hover {
   min-width: 0;
   height: 30px;
   padding: 0 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
   border-radius: var(--radio-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -1758,7 +1758,7 @@ button.proxima:hover {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font: inherit;
   font-size: var(--tamano-xs);
   font-weight: var(--peso-medium);
@@ -1919,7 +1919,7 @@ button.proxima:hover {
 }
 
 .materias__icono--ok {
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .materias__icono:disabled {
@@ -2104,7 +2104,7 @@ button.proxima:hover {
 }
 
 .metodos-sesion__enlace {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-size: var(--tamano-xs);
   font-weight: var(--peso-medium);
 }
@@ -2227,7 +2227,7 @@ button.proxima:hover {
 
 .flash-sesion__fin {
   margin: 0;
-  color: var(--color-success);
+  color: var(--color-success-text);
   font-size: var(--tamano-sm);
 }
 
@@ -2283,3 +2283,34 @@ button.proxima:hover {
 :root[data-modo="oscuro"] .superposicion__icono {
   color: var(--color-accent);
 }
+
+/* Material generado con IA para la sesión: mapas en chiquito (se agrandan al tocarlos) y cuestionarios */
+.sesion-ia { display: flex; flex-direction: column; gap: 10px; }
+.sesion-ia__mini {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface);
+  color: var(--color-text); font: inherit; text-align: left; cursor: zoom-in;
+}
+.sesion-ia__mini:hover { border-color: var(--color-primary); }
+.sesion-ia__mini-dibujo { display: block; height: 150px; overflow: hidden; border-radius: 8px; pointer-events: none; }
+.sesion-ia__mini-dibujo > * { width: 100%; height: 100%; }
+.sesion-ia__titulo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--color-text); }
+.sesion-ia__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sesion-ia__boton, .sesion-ia__cerrar {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border: 1px solid var(--color-border-input); border-radius: 8px; background: var(--color-surface);
+  color: var(--color-text); font: inherit; font-size: 0.82rem; cursor: pointer;
+}
+.sesion-ia__cerrar { padding: 5px; }
+.sesion-ia__visor {
+  display: flex; flex-direction: column; width: min(1100px, 94vw); height: min(780px, 90vh);
+  border-radius: 16px; background: var(--color-surface); overflow: hidden;
+}
+.sesion-ia__visor header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--color-border); }
+.sesion-ia__visor h3 { flex: 1; margin: 0; font-size: 1.05rem; color: var(--color-text); }
+.sesion-ia__visor-dibujo { flex: 1; min-height: 0; }
+.sesion-ia__visor-dibujo > * { width: 100%; height: 100%; }
+.sesion-ia__mini-dibujo .mapa-dibujo,
+.sesion-ia__visor-dibujo .mapa-dibujo { min-height: 0; height: 100%; }
+.sesion-ia__mini-dibujo .mapa-dibujo__controles { display: none; }
+.sesion-ia__visor-dibujo .mapa-dibujo { border: 0; border-radius: 0; }

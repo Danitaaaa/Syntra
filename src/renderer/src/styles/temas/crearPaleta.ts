@@ -86,3 +86,34 @@ export function crearPaleta(base: BasePaleta, modo: Modo): Colores {
     ...ESTADOS[modo],
   };
 }
+// --- Mínimos de WCAG 2.1 AA para cualquier paleta ---
+// Mezcla `color` con blanco o negro de a poco hasta que contraste lo pedido con todos los fondos.
+function hastaContrastar(color: string, fondos: string[], minimo: number, haciaBlanco: boolean): string {
+  for (let peso = 1; peso >= 0; peso -= 0.02) {
+    const tono = mezclar(color, haciaBlanco ? "#FFFFFF" : "#000000", peso);
+    if (fondos.every((f) => contraste(tono, f) >= minimo)) return tono;
+  }
+  return haciaBlanco ? "#FFFFFF" : "#000000";
+}
+
+export type ColoresAccesibles = Colores & {
+  primaryText: string; // el primario usado como texto o link
+  successText: string;
+  warningText: string;
+  borderInput: string; // el borde de los campos: tiene que verse (3:1)
+};
+
+// Texto 4.5:1 y bordes de campos 3:1 (WCAG 1.4.3 y 1.4.11). Si la paleta ya cumple, no cambia nada.
+export function conContraste(c: Colores, modo: Modo): ColoresAccesibles {
+  const oscuro = modo === "oscuro";
+  const fondos = [c.background, c.surface];
+  return {
+    ...c,
+    // Fondo de los botones: el texto blanco tiene que leerse encima.
+    primary: hastaContrastar(c.primary, ["#FFFFFF"], 4.5, false),
+    primaryText: hastaContrastar(c.primary, fondos, 4.5, oscuro),
+    successText: hastaContrastar(c.success, fondos, 4.5, oscuro),
+    warningText: hastaContrastar(c.warning, fondos, 4.5, oscuro),
+    borderInput: hastaContrastar(c.border, fondos, 3, oscuro),
+  };
+}

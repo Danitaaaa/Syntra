@@ -3,6 +3,7 @@ import { typography } from "./typography";
 import { globales } from "./globales";
 import type { Modo } from "./temas/syntra";
 import { buscarPaleta, PALETA_PREDETERMINADA } from "./temas/paletas";
+import { conContraste } from "./temas/crearPaleta";
 
 type Tokens = Record<string, string | number>;
 
@@ -31,7 +32,7 @@ export function aplicarTema(
   paleta: string = PALETA_PREDETERMINADA,
   raiz: HTMLElement = document.documentElement,
 ): void {
-  publicar(raiz, "color", buscarPaleta(paleta).modos[modo]);
+  publicar(raiz, "color", conContraste(buscarPaleta(paleta).modos[modo], modo));
   for (const [prefijo, tokens] of gruposFijos) publicar(raiz, prefijo, tokens);
   raiz.dataset.modo = modo;
   raiz.dataset.paleta = paleta;

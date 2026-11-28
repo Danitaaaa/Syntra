@@ -1,4 +1,5 @@
 import { useEffect, useState } from  'react';
+import { Eye, EyeOff, Mic } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/button/button';
 import { Input } from '../../components/ui/input/input';
@@ -13,6 +14,7 @@ import { GuidedFaceLogin } from './GuidedFaceLogin';
 import { ModalRestaurar } from '../../components/copiaSeguridad/modalRestaurar';
 
 export function LoginPage(){
+    const [verPassword, setVerPassword] = useState(false);
     const { modoVoz } = useVoice();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -66,25 +68,47 @@ export function LoginPage(){
                         Iniciar sesión
                     </Title>
 
+                    {modoVoz === true && (
+                        <div className="aviso-voz" role="note">
+                            <Mic size={18} aria-hidden="true" />
+                            <p>Modo voz activado. Para desactivarlo: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd></p>
+                        </div>
+                    )}
+
                     <Input
                         type="email"
+                        aria-label="Correo electrónico"
                         placeholder="Correo electrónico"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                     />
-                    <Input
-                        type="password"
-                        placeholder="Contraseña"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
+                    <div className="campo-password">
+                        <Input
+                            type={verPassword ? 'text' : 'password'}
+                            aria-label="Contraseña"
+                            placeholder="Contraseña"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <button
+                            type="button"
+                            className="campo-password__ojo"
+                            onClick={() => setVerPassword((v) => !v)}
+                            aria-label={verPassword ? 'Ocultar la contraseña' : 'Mostrar la contraseña'}
+                            aria-pressed={verPassword}
+                            title={verPassword ? 'Ocultar la contraseña' : 'Mostrar la contraseña'}
+                        >
+                            {verPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                    </div>
 
-                    <p
-                        className="forgot-password"
+                    <button
+                        type="button"
+                        className="boton-enlace forgot-password"
                         onClick={() => navigate("/recuperar-contraseña")}
                     >
                         ¿Olvidaste tu contraseña?
-                    </p>
+                    </button>
 
                     <div className="login-actions">
                         <Button onClick={iniciarSesion}>Iniciar sesión</Button>
@@ -94,14 +118,13 @@ export function LoginPage(){
 
                     <p>
                         ¿No tenés una cuenta? Haga click en{" "}
-                        <span
-                            className="link-register"
-                            onClick={() =>
-                                navigate("/registro")
-                            }
+                        <button
+                            type="button"
+                            className="boton-enlace link-register"
+                            onClick={() => navigate("/registro")}
                         >
                             Registrarse
-                        </span>
+                        </button>
                     </p>
                     {puedeRestaurar && (
                         <button type="button" className="copia-link-inicio" onClick={() => setRestaurando(true)}>

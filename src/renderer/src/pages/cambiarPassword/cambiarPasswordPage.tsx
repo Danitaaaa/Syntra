@@ -44,7 +44,7 @@ export function CambiarPasswordPage() {
                         <Title>Cambiar contraseña</Title>
                         <Input
                             type="password"
-                            placeholder="Nueva contraseña"
+                            placeholder="Nueva contraseña" aria-label="Nueva contraseña"
                             value={nuevaPassword}
                             onChange={e => setNuevaPassword(e.target.value)}
                         />
