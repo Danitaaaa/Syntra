@@ -1,5 +1,5 @@
 import { ListarDecks } from '../../logicaPersistente/gestionDeFlashcards/listarDecks';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Permite verificar el usuario usado en la consulta y el resultado mapeado.

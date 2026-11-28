@@ -1,6 +1,6 @@
 import { crearFlashcardSchema } from '../../logicaPersistente/gestionDeFlashcards/dto';
 import { CrearFlashcard } from '../../logicaPersistente/gestionDeFlashcards/crearFlashcard';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Simula la persistencia y conserva parámetros para comprobar el aislamiento.

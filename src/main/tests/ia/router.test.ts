@@ -173,3 +173,31 @@ test('extraerJson: saca el bloque ```json y deja intacto el JSON limpio', () => 
 // AbortSignal.timeout() no mantiene vivo el proceso: este timer evita que Node cierre antes de tiempo en los tests.
 const vivo = setInterval(() => {}, 1000);
 afterAll(() => clearInterval(vivo));
+// ---------- IA local apagada en Ajustes ----------
+const conLocalApagada = (ps: ProveedorModelo[], usarEstaVez: () => Promise<boolean>) =>
+  new RouterModelos(ps, { cadenas, hayInternet: () => false, habilitado: (id) => id !== 'gemma', usarEstaVez });
+
+test('IA local apagada y sin internet: si el usuario dice "esta vez", responde la local', async () => {
+  const gemma = falso('gemma', 'local', ['{"x":3}']);
+  let preguntas = 0;
+  const r = await conLocalApagada([falso('luna', 'online', ['{"x":1}']), gemma], async () => { preguntas++; return true; })
+    .generar('resumen', pedido());
+  expect(r.proveedor).toBe('gemma');
+  expect(preguntas).toBe(1);
+});
+
+test('IA local apagada y el usuario no la quiere: no se usa y el error lo dice', async () => {
+  const gemma = falso('gemma', 'local', ['{"x":3}']);
+  const fallo = conLocalApagada([falso('luna', 'online', ['{"x":1}']), gemma], async () => false).generar('resumen', pedido());
+  await expect(fallo).rejects.toThrow('la IA local está apagada');
+  expect(gemma.llamadas).toBe(0);
+});
+
+test('Con internet, la IA local apagada ni se pregunta', async () => {
+  let preguntas = 0;
+  const r = await new RouterModelos([falso('luna', 'online', ['{"x":1}']), falso('gemma', 'local', ['{"x":3}'])], {
+    cadenas, hayInternet: () => true, habilitado: (id) => id !== 'gemma', usarEstaVez: async () => { preguntas++; return true; },
+  }).generar('resumen', pedido());
+  expect(r.proveedor).toBe('luna');
+  expect(preguntas).toBe(0);
+});

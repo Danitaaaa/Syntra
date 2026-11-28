@@ -1,10 +1,12 @@
 import { guardarRepeticionMaterialSchema } from '../../logicaPersistente/gestionDeRepeticionEspaciada/dto';
 import { GuardarRepeticionMaterial } from '../../logicaPersistente/gestionDeRepeticionEspaciada/guardarRepeticionMaterial';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Guarda cada consulta para comprobar inserción y actualización del material.
-function crearPersistenciaFalsa(responder: (sql: string, valores: unknown[]) => Promise<any[]> = async () => []) {
+// Por defecto responde como la base: la fila guardada.
+const filaGuardada = async () => [{ id_nodo: 12, nombre: 'Unidad 1', intervalo_dias: 3, proxima_revision: new Date(), pausada: false }];
+function crearPersistenciaFalsa(responder: (sql: string, valores: unknown[]) => Promise<any[]> = filaGuardada) {
   const consultas: { sql: string; valores: unknown[] }[] = [];
   const ejecutar = async (sql: string, valores: unknown[] = []) => {
     consultas.push({ sql, valores });
@@ -23,7 +25,7 @@ async function main(): Promise<void> {
     const consulta = consultas[0];
     verificar(`Guardar intervalo permitido de ${intervaloDias} días`,
       /INSERT INTO\s+repeticiones_material/i.test(consulta.sql) &&
-        JSON.stringify(consulta.valores) === JSON.stringify([7, 12, intervaloDias]));
+        JSON.stringify(consulta.valores) === JSON.stringify([7, 12, intervaloDias, null]));
     verificar(`Actualizar repetición existente con intervalo ${intervaloDias}`,
       /ON CONFLICT\s*\(\s*id_usuario,\s*id_nodo\s*\)\s*DO UPDATE/i.test(consulta.sql) &&
         /intervalo_dias\s*=\s*EXCLUDED\.intervalo_dias/i.test(consulta.sql) &&

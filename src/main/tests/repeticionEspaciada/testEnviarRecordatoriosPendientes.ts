@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 
 // Forma mínima que devuelve la consulta de contenido pendiente.
 interface FilaPendiente {

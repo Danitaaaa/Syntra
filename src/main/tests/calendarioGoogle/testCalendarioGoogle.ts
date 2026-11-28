@@ -3,6 +3,8 @@ import { ItemsParaCalendario } from '../../logicaPersistente/gestionDeCalendario
 import type { ItemCalendario } from '../../logicaPersistente/gestionDeCalendarioGoogle/entidades';
 import { aEventoGoogle, cambiosEnGoogle, idGoogle, sincronizarCalendario } from '../../logicaNoPersistente/calendarioGoogle/sincronizarCalendario';
 import type { ClienteCalendar } from '../../logicaNoPersistente/calendarioGoogle/clienteCalendar';
+import { ListarAgenda } from '../../logicaPersistente/gestionDeEventos/listarAgenda';
+import { colorDeCadaCalendario, colorGoogleMasParecido, colorearComoSyntra, tonoAutomatico } from '../../logicaNoPersistente/calendarioGoogle/coloresGoogle';
 
 // Tests de la copia a Google Calendar (sin conectarse a Google: el cliente es falso).
 // Se corren con: npx tsx src/main/tests/calendarioGoogle/testCalendarioGoogle.ts
@@ -43,6 +45,7 @@ function clienteFalso(yaEstan: { id: string; huella: string | null }[], fallaCon
 
 const ZONA = 'America/Argentina/Buenos_Aires';
 const parcial: ItemCalendario = {
+    grupo: 'eventos',
     clave: 'ev12',
     titulo: 'Parcial de Probabilidad',
     descripcion: 'Parciales',
@@ -78,12 +81,13 @@ async function main(): Promise<void> {
         [{ id: 3, dia_semana: 1, hora_inicio: '18:00', hora_fin: '20:00', titulo: 'Redes',
            fecha_inicio: '2026-08-10', fecha_fin: '2026-11-28', recesos: [{ desde: '2026-10-12', hasta: '2026-10-12' }] }],
         [{ id: 7, titulo: 'Terminar TP', descripcion: null, fecha_limite: new Date(2026, 10, 30) }],
+        [{ id: 21, nombre: 'Unidad 3', dia: '2026-11-24' }],
     ];
     const { persistencia, llamadas } = persistenciaFalsa(respuestas);
     const items = await new ItemsParaCalendario(persistencia).ejecutar(1, ahora);
     const porClave = new Map(items.map((i) => [i.clave, i]));
 
-    await caso(1, 'Arma un elemento por evento, sesión, clase y meta', 'ev12, se40, cl3, me7', () =>
+    await caso(1, 'Arma un elemento por evento, sesión, clase, meta y repaso de material', 'ev12, se40, cl3, me7, rm21', () =>
         items.map((i) => i.clave).join(', '));
 
     await caso(2, 'Solo busca del último mes al próximo año', 'desde 22/10/2026 hasta 21/11/2027', () => {
@@ -214,6 +218,44 @@ async function main(): Promise<void> {
         const viejo = { id: 'sntrev12', huella: huellaDe(parcial), guardado: null };
         await sincronizarCalendario(cliente, 'cal', [parcial], ZONA, { existentes: [viejo] });
         return `guardados: ${guardados.join(',')}`;
+    });
+
+    await caso(23, 'Cada elemento va al calendario de su grupo en Google', 'eventos, sesiones, clases, metas, material', () =>
+        items.map((i) => i.grupo).join(', '));
+
+    await caso(24, 'El repaso de material es de todo el día, el día que toca', 'Repasar: Unidad 3 | 24/11/2026 | todo el día', () => {
+        const r = porClave.get('rm21')!;
+        return `${r.titulo} | ${r.inicio.toLocaleDateString('es-AR')} | ${r.todoElDia ? 'todo el día' : 'con hora'}`;
+    });
+
+    const agenda = await new ListarAgenda(new ItemsParaCalendario(persistenciaFalsa(respuestas).persistencia))
+        .ejecutar({ usuarioId: 1, desde: new Date(2026, 9, 1), hasta: new Date(2026, 10, 1) });
+
+    await caso(25, 'El Calendario no muestra las clases (están en Horarios)', 'sin clases', () =>
+        agenda.some((a) => a.grupo === 'clases') ? 'con clases' : 'sin clases');
+
+    await caso(26, 'El Calendario no repite los eventos (ya los muestra aparte)', 'sin eventos | me7, rm21, se40', () =>
+        `${agenda.some((a) => a.clave.startsWith('ev')) ? 'con eventos' : 'sin eventos'} | ${agenda.map((a) => a.clave).sort().join(', ')}`);
+
+    await caso(27, 'Cada color de Syntra va al color de Google más parecido', 'rojo 4 | verde 2 | amarillo 5', () =>
+        `rojo ${colorGoogleMasParecido('#E07A7A')} | verde ${colorGoogleMasParecido('#4C8C5A')} | amarillo ${colorGoogleMasParecido('#E5B95E')}`);
+
+    const colores = { tonos: ['#16808F', '#5CCBDB', '#F2A65A', '#84968A', '#A3C4CB', '#F1F8FA'], material: '#F2A65A', metas: '#D9A441' };
+
+    await caso(28, 'Un evento toma el color de su categoría y una clase el de su materia', 'parcial 7 | clase 5', () => {
+        const [ev, cl] = colorearComoSyntra([{ ...parcial, tono: 0 }, { ...porClave.get('cl3')!, tono: 2 }], colores);
+        return `parcial ${ev.color} | clase ${cl.color}`;
+    });
+
+    await caso(29, 'Sin color elegido, sale del nombre (el mismo que en la pantalla)', 'igual', () => {
+        const [a] = colorearComoSyntra([{ ...parcial, tono: null, nombreTono: 'Parciales' }], colores);
+        const [b] = colorearComoSyntra([{ ...parcial, tono: tonoAutomatico('Parciales') }], colores);
+        return a.color === b.color ? 'igual' : 'distinto';
+    });
+
+    await caso(30, 'Cada calendario toma el color que más usan sus eventos', 'eventos #039be5', () => {
+        const items = colorearComoSyntra([{ ...parcial, tono: 0 }, { ...parcial, clave: 'ev13', tono: 0 }, { ...parcial, clave: 'ev14', tono: 2 }], colores);
+        return `eventos ${colorDeCadaCalendario(items).eventos}`;
     });
 
     console.log(`\nResultado: ${bien} BIEN, ${mal} MAL.`);

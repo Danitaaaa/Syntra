@@ -22,8 +22,8 @@ test('prompt: el material va delimitado y separado de las preferencias', () => {
 test('registro de tareas: cada tarea tiene prompt, esquema zod y JSON Schema sin $schema', () => {
   for (const [nombre, def] of Object.entries(TAREAS_IA)) {
     // El prompt avisa qué sección son datos: el material o, en el chat, el historial.
-    // La transcripción del plan no tiene texto de datos: lee imágenes.
-    if (nombre !== 'transcripcionPlan') {
+    // Las transcripciones (plan y PDF escaneado) no tienen texto de datos: leen imágenes.
+    if (nombre !== 'transcripcionPlan' && nombre !== 'transcripcion') {
       expect(def.sistema.includes('<<<MATERIAL>>>') || def.sistema.includes('<<<HISTORIAL>>>')).toBe(true);
     }
     expect(typeof def.esquema.parse).toBe('function');

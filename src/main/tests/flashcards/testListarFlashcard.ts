@@ -1,5 +1,5 @@
 import { ListarFlashcards } from '../../logicaPersistente/gestionDeFlashcards/listarFlashcards';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Registra las consultas para revisar el filtro de usuario y mazo.

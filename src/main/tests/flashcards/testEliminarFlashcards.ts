@@ -1,6 +1,6 @@
 import { eliminarFlashcardsSchema } from '../../logicaPersistente/gestionDeFlashcards/dto';
 import { EliminarFlashcards } from '../../logicaPersistente/gestionDeFlashcards/eliminarFlashcards';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 function crearPersistenciaFalsa(responder: (sql: string, valores: unknown[]) => Promise<any[]>) {

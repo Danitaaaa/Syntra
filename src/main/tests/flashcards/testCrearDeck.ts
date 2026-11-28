@@ -1,6 +1,6 @@
 import { crearDeckSchema } from '../../logicaPersistente/gestionDeFlashcards/dto';
 import { CrearDeck } from '../../logicaPersistente/gestionDeFlashcards/crearDeck';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Registra las consultas para comprobar la persistencia sin tocar la base real.

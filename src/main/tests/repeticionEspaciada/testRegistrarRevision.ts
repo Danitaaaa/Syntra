@@ -1,6 +1,6 @@
 import { registrarRevisionSchema } from '../../logicaPersistente/gestionDeRepeticionEspaciada/dto';
 import { RegistrarRevision } from '../../logicaPersistente/gestionDeRepeticionEspaciada/registrarRevision';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Guarda las consultas para revisar actualización, historial y filtros de propiedad.

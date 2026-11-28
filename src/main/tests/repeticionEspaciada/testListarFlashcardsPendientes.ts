@@ -1,5 +1,5 @@
 import { ListarFlashcardsPendientes } from '../../logicaPersistente/gestionDeRepeticionEspaciada/listarFlashcardsPendientes';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Permite controlar las filas devueltas por la consulta de repaso.

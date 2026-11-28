@@ -28,7 +28,7 @@ describe('ManejadorCategoria: aplica los cambios que llegan de otros miembros', 
     it('crear: inserta la categoría en el proyecto con el id global remoto', async () => {
         await new ManejadorCategoria(bd).aplicarCambio(3, cambio('crear', { idGlobal: UUID, datos: { nombre: 'Entregas' } }));
         const [insert] = bd.que(/^INSERT INTO categorias/);
-        expect(insert.valores).toEqual([UUID, 3, 'Entregas']);
+        expect(insert.valores).toEqual([UUID, 3, 'Entregas', null]);
         expect(insert.sql).toContain('ON CONFLICT (id_global) DO NOTHING');
     });
 
@@ -65,9 +65,15 @@ describe('ManejadorCategoria: aplica los cambios que llegan de otros miembros', 
         expect(del.valores).toEqual([UUID, 3]);
     });
 
-    it('leer devuelve el nombre de la categoría del proyecto', async () => {
-        bd.sobre(/^SELECT nombre FROM categorias/, [{ nombre: 'Entregas' }]);
-        await expect(new ManejadorCategoria(bd).leer(3, UUID)).resolves.toEqual({ datos: { nombre: 'Entregas' } });
+    it('leer devuelve el nombre y el color de la categoría del proyecto', async () => {
+        bd.sobre(/^SELECT nombre, tono FROM categorias/, [{ nombre: 'Entregas', tono: 2 }]);
+        await expect(new ManejadorCategoria(bd).leer(3, UUID)).resolves.toEqual({ datos: { nombre: 'Entregas', tono: 2 } });
+    });
+
+    it('el color que eligió otro miembro llega con la categoría', async () => {
+        await new ManejadorCategoria(bd).aplicarCambio(3, cambio('modificar', { idGlobal: UUID, datos: { nombre: 'Entregas', tono: 4 } }));
+        const [color] = bd.que(/^UPDATE categorias SET tono/);
+        expect(color.valores).toEqual([UUID, 3, 4]);
     });
 });
 

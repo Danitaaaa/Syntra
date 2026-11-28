@@ -1,5 +1,5 @@
 import { ListarRepeticionesMaterial } from '../../logicaPersistente/gestionDeRepeticionEspaciada/listarRepeticionesMaterial';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 // Simula el listado para comprobar usuario, orden y datos asociados.
@@ -26,8 +26,8 @@ async function main(): Promise<void> {
       JSON.stringify(consulta.valores) === JSON.stringify([5]));
   verificar('Obtener el nombre del nodo existente',
     /INNER JOIN nodos n ON n\.id_nodo = r\.id_nodo/i.test(consulta.sql));
-  verificar('Ordenar material por próxima fecha y nombre',
-    /ORDER BY r\.proxima_revision,\s*n\.nombre/i.test(consulta.sql));
+  verificar('Ordenar material: los pausados al final, después por próxima fecha y nombre',
+    /ORDER BY r\.pausada,\s*r\.proxima_revision,\s*n\.nombre/i.test(consulta.sql));
   verificar('Devolver nodo, intervalo y próxima fecha',
     repeticiones.length === 1 &&
       repeticiones[0].nodoId === 3 &&

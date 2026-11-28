@@ -1,6 +1,6 @@
 import { modificarDeckSchema } from '../../logicaPersistente/gestionDeFlashcards/dto';
 import { ModificarDeck } from '../../logicaPersistente/gestionDeFlashcards/modificarDeck';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { terminar, verificar } from '../materialEstudio/entornoTest';
 
 function crearPersistenciaFalsa(responder: (sql: string, valores: unknown[]) => Promise<any[]>) {

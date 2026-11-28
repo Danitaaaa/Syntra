@@ -1,5 +1,5 @@
 import { pool, verifyDbConnection } from '../../persistencia/baseDeDatos';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { RecuperarPassword } from '../../logicaPersistente/gestionDeUsuarios/recuperarPassword';
 
 

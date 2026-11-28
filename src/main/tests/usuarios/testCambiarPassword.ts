@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { pool, verifyDbConnection } from '../../persistencia/baseDeDatos';
-import type { Persistencia } from '../../persistencia/Persistencia';
+import type { Persistencia } from '../../persistencia/persistencia';
 import { CambiarPassword } from '../../logicaPersistente/gestionDeUsuarios/cambiarPassword';
 
 

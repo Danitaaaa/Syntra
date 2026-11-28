@@ -137,3 +137,30 @@ describe('SincronizarProyecto: trae los roles del servidor (cambiados desde otra
             .resolves.toMatchObject({ recibidos: 0 });
     });
 });
+
+describe('tomarConflicto: el bloqueo de la edición asíncrona también vale al resolver un conflicto', () => {
+    const clave = { idProyecto: 3, idUsuario: 5, entidad: 'archivo', idGlobal: UUID };
+
+    it('al abrir el conflicto se toma el bloqueo y queda tomado hasta cerrar', async () => {
+        const sync = crearSyncFalso();
+        const edicion = new EdicionCompartida(new BDFalsa().fijarRol(3, 5, 'editor').publicar(3), sync as any, {});
+        await expect(edicion.tomarConflicto(clave)).resolves.toEqual({ libre: true });
+        expect(sync.adquirirBloqueo).toHaveBeenCalledTimes(1);
+        expect(sync.liberarBloqueo).not.toHaveBeenCalled();
+        await edicion.finalizar(clave); // cerrar la pantalla sin resolver
+        expect(sync.liberarBloqueo).toHaveBeenCalledTimes(1);
+    });
+
+    it('si otra persona está resolviendo o editando, avisa quién y desde cuándo', async () => {
+        const sync = crearSyncFalso();
+        const desde = new Date('2026-11-28T10:30:00');
+        sync.adquirirBloqueo.mockResolvedValueOnce({ ...(await sync.adquirirBloqueo()), concedido: false, titular: { nombre: 'Alba', mail: 'alba@x.com' }, desde });
+        const edicion = new EdicionCompartida(new BDFalsa().fijarRol(3, 5, 'editor').publicar(3), sync as any, {});
+        await expect(edicion.tomarConflicto(clave)).resolves.toEqual({ libre: false, titular: 'Alba', desde });
+    });
+
+    it('un lector no puede tomar un conflicto', async () => {
+        const edicion = new EdicionCompartida(new BDFalsa().fijarRol(3, 5, 'lector').publicar(3), crearSyncFalso() as any, {});
+        await expect(edicion.tomarConflicto(clave)).rejects.toThrow();
+    });
+});
