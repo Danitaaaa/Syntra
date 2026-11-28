@@ -32,7 +32,7 @@ export function ModalProyecto({ onCancelar, onGuardar }: ModalProyectoProps) {
     };
 
     return (
-        <div className="modal-proyecto__fondo" onClick={onCancelar}>
+        <div className="modal-proyecto__fondo" onClick={onCancelar} role="dialog" aria-modal="true" aria-label="Proyecto">
             <form
                 className="modal-proyecto"
                 onClick={(e) => e.stopPropagation()}

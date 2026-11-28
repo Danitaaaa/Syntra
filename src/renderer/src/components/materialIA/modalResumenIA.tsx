@@ -11,6 +11,7 @@ import { EditorGuia } from './editorGuia';
 import { SelectorMateriales } from './selectorMateriales';
 import { VentanaIA } from './segundoPlano';
 import { usarArchivosMaterial } from '../../hooks/usarArchivosMaterial';
+import { AvisoDatosIA } from '../ia/avisoDatosIA';
 import styles from '../../styles/flashcards.module.css';
 
 interface Props {
@@ -158,6 +159,7 @@ export function ModalResumenIA({ archivos: archivosProp, cargandoArchivos: carga
               value={indicaciones}
               onChange={(e) => setIndicaciones(e.target.value)}
             />
+            <AvisoDatosIA />
             <div className={styles.modalActions}>
               <Button variant="secondary" onClick={cerrar}>Cancelar</Button>
               <Button onClick={() => void generar()} disabled={idsArchivos.length === 0}>Generar resumen</Button>

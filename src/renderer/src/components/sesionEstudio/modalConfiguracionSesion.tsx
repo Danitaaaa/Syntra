@@ -105,7 +105,7 @@ export function ModalConfiguracionSesion({ sesion, onCancelar, onGuardar }: Moda
   }
 
   return (
-    <div className="sesiones__overlay">
+    <div className="sesiones__overlay" role="dialog" aria-modal="true" aria-label="Configurar la sesión">
       <form className="sesiones__modal" onSubmit={enviar}>
         <h3 className="sesiones__modal-titulo">Configuraciones de sesión</h3>
 

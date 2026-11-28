@@ -10,7 +10,7 @@ interface ModalConflictoDriveProps {
 // El documento cambió en Syntra y en Google Docs desde la última vez: se elige cuál queda antes de pisar nada.
 export function ModalConflictoDrive({ nombre, onElegir, onCancelar }: ModalConflictoDriveProps) {
   return (
-    <div className="modal-overlay" onClick={onCancelar}>
+    <div className="modal-overlay" onClick={onCancelar} role="dialog" aria-modal="true" aria-label="Conflicto con Drive">
       <div className="abrir-con-modal" role="alertdialog" aria-labelledby="conflicto-drive-titulo" onClick={(e) => e.stopPropagation()}>
         <h3 id="conflicto-drive-titulo" className="abrir-con-modal__titulo">Cambió en los dos lados</h3>
         <p className="abrir-con-modal__archivo">{nombre}</p>

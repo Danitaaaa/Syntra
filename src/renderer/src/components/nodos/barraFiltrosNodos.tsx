@@ -81,7 +81,7 @@ export function BarraFiltrosNodos({
             <div className="barra-filtros__acciones">
                 {puedeAgregar && (
                     <div className="barra-filtros__menu-contenedor" ref={contenedorMenuRef}>
-                        <button type="button" className="boton-agregar" onClick={onToggleMenuAgregar}>
+                        <button type="button" className="boton-agregar" onClick={onToggleMenuAgregar} aria-label="Agregar" title="Agregar" aria-expanded={menuAgregarAbierto}>
                             <Icono src={iconoPlus} tamaño={16} />
                             <Icono src={iconoChevronDown} tamaño={14} />
                         </button>

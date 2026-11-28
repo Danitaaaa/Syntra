@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  BookOpen, CalendarClock, CalendarDays, Timer, Briefcase, ScanFace, ExternalLink, Mail, X, Send, Copy, Check,
-  type LucideIcon,
+  ExternalLink, Mail, X, Copy, Check, FileText,
 } from "lucide-react";
 import "../../styles/ayuda.css";
 import { hablar } from "../../voz/narrador";
@@ -10,15 +10,9 @@ interface PanelAyudaProps {
   onCerrar: () => void;
 }
 
-type Enlace = "github-dana" | "github-alba" | "github-caro" | "github-ludmila" | "correo";
+type Enlace = "github-dana" | "github-alba" | "github-caro" | "github-ludmila";
 
 const CORREO = "babineo.utn15@gmail.com";
-
-interface Funcion {
-  icono: LucideIcon;
-  titulo: string;
-  texto: string;
-}
 
 interface Integrante {
   nombre: string;
@@ -27,15 +21,6 @@ interface Integrante {
   frase?: string;
   github?: Enlace;
 }
-
-const FUNCIONES: Funcion[] = [
-  { icono: BookOpen, titulo: "Material", texto: "Subí, organizá y editá tus apuntes en carpetas." },
-  { icono: CalendarClock, titulo: "Horarios", texto: "Armá tu grilla semanal de cursado." },
-  { icono: CalendarDays, titulo: "Calendario", texto: "Cargá exámenes y entregas con recordatorios." },
-  { icono: Timer, titulo: "Sesiones", texto: "Estudiá con foco y seguí tu progreso." },
-  { icono: Briefcase, titulo: "Proyectos", texto: "Organizá tus trabajos prácticos." },
-  { icono: ScanFace, titulo: "Acceso facial", texto: "Iniciá sesión con tu rostro." },
-];
 
 const INTEGRANTES: Integrante[] = [
   { nombre: "Dana Diez Gomez", iniciales: "DDG", rol: "Desarrolladora full stack · Diseño e integración", frase: "Si no está en el calendario, no existe", github: "github-dana" },
@@ -48,6 +33,7 @@ const abrir = (enlace: Enlace) => window.api.abrirEnlace({ enlace }).catch(conso
 
 // Cartel del ícono de ayuda: qué es Syntra y quiénes la hicimos.
 export function PanelAyuda({ onCerrar }: PanelAyudaProps) {
+  const navigate = useNavigate();
   const [copiado, setCopiado] = useState(false);
 
   const copiarCorreo = () =>
@@ -92,18 +78,6 @@ export function PanelAyuda({ onCerrar }: PanelAyudaProps) {
           </section>
 
           <section>
-            <h3 className="ayuda__titulo">¿Qué podés hacer?</h3>
-            <div className="ayuda__funciones">
-              {FUNCIONES.map(({ icono: Icono, titulo, texto }) => (
-                <div key={titulo} className="ayuda__funcion">
-                  <p className="ayuda__funcion-titulo"><Icono size={16} aria-hidden="true" /> {titulo}</p>
-                  <p className="ayuda__funcion-texto">{texto}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
             <h3 className="ayuda__titulo">Sobre nosotras</h3>
             <p className="ayuda__texto">
               Somos cuatro estudiantes de Ingeniería en Sistemas de Información de la UTN Facultad Regional
@@ -131,7 +105,7 @@ export function PanelAyuda({ onCerrar }: PanelAyudaProps) {
         </div>
 
         <footer className="ayuda__pie">
-          {/* Contacto: "Escribinos" abre la app de correo; "Copiar" sirve si se usa el correo en el navegador. */}
+          {/* Contacto: el correo se copia para pegarlo donde se use. */}
           <div className="ayuda__contacto">
             <span className="ayuda__contacto-icono" aria-hidden="true"><Mail size={16} /></span>
             <div className="ayuda__contacto-texto">
@@ -139,9 +113,6 @@ export function PanelAyuda({ onCerrar }: PanelAyudaProps) {
               <p className="ayuda__contacto-correo">Escribinos a <strong>{CORREO}</strong></p>
             </div>
             <div className="ayuda__contacto-acciones">
-              <button type="button" className="ayuda__contacto-boton" onClick={() => abrir("correo")} aria-label={`Escribinos por correo a ${CORREO}`}>
-                <Send size={13} aria-hidden="true" /> Escribinos
-              </button>
               <button
                 type="button"
                 className={`ayuda__contacto-boton${copiado ? " ayuda__contacto-boton--hecho" : ""}`}
@@ -152,7 +123,12 @@ export function PanelAyuda({ onCerrar }: PanelAyudaProps) {
               </button>
             </div>
           </div>
-          <span className="ayuda__version">Versión 1.0 · 2026</span>
+          <div className="ayuda__legal">
+            <button type="button" className="boton-enlace ayuda__terminos" onClick={() => { onCerrar(); navigate("/terminos"); }}>
+              <FileText size={24} aria-hidden="true" /> Términos y usos
+            </button>
+            <span className="ayuda__version">Versión 1.0 · 2026</span>
+          </div>
         </footer>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FileUp, HardDriveDownload, X } from 'lucide-react';
 import type { CopiaEnDrive, OrigenCopia } from '../../types/copiaSeguridad';
 import { extraerMensajeError } from '../../pages/sesionesEstudio/utilidades';
+import { cerrarSesion } from '../../../lib/sesion';
 import '../../styles/copiaSeguridad.css';
 
 const cuando = (iso: string) =>
@@ -64,6 +65,16 @@ export function ModalRestaurar({ desdeInicio, onCerrar }: ModalRestaurarProps) {
     }
   }
 
+
+  // Se cierra la sesión: los datos son otros. En desarrollo se recarga la pantalla en vez de reabrir Syntra.
+  async function volverAAbrir(): Promise<void> {
+    const { recargar } = await window.api.reiniciarSyntra();
+    if (recargar) {
+      cerrarSesion();
+      window.location.hash = '#/';
+      window.location.reload();
+    }
+  }
   return (
     <div className="copia-fondo" onMouseDown={(e) => e.target === e.currentTarget && !trabajando && !listo && onCerrar()}>
       <div className="copia-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-restaurar">
@@ -80,7 +91,7 @@ export function ModalRestaurar({ desdeInicio, onCerrar }: ModalRestaurarProps) {
           <>
             <p>Listo, se restauró la copia. Syntra se va a volver a abrir para arrancar con tus datos.</p>
             <div className="copia-acciones">
-              <button type="button" className="copia-boton" autoFocus onClick={() => void window.api.reiniciarSyntra()}>
+              <button type="button" className="copia-boton" autoFocus onClick={() => void volverAAbrir()}>
                 Volver a abrir Syntra
               </button>
             </div>

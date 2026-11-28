@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { usarPreferencia } from '../../hooks/usarPreferencia';
 import { claseDeMetodo, type ClaseMetodo } from '../../utils/metodosEstudio';
 import { TextoConFormulas } from '../comunes/textoConFormulas';
@@ -7,17 +7,21 @@ import type { SesionEstudio } from '../../types/sesionesEstudio';
 import type { FlashcardPendiente, RepeticionMaterial } from '../../types/flashcards';
 import { PanelFlashcards } from './panelFlashcards';
 import { ElegirMazo } from './elegirMazo';
+import { MaterialIASesion } from './materialIASesion';
+import type { MaterialIA } from '../../types/ia';
 
 interface PanelMetodosProps {
   sesion: SesionEstudio;
   usuarioId: number;
   // Guarda el mazo de la sesión (o lo quita con null).
   onCambiarMazo: (idDeck: number | null) => Promise<void>;
+  // Guarda los mapas mentales y cuestionarios conectados a la sesión.
+  onCambiarMaterialIA: (ids: number[], mensaje: string) => Promise<void>;
 }
 
 // Recuadro "Métodos de estudio" de la sesión. Muestra el método elegido (repasar el mazo,
 // los repasos pendientes o una guía). Con dos o más métodos, una mini lista arriba elige cuál se ve.
-export function PanelMetodos({ sesion, usuarioId, onCambiarMazo }: PanelMetodosProps) {
+export function PanelMetodos({ sesion, usuarioId, onCambiarMazo, onCambiarMaterialIA }: PanelMetodosProps) {
   const metodos = sesion.metodosEstudio;
   const [elegido, setElegido] = usarPreferencia<number | null>(`sesion-${sesion.idSesion}-metodo`, null);
   const actual = metodos.find((m) => m.idTipoMetodoEstudio === elegido) ?? metodos[0];
@@ -47,12 +51,18 @@ export function PanelMetodos({ sesion, usuarioId, onCambiarMazo }: PanelMetodosP
       )}
       {metodos.length === 1 && <p className="metodos-sesion__nombre">{actual.nombre}</p>}
 
-      <ContenidoMetodo clase={claseDeMetodo(actual.nombre)} sesion={sesion} usuarioId={usuarioId} onCambiarMazo={onCambiarMazo} />
+      <ContenidoMetodo
+        clase={claseDeMetodo(actual.nombre)}
+        sesion={sesion}
+        usuarioId={usuarioId}
+        onCambiarMazo={onCambiarMazo}
+        onCambiarMaterialIA={onCambiarMaterialIA}
+      />
     </div>
   );
 }
 
-function ContenidoMetodo({ clase, sesion, usuarioId, onCambiarMazo }: { clase: ClaseMetodo } & PanelMetodosProps) {
+function ContenidoMetodo({ clase, sesion, usuarioId, onCambiarMazo, onCambiarMaterialIA }: { clase: ClaseMetodo } & PanelMetodosProps) {
   const [cambiandoMazo, setCambiandoMazo] = useState(false);
 
   if (clase === 'flashcards') {
@@ -72,7 +82,81 @@ function ContenidoMetodo({ clase, sesion, usuarioId, onCambiarMazo }: { clase: C
     return <PanelFlashcards usuarioId={usuarioId} idDeck={sesion.idDeck} onCambiarMazo={() => setCambiandoMazo(true)} />;
   }
   if (clase === 'repeticiones') return <PanelRepasos usuarioId={usuarioId} />;
+  if (clase === 'mapa-mental') return <PanelMapaMental sesion={sesion} onCambiarMaterialIA={onCambiarMaterialIA} />;
   return <GuiaMetodo clase={clase} />;
+}
+
+// Mapa mental de la sesión: se ve en chiquito (al tocarlo se agranda) y se edita en Mapas mentales.
+// Si no tiene, se elige uno de los que ya hay o se crea uno a mano (o se genera desde el plan de estudio).
+function PanelMapaMental({ sesion, onCambiarMaterialIA }: Pick<PanelMetodosProps, 'sesion' | 'onCambiarMaterialIA'>) {
+  const navigate = useNavigate();
+  const mapasDeSesion = sesion.materialesIA.filter((m) => m.tipo === 'mapaMental');
+  const otros = sesion.materialesIA.filter((m) => m.tipo !== 'mapaMental').map((m) => m.idMaterialIA);
+  const [cambiando, setCambiando] = useState(false);
+  const [mapas, setMapas] = useState<MaterialIA[] | null>(null);
+  const [elegido, setElegido] = useState<number | ''>('');
+  const [guardando, setGuardando] = useState(false);
+  const eligiendo = mapasDeSesion.length === 0 || cambiando;
+
+  useEffect(() => {
+    if (!eligiendo) return;
+    window.api.listarMaterialesIA({ tipo: 'mapaMental' }).then(setMapas).catch(() => setMapas([]));
+  }, [eligiendo]);
+
+  async function usar(idMapa: number) {
+    setGuardando(true);
+    try {
+      await onCambiarMaterialIA([...otros, idMapa], 'Se conectó el mapa mental a la sesión.');
+      setCambiando(false);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function crearAMano() {
+    setGuardando(true);
+    try {
+      const mapa = await window.api.crearMapaMental();
+      await onCambiarMaterialIA([...otros, mapa.idMaterialIA], 'Se creó el mapa y quedó conectado a la sesión.');
+      navigate(`/mapas-mentales/${mapa.idMaterialIA}?editar=1`);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  if (!eligiendo) {
+    return (
+      <div className="flash-sesion">
+        <MaterialIASesion materiales={mapasDeSesion} />
+        <button type="button" className="flash-sesion__saltar" onClick={() => setCambiando(true)}>Cambiar mapa</button>
+      </div>
+    );
+  }
+
+  if (mapas === null) return <p className="sesion__nota">Cargando mapas…</p>;
+  return (
+    <div className="flash-sesion">
+      {mapas.length > 0 ? (
+        <>
+          <label className="flash-sesion__elegir" htmlFor="sesion-mapa">
+            Mapa mental para esta sesión
+            <select id="sesion-mapa" value={elegido} onChange={(e) => setElegido(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Elegí un mapa</option>
+              {mapas.map((m) => <option key={m.idMaterialIA} value={m.idMaterialIA}>{m.titulo}</option>)}
+            </select>
+          </label>
+          <button type="button" className="flash-sesion__accion" disabled={elegido === '' || guardando} onClick={() => elegido !== '' && void usar(elegido)}>
+            {guardando ? 'Guardando…' : 'Usar este mapa'}
+          </button>
+        </>
+      ) : (
+        <p className="sesion__nota">Todavía no tenés mapas mentales.</p>
+      )}
+      <button type="button" className="flash-sesion__saltar" disabled={guardando} onClick={() => void crearAMano()}>Crear uno a mano</button>
+      {cambiando && <button type="button" className="flash-sesion__saltar" onClick={() => setCambiando(false)}>Cancelar</button>}
+      <GuiaMetodo clase="mapa-mental" />
+    </div>
+  );
 }
 
 // Lo que toca repasar hoy según la repetición espaciada: tarjetas y material.

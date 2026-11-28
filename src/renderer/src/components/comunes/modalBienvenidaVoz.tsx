@@ -20,8 +20,16 @@ export function ModalBienvenidaVoz() {
       responderModoVoz(event.code === 'Space');
     };
 
+    // Si usa el mouse no necesita la voz: cuenta como "no". Antes, sin responder, se volvía a preguntar
+    // (y hablaba) cada vez que se abría Syntra.
+    const alClic = () => responderModoVoz(false);
+
     window.addEventListener('keydown', alPresionar);
-    return () => window.removeEventListener('keydown', alPresionar);
+    window.addEventListener('mousedown', alClic);
+    return () => {
+      window.removeEventListener('keydown', alPresionar);
+      window.removeEventListener('mousedown', alClic);
+    };
   }, [modoVoz, responderModoVoz]);
 
   return null;

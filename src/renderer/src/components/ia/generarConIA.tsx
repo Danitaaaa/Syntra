@@ -12,6 +12,7 @@ import {
   type TipoMaterialIA,
 } from '../../types/ia';
 import { mensajeError } from '../../pages/metodos/utilidadesMetodosIA';
+import { AvisoDatosIA } from './avisoDatosIA';
 import '../../styles/ia.css';
 
 interface GenerarConIAProps {
@@ -19,6 +20,8 @@ interface GenerarConIAProps {
   onCerrar: () => void;
   // Desde Métodos (por ejemplo, Resúmenes) ya se sabe qué generar: no se muestra la elección.
   tipoFijo?: TipoMaterialIA;
+  // Al guardar (por ejemplo, el plan de estudio lo conecta a sus sesiones).
+  onGuardado?: (material: MaterialIA) => void;
 }
 
 type Paso = 'elegir' | 'generando' | 'revisar' | 'listo';
@@ -33,7 +36,7 @@ const EJEMPLOS: Record<TipoMaterialIA, string> = {
 };
 
 // Elegir qué generar (+ indicaciones opcionales) → progreso con Cancelar → pantalla previa → guardado.
-export function GenerarConIA({ archivo, onCerrar, tipoFijo }: GenerarConIAProps) {
+export function GenerarConIA({ archivo, onCerrar, tipoFijo, onGuardado }: GenerarConIAProps) {
   const navigate = useNavigate();
   const [paso, setPaso] = useState<Paso>('elegir');
   const [tipo, setTipo] = useState<TipoMaterialIA>(tipoFijo ?? 'cuestionario');
@@ -119,7 +122,7 @@ export function GenerarConIA({ archivo, onCerrar, tipoFijo }: GenerarConIAProps)
       } : undefined}
     >
     <div className="visor-overlay">
-      <div className={`ia-modal ${paso === 'revisar' ? 'ia-modal--grande' : ''}`} role="dialog" aria-label="Generar con IA">
+      <div className={`ia-modal ${paso === 'revisar' ? 'ia-modal--grande' : ''}`} role="dialog" aria-modal="true" aria-label="Generar con IA">
         <header className="visor__encabezado">
           <h3 className="visor__titulo">Generar con IA · {archivo.nombre}.{archivo.extension}</h3>
           {/* Solo al elegir: mientras genera se usa "Cancelar" y al terminar, el "Cerrar" de abajo. */}
@@ -137,6 +140,7 @@ export function GenerarConIA({ archivo, onCerrar, tipoFijo }: GenerarConIAProps)
             ) : (
               <p className="ia-elegir__texto">¿Qué querés que arme la IA con este archivo?</p>
             )}
+            <AvisoDatosIA que="el texto del archivo" />
             {!tipoFijo && <div className="ia-elegir__opciones" role="radiogroup" aria-label="Tipo de material">
               {TIPOS.map((t) => (
                 <button
@@ -176,6 +180,7 @@ export function GenerarConIA({ archivo, onCerrar, tipoFijo }: GenerarConIAProps)
             propuesta={propuesta}
             onGuardado={(material) => {
               setGuardado(material);
+              onGuardado?.(material);
               setPaso('listo');
             }}
             onDescartado={onCerrar}

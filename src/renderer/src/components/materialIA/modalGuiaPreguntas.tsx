@@ -10,6 +10,7 @@ import { EditorGuia } from './editorGuia';
 import { SelectorMateriales } from './selectorMateriales';
 import { VentanaIA } from './segundoPlano';
 import { usarArchivosMaterial } from '../../hooks/usarArchivosMaterial';
+import { AvisoDatosIA } from '../ia/avisoDatosIA';
 import styles from '../../styles/flashcards.module.css';
 
 interface Props {
@@ -174,6 +175,7 @@ export function ModalGuiaPreguntas({ archivos: archivosProp, cargandoArchivos: c
             <input id="guia-cantidad" type="number" min={3} max={30} value={cantidad} onChange={(e) => setCantidad(Math.min(30, Math.max(3, Number(e.target.value) || 3)))} />
             <label htmlFor="guia-indicaciones">Indicaciones para la IA (opcional)</label>
             <textarea id="guia-indicaciones" rows={3} maxLength={1800} placeholder='Ej. "nivel parcial", "enfocate en la unidad 2", "preguntas más cortas"' value={indicaciones} onChange={(e) => setIndicaciones(e.target.value)} />
+            <AvisoDatosIA />
             <div className={styles.modalActions}>
               <Button variant="secondary" onClick={cerrar}>Cancelar</Button>
               <Button onClick={() => void generar()} disabled={idsArchivos.length === 0}>Generar guía</Button>

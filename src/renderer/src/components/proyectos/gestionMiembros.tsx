@@ -241,24 +241,6 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
                                             >
                                                 {iniciales(nombre)}
                                             </button>
-                                            {eligiendoColor && (
-                                                <span className="miembros-color__paleta" role="group" aria-label="Colores" data-voz-grupo>
-                                                    {PALETA.map((c, i) => (
-                                                        <button
-                                                            key={c.fondo}
-                                                            type="button"
-                                                            className="miembros-color__opcion"
-                                                            style={{ background: c.fondo }}
-                                                            aria-label={`Color ${i + 1}`}
-                                                            aria-pressed={m.colorAvatar === i}
-                                                            onClick={() => void elegirColor(i)}
-                                                        />
-                                                    ))}
-                                                    <button type="button" className="miembros-color__auto" onClick={() => void elegirColor(null)}>
-                                                        Automático
-                                                    </button>
-                                                </span>
-                                            )}
                                         </span>
                                     ) : (
                                         <span
@@ -307,6 +289,24 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
                                         >
                                             {propio ? 'Salir' : '×'}
                                         </button>
+                                    )}
+                                    {propio && eligiendoColor && (
+                                        <span className="miembros-color__paleta" role="group" aria-label="Colores" data-voz-grupo>
+                                            {PALETA.map((c, i) => (
+                                                <button
+                                                    key={c.fondo}
+                                                    type="button"
+                                                    className="miembros-color__opcion"
+                                                    style={{ background: c.fondo }}
+                                                    aria-label={`Color ${i + 1}`}
+                                                    aria-pressed={m.colorAvatar === i}
+                                                    onClick={() => void elegirColor(i)}
+                                                />
+                                            ))}
+                                            <button type="button" className="miembros-color__auto" onClick={() => void elegirColor(null)}>
+                                                Automático
+                                            </button>
+                                        </span>
                                     )}
                                 </li>
                             );

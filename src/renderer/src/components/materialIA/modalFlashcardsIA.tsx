@@ -12,6 +12,7 @@ import type { TarjetaIA } from '../../../../preload/apis/materialIA';
 import { SelectorMateriales } from './selectorMateriales';
 import { VentanaIA } from './segundoPlano';
 import { usarArchivosMaterial } from '../../hooks/usarArchivosMaterial';
+import { AvisoDatosIA } from '../ia/avisoDatosIA';
 import styles from '../../styles/flashcards.module.css';
 
 interface Props {
@@ -230,6 +231,7 @@ export function ModalFlashcardsIA({ archivos: archivosProp, cargandoArchivos: ca
             <label htmlFor="fc-indicaciones">Indicaciones para la IA (opcional)</label>
             <textarea id="fc-indicaciones" rows={3} maxLength={1800} placeholder='Ej. "solo definiciones", "enfocate en fórmulas"' value={indicaciones} onChange={(e) => setIndicaciones(e.target.value)} />
             <p className={styles.formulaHint}>Se crea un mazo nuevo. Antes de guardarlo podés editar o quitar tarjetas.</p>
+            <AvisoDatosIA />
             <div className={styles.modalActions}>
               <Button variant="secondary" onClick={cerrar}>Cancelar</Button>
               <Button onClick={() => void generar()} disabled={idsArchivos.length === 0}>Generar</Button>

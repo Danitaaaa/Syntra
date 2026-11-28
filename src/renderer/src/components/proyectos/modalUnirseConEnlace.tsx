@@ -30,7 +30,7 @@ export function ModalUnirseConEnlace({ onUnirse, onCancelar }: Props) {
     };
 
     return (
-        <div className="modal-overlay" onClick={onCancelar}>
+        <div className="modal-overlay" onClick={onCancelar} role="dialog" aria-modal="true" aria-label="Unirse con un enlace">
             <div className="modal" onClick={(e) => e.stopPropagation()}>
                 <h3 className="modal__titulo">Unirme con enlace</h3>
                 <p className="modal__texto">Pegá el enlace de la invitación que recibiste por mail.</p>
@@ -40,7 +40,7 @@ export function ModalUnirseConEnlace({ onUnirse, onCancelar }: Props) {
                     autoComplete="off"
                     spellCheck={false}
                     value={enlace}
-                    placeholder="Pegá el enlace acá"
+                    placeholder="Pegá el enlace acá" aria-label="Enlace de invitación"
                     onChange={(e) => setEnlace(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && void enviar()}
                 />

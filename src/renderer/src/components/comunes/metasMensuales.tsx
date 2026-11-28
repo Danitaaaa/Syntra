@@ -10,6 +10,7 @@ import { obtenerUsuarioId } from '../../../lib/sesion';
 import { useCambiosRemotos } from '../../hooks/useCambiosRemotos';
 import { usarAvisos } from '../../hooks/usarAvisos';
 import { conBloqueoDe } from '../../utils/conBloqueo';
+import { conTeclado } from '../../utils/conTeclado';
 import { ConflictosProyecto } from '../proyectos/conflictosProyecto';
 
 const MESES = [
@@ -253,6 +254,17 @@ export function MetasMensuales({ idProyecto, rol }: MetasMensualesProps) {
                     setEditandoId(meta.idMeta);
                     setTituloEditado(meta.titulo);
                   }}
+                  {...(puedeEditarMeta && !trasladada
+                    ? {
+                        role: 'button',
+                        tabIndex: 0,
+                        'aria-label': `Editar la meta ${meta.titulo}`,
+                        onKeyDown: conTeclado(() => {
+                          setEditandoId(meta.idMeta);
+                          setTituloEditado(meta.titulo);
+                        }),
+                      }
+                    : {})}
                   title={puedeEditarMeta && !trasladada ? 'Tocar para editar' : undefined}
                   style={{
                     ...estiloTitulo,

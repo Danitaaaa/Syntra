@@ -22,7 +22,7 @@ export function ModalConfirmarEliminar({
     onCancelar,
 }: ModalConfirmarEliminarProps) {
     return (
-        <div className="modal-overlay" onClick={onCancelar}>
+        <div className="modal-overlay" onClick={onCancelar} role="dialog" aria-modal="true" aria-label="Confirmar eliminación">
             <div className="modal" onClick={(e) => e.stopPropagation()}>
                 <h3 className="modal__titulo">{titulo}</h3>
                 <p className="modal__texto">

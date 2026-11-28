@@ -83,7 +83,7 @@ export function ModalAbrirCon({ archivo, onCerrar, onError, onCambioArchivo }: M
     }, 'Trayendo la versión de Drive…');
 
   return (
-    <div className="modal-overlay" onClick={ocupado ? undefined : onCerrar}>
+    <div className="modal-overlay" onClick={ocupado ? undefined : onCerrar} role="dialog" aria-modal="true" aria-label="Abrir con">
       <div className="abrir-con-modal" onClick={(e) => e.stopPropagation()}>
         <h3 className="abrir-con-modal__titulo">Abrir con</h3>
         <p className="abrir-con-modal__archivo">{archivo.nombre}.{archivo.extension}</p>

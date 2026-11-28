@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { usarAvisos } from '../../hooks/usarAvisos';
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
+import { conTeclado } from '../../utils/conTeclado';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 
@@ -146,7 +147,7 @@ export function VisorPdf({ contenido, onGuardar, soloLectura = false, ancho: anc
         )}
       </div>
 
-      {error && <p className="visor__nota" onClick={() => setError(null)}>{error}</p>}
+      {error && <p className="visor__nota" role="button" tabIndex={0} title="Cerrar" onClick={() => setError(null)} onKeyDown={conTeclado(() => setError(null))}>{error}</p>}
 
       <div className="visor-pdf__documento" ref={recuadro}>
         <Document

@@ -18,6 +18,7 @@ import { descargarArchivos } from '../../utils/descargar';
 import '../../styles/visor.css';
 import { extraerBloques } from '../../voz/extraerTexto';
 import { anteriorTitulo, detenerLectura, empezarLectura, pausarLectura, seguirLectura, siguienteTitulo } from '../../voz/lectorDocumento';
+import { conTeclado } from '../../utils/conTeclado';
 
 interface VisorArchivoProps {
   archivo: Archivo;
@@ -193,7 +194,7 @@ export function VisorArchivo({ archivo, onCerrar, onGuardado, soloLectura = fals
   };
 
   return (
-    <div className="visor-overlay">
+    <div className="visor-overlay" role="dialog" aria-modal="true" aria-label="Visor de archivo">
       <div className={`visor${completo ? ' visor--completo' : ''}`}>
         <header className="visor__encabezado">
           <h3 className="visor__titulo">{archivo.nombre}.{archivo.extension}</h3>
@@ -221,7 +222,7 @@ export function VisorArchivo({ archivo, onCerrar, onGuardado, soloLectura = fals
         )}
         {error && <CartelError mensaje={error} onCerrar={() => setError(null)} />}
         {aviso && (
-          <p className="visor__aviso" onClick={() => setAviso(null)}>{aviso}</p>
+          <p className="visor__aviso" role="button" tabIndex={0} title="Cerrar" onClick={() => setAviso(null)} onKeyDown={conTeclado(() => setAviso(null))}>{aviso}</p>
         )}
 
         <div className="visor__cuerpo">
