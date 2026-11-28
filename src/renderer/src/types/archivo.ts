@@ -11,3 +11,10 @@ export interface Archivo {
   usuarioId: number | null;
   proyectoId: number | null;
 }
+
+export interface AplicacionExterna {
+  id: string;
+  nombre: string;
+}
+// Versión que se conserva cuando un documento cambió en Syntra y en Google Docs.
+export type LadoDrive = 'syntra' | 'google';

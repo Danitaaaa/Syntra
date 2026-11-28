@@ -1,0 +1,117 @@
+/* Dashboard y mini calendario. Solo consume variables generadas por issue.ts. */
+
+.dashboard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-lg);
+  font-family: var(--fuente-body);
+}
+
+.dashboard__modulos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-md);
+}
+
+.dashboard__tarjeta {
+  display: flex;
+  align-items: stretch;
+  min-height: 110px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radio-sm);
+  background: var(--color-surface);
+  box-shadow: var(--sombra-card);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dashboard__tarjeta:hover {
+  border-color: var(--color-primary);
+}
+
+.dashboard__tarjeta:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.dashboard__portada {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+}
+
+/* Tonos de portada (modo claro): mezclas de frost-blue y steel sobre la superficie */
+.dashboard__portada--materias  { background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface)); color: var(--color-primary-text); }
+.dashboard__portada--material   { background: color-mix(in srgb, var(--color-frost-blue) 25%, var(--color-surface)); color: var(--color-steel); }
+.dashboard__portada--sesiones   { background: color-mix(in srgb, var(--color-frost-blue) 50%, var(--color-surface)); color: var(--color-storm); }
+.dashboard__portada--horarios   { background: color-mix(in srgb, var(--color-frost-blue) 40%, var(--color-surface)); color: var(--color-storm); }
+.dashboard__portada--metodos    { background: color-mix(in srgb, var(--color-frost-blue) 60%, var(--color-surface)); color: var(--color-text); }
+.dashboard__portada--proyectos  { background: color-mix(in srgb, var(--color-steel) 20%, var(--color-surface)); color: var(--color-steel); }
+.dashboard__portada--cronograma { background: color-mix(in srgb, var(--color-frost-blue) 75%, var(--color-surface)); color: var(--color-text); }
+.dashboard__portada--estadisticas { background: color-mix(in srgb, var(--color-steel) 35%, var(--color-surface)); color: var(--color-storm); }
+
+/* En oscuro todas las portadas van iguales: bloque azul noche con ícono violeta */
+:root[data-modo="oscuro"] .dashboard__portada {
+  background: var(--color-frost-claro);
+  color: var(--color-primary-light);
+}
+
+.dashboard__texto {
+  padding: var(--espacio-sm);
+}
+
+.dashboard__titulo {
+  margin: 0 0 var(--espacio-xs);
+  font-size: var(--tamano-base);
+  font-weight: var(--peso-bold);
+  color: var(--color-text-primary);
+}
+
+.dashboard__descripcion {
+  margin: 0;
+  font-size: var(--tamano-xs);
+  color: var(--color-text-secondary);
+}
+
+.dashboard__lateral {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--espacio-md);
+  width: 260px;
+}
+
+/* Si la última tarjeta queda sola en su fila, ocupa todo el ancho */
+.dashboard__tarjeta:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+/* Ventana angosta: el calendario y las metas pasan abajo de los módulos */
+@media (max-width: 1100px) {
+  .dashboard {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard__lateral {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .dashboard__lateral > * {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard__modulos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

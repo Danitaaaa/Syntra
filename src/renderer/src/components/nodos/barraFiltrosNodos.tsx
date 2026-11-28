@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import iconoPlus from '../../assets/icons/plus.svg';
 import iconoChevronDown from '../../assets/icons/chevron-down.svg';
 import iconoTrash from '../../assets/icons/trash.svg';
+import iconoDownload from '../../assets/icons/download.svg';
 import iconoGrid from '../../assets/icons/grid.svg';
 import iconoList from '../../assets/icons/list.svg';
 import { Icono } from '../comunes/icono';
@@ -9,6 +10,8 @@ import { IconoAccion } from '../comunes/iconoAccion';
 import { ColumnaOrden } from './columnaOrden';
 import { MenuAgregar } from './menuAgregar';
 import type { Direccion, OrdenarPor, VistaListado } from '../../types/vistaNodos';
+import type { RolMiembro } from '../../types/proyectos';
+import { puede } from '../../permisos';
 
 interface ColumnaConfig {
     etiqueta: string;
@@ -33,9 +36,15 @@ interface BarraFiltrosNodosProps {
     menuAgregarAbierto: boolean;
     onToggleMenuAgregar: () => void;
     onSubirArchivo: () => void;
+    onSubirCarpeta: () => void;
     onCrearCarpeta: () => void;
+    onCrearDocumento?: (tipo: 'docx' | 'txt') => void;
+    onCrearNota?: () => void;
+    onDescargarSeleccion?: () => void;
+    archivosSeleccionados?: number; // cuántos archivos hay seleccionados (para descargar)
     onEliminarSeleccion: () => void;
     haySeleccion?: boolean;
+    rol?: RolMiembro | null; // por defecto 'propietario' (material personal)
 }
 
 // Compone las columnas ordenables + las acciones de la derecha (agregar, eliminar,
@@ -44,10 +53,15 @@ interface BarraFiltrosNodosProps {
 export function BarraFiltrosNodos({
     ordenActivo, direccion, onOrdenar,
     vista, onCambiarVista,
-    menuAgregarAbierto, onToggleMenuAgregar, onSubirArchivo, onCrearCarpeta,
-    onEliminarSeleccion, haySeleccion = false,
+    menuAgregarAbierto, onToggleMenuAgregar, onSubirArchivo, onSubirCarpeta, onCrearCarpeta, onCrearDocumento, onCrearNota,
+    onDescargarSeleccion, archivosSeleccionados = 0,
+    onEliminarSeleccion, haySeleccion = false, rol = 'propietario',
 }: BarraFiltrosNodosProps) {
     const contenedorMenuRef = useRef<HTMLDivElement>(null);
+    const puedeAgregar = puede(rol, 'archivo.subir') || puede(rol, 'carpeta.crear');
+    console.log(puedeAgregar, rol);
+    const puedeEliminar = puede(rol, 'archivo.eliminar') || puede(rol, 'carpeta.eliminar');
+    console.log(puedeEliminar);
 
     return (
         <div className="barra-filtros">
@@ -65,24 +79,40 @@ export function BarraFiltrosNodos({
             </div>
 
             <div className="barra-filtros__acciones">
-                <div className="barra-filtros__menu-contenedor" ref={contenedorMenuRef}>
-                    <button type="button" className="boton-agregar" onClick={onToggleMenuAgregar}>
-                        <Icono src={iconoPlus} tamaño={16} />
-                        <Icono src={iconoChevronDown} tamaño={14} />
-                    </button>
-                    <MenuAgregar
-                        abierto={menuAgregarAbierto}
-                        onSubirArchivo={onSubirArchivo}
-                        onCrearCarpeta={onCrearCarpeta}
-                    />
-                </div>
+                {puedeAgregar && (
+                    <div className="barra-filtros__menu-contenedor" ref={contenedorMenuRef}>
+                        <button type="button" className="boton-agregar" onClick={onToggleMenuAgregar} aria-label="Agregar" title="Agregar" aria-expanded={menuAgregarAbierto}>
+                            <Icono src={iconoPlus} tamaño={16} />
+                            <Icono src={iconoChevronDown} tamaño={14} />
+                        </button>
+                        <MenuAgregar
+                            abierto={menuAgregarAbierto}
+                            onSubirArchivo={onSubirArchivo}
+                            onSubirCarpeta={onSubirCarpeta}
+                            onCrearCarpeta={onCrearCarpeta}
+                            onCrearDocumento={onCrearDocumento}
+                            onCrearNota={onCrearNota}
+                            rol={rol}
+                        />
+                    </div>
+                )}
 
-                <IconoAccion
-                    icono={iconoTrash}
-                    alt="Eliminar seleccionados"
-                    deshabilitado={!haySeleccion}
-                    onClick={onEliminarSeleccion}
-                />
+                {onDescargarSeleccion && (
+                    <IconoAccion
+                        icono={iconoDownload}
+                        alt={archivosSeleccionados > 1 ? `Descargar ${archivosSeleccionados} archivos` : 'Descargar seleccionados'}
+                        deshabilitado={archivosSeleccionados === 0}
+                        onClick={onDescargarSeleccion}
+                    />
+                )}
+                {puedeEliminar && (
+                    <IconoAccion
+                        icono={iconoTrash}
+                        alt="Eliminar seleccionados"
+                        deshabilitado={!haySeleccion}
+                        onClick={onEliminarSeleccion}
+                    />
+                )}
                 <IconoAccion
                     icono={iconoGrid}
                     alt="Ver en cuadrícula"

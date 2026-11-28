@@ -30,7 +30,7 @@
 .eventos-subtitulo { margin: 0; }
 .eventos-subtitulo-chico { margin: 0 0 8px; }
 
-/* Botones (mismo estilo que archivos-boton*) */
+/* Botones */
 .eventos-boton-primario {
   background: var(--color-primary);
   color: var(--color-white);
@@ -42,7 +42,7 @@
 }
 .eventos-boton-nav {
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 8px 16px;
@@ -65,14 +65,14 @@
 }
 .eventos-dia-semana {
   text-align: center;
-  background: var(--color-white);
+  background: var(--color-surface);
   padding: 8px;
   color: var(--color-text-light);
   font-weight: bold;
 }
-.eventos-celda-vacia { background: var(--color-white); height: 92px; }
+.eventos-celda-vacia { background: var(--color-surface); height: 92px; }
 .eventos-celda {
-  background: var(--color-white);
+  background: var(--color-surface);
   height: 92px;
   min-width: 0;
   overflow: hidden;
@@ -90,8 +90,7 @@
 .eventos-mas { font-size: 0.75rem; color: var(--color-text-light); }
 .eventos-celda--seleccionada .eventos-mas { color: var(--color-white); }
 
-/* Prioridad: fija un color que reutilizan píldora, tarjeta y botón.
-   success / accent no existen en archivos.css: confirmá estos nombres. */
+/* Prioridad: fija un color que reutilizan píldora, tarjeta y botón. */
 .eventos-prioridad--leve { --color-prioridad: var(--color-success); }
 .eventos-prioridad--media { --color-prioridad: var(--color-accent); }
 .eventos-prioridad--importante { --color-prioridad: var(--color-error); }
@@ -125,22 +124,17 @@
 .eventos-input-inline {
   padding: 4px 8px;
   border-radius: 8px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
   color: var(--color-text);
   box-sizing: border-box;
 }
 .eventos-nueva-categoria { display: flex; gap: 8px; margin-top: 8px; }
-.eventos-nueva-categoria .eventos-input-inline { flex: 1; }
-.eventos-boton-quitar-categoria {
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  color: var(--color-text-light);
-}
+.eventos-nueva-categoria .eventos-input-inline { flex: 1; min-width: 0; }
+.eventos-nueva-categoria .eventos-boton-nav { padding: 6px 10px; }
 
 .eventos-tarjeta {
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-prioridad);
   border-radius: 12px;
@@ -168,11 +162,11 @@
   white-space: nowrap;
 }
 
-/* Modal. --color-overlay no existe en archivos.css: se usa un valor de respaldo. */
+/* Modal */
 .eventos-overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay, rgba(0, 0, 0, 0.4));
+  background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -201,7 +195,8 @@
   padding: 8px 12px;
   margin-bottom: 8px;
   border-radius: 8px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
   color: var(--color-text);
   box-sizing: border-box;
 }
@@ -250,7 +245,7 @@
 }
 .eventos-etiqueta-recordatorio {
   flex: 2;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: 8px;
   padding: 4px 8px;
   color: var(--color-text);
@@ -259,7 +254,8 @@
 .eventos-select-unidad {
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
   color: var(--color-text);
 }
 .eventos-input-numero { width: 60px; text-align: center; }
@@ -282,7 +278,7 @@
 }
 
 .eventos-error {
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 1px solid var(--color-error);
   border-radius: 12px;
   padding: 8px 16px;
@@ -293,7 +289,7 @@
 
 .eventos-modal-acciones { display: flex; gap: 8px; justify-content: center; }
 .eventos-boton-cancelar {
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -302,10 +298,244 @@
 }
 .eventos-boton-guardar {
   background: var(--color-white);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   border: none;
   border-radius: 999px;
   padding: 8px 24px;
   cursor: pointer;
   font-weight: bold;
+}
+
+/* ---------- Modo oscuro ---------- */
+:root[data-modo="oscuro"] .eventos-modal {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+:root[data-modo="oscuro"] .eventos-input,
+:root[data-modo="oscuro"] .eventos-etiqueta-recordatorio,
+:root[data-modo="oscuro"] .eventos-input-numero,
+:root[data-modo="oscuro"] .eventos-select-unidad {
+  background: var(--color-background);
+}
+
+:root[data-modo="oscuro"] .eventos-boton-guardar {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+:root[data-modo="oscuro"] .eventos-boton-cancelar {
+  background: transparent;
+}
+
+:root[data-modo="oscuro"] .eventos-boton-nav {
+  color: var(--color-primary-light);
+}
+/* Botón "Sincronizar con Google" */
+.eventos-boton-google {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eventos-boton-google:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.eventos-girando {
+  animation: eventos-girar 0.9s linear infinite;
+}
+
+@keyframes eventos-girar {
+  to { transform: rotate(360deg); }
+}
+
+/* Eventos de otros calendarios de Google: punteados, con un tinte suave del color de su calendario. No se editan en Syntra. */
+.eventos-pildora--google {
+  --color-cal: var(--color-steel);
+  background: color-mix(in srgb, var(--color-cal) 16%, transparent);
+  color: var(--color-text);
+  border: 1px dashed var(--color-cal);
+}
+
+/* En el día seleccionado (fondo oscuro), el texto y el borde van claros para que se lean. */
+.eventos-celda--seleccionada .eventos-pildora--google {
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.eventos-tarjeta--google {
+  --color-cal: var(--color-steel);
+  border: 1px dashed var(--color-cal);
+  border-left-width: 4px;
+  background: color-mix(in srgb, var(--color-cal) 8%, var(--color-surface));
+}
+
+/* Un evento que se movió desde Google en los últimos días. */
+.eventos-tarjeta-google {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--color-frost-claro);
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+
+/* Clases, sesiones, repasos y metas: un color por tipo, con fondo suave (se distinguen de los eventos). */
+.cal-capa--clases { --color-capa: var(--color-success); }
+.cal-capa--sesiones { --color-capa: var(--color-primary-light); }
+.cal-capa--material { --color-capa: var(--color-accent); }
+.cal-capa--metas { --color-capa: var(--color-warning); }
+
+.eventos-pildora--agenda {
+  background: color-mix(in srgb, var(--color-capa) 22%, var(--color-surface));
+  color: var(--color-text);
+  border-left: 3px solid var(--color-capa);
+  border-radius: 6px;
+}
+.eventos-celda--seleccionada .eventos-pildora--agenda {
+  background: color-mix(in srgb, var(--color-capa) 35%, var(--color-primary));
+  color: var(--color-white);
+}
+.eventos-tarjeta--agenda { --color-prioridad: var(--color-capa); }
+
+/* Panel "Calendarios": grupos Syntra y Google, plegables, con menú ⋯. */
+.cal-panel { margin-bottom: 16px; }
+.cal-grupo + .cal-grupo { margin-top: 8px; border-top: 1px solid var(--color-border); padding-top: 8px; }
+.cal-grupo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.cal-chevron { display: inline-block; width: 12px; transition: transform 0.15s; color: var(--color-text-light); }
+.cal-chevron--abierto { transform: rotate(90deg); }
+.cal-grupo-cuerpo { padding-left: 4px; }
+.cal-subgrupo { margin: 0 0 6px 22px; }
+.cal-subgrupo .cal-grupo { margin-top: 4px; border-top: none; padding-top: 0; }
+.cal-subgrupo .cal-grupo-titulo { font-weight: 500; font-size: 0.9rem; }
+
+.cal-fila { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.cal-fila-etiqueta { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+.cal-fila-etiqueta input[type='checkbox'] { accent-color: var(--color-primary); margin: 0; }
+.cal-fila-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-punto { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--tono-fuerte, var(--color-steel)); }
+.cal-punto--eventos { background: var(--color-primary); }
+.cal-punto--clases { background: var(--color-success); }
+.cal-punto--sesiones { background: var(--color-primary-light); }
+.cal-punto--material { background: var(--color-accent); }
+.cal-punto--metas { background: var(--color-warning); }
+.cal-punto--gmail { background: var(--color-error); }
+.cal-vacio { font-size: 0.85rem; margin: 4px 0; }
+
+.cal-menu { position: relative; }
+.cal-menu-boton {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 0 6px;
+  cursor: pointer;
+  color: var(--color-text-light);
+  font-size: 1.1rem;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+.cal-fila:hover .cal-menu-boton,
+.cal-grupo-cabecera:hover .cal-menu-boton,
+.cal-menu-boton[aria-expanded='true'],
+.cal-menu-boton:focus-visible { opacity: 1; background: var(--color-frost-claro); }
+.cal-menu-lista {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  min-width: 170px;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+.cal-menu-opcion {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+  font: inherit;
+}
+.cal-menu-opcion:hover { background: var(--color-frost-claro); }
+.cal-menu-opcion--peligro { color: var(--color-error); }
+
+/* Modo oscuro: bordes finos, texto claro y el turquesa de la paleta en lo seleccionado. */
+[data-modo='oscuro'] .eventos-boton-nav { color: var(--color-primary-light); }
+[data-modo='oscuro'] .eventos-tarjeta,
+[data-modo='oscuro'] .eventos-grilla { border-color: var(--color-border); }
+[data-modo='oscuro'] .eventos-pildora--google { color: var(--color-text); }
+[data-modo='oscuro'] .cal-menu-lista { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+
+/* Ventana angosta: el panel de calendarios y los eventos del día pasan abajo del mes. */
+@media (max-width: 1100px) {
+  .eventos-columnas { flex-direction: column; align-items: stretch; }
+  .eventos-col-lateral { min-width: 0; }
+  .eventos-encabezado { flex-wrap: wrap; gap: 8px; }
+  .eventos-acciones { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .eventos-page { padding: 12px 0; }
+  .eventos-celda, .eventos-celda-vacia { height: 72px; padding: 2px 4px; }
+  .eventos-pildora { padding: 0 4px; }
+}
+
+/* Eventos: el color de su categoría (tono de la paleta); la importancia se marca con "!". */
+.eventos-pildora--evento {
+  background: color-mix(in srgb, var(--tono-fuerte) 24%, var(--color-surface));
+  color: var(--color-text);
+  border-left: 3px solid var(--tono-fuerte);
+  border-radius: 6px;
+}
+.eventos-celda--seleccionada .eventos-pildora--evento {
+  background: color-mix(in srgb, var(--tono-fuerte) 40%, var(--color-primary));
+  color: var(--color-white);
+}
+.eventos-importante { font-weight: bold; color: var(--color-error); }
+.eventos-celda--seleccionada .eventos-importante { color: var(--color-white); }
+.eventos-tarjeta--evento { --color-prioridad: var(--tono-fuerte); }
+.eventos-tarjeta-prioridad {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: var(--color-white);
+  background: var(--color-prioridad);
+}
+
+/* Elegir el color de una categoría */
+.cal-colores { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px 26px; }
+.cal-colores .tono-opcion { width: 22px; height: 22px; }
+.cal-colores-auto {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-text);
+  cursor: pointer;
 }

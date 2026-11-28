@@ -1,9 +1,5 @@
-import { app, ipcMain, dialog, shell } from 'electron';
-import HTMLtoDOCX from '@turbodocx/html-to-docx';
-import fs from 'node:fs';
+import { app, ipcMain, dialog, shell, BrowserWindow } from 'electron';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import os from 'node:os';
 import { Archivos } from '../administracionDePersistencia/archivos';
 import {
   CrearArchivoDTOSchema,
@@ -14,18 +10,22 @@ import {
   ObtenerArchivoDTOSchema,
   GuardarContenidoDTOSchema,
   GuardarDocxDTOSchema,
+  AbrirConAplicacionDTOSchema,
+  ImportarRutasDTOSchema,
+  SubirCarpetaDTOSchema,
+  DescargarArchivosDTOSchema,
+  CrearDocumentoDTOSchema,
 } from '../logicaPersistente/gestionMaterialEstudio/dto';
-import { Almacenamiento } from '../persistencia/almacenamiento';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { ServicioArchivos } from '../logicaNoPersistente/documentos/servicioArchivos';
+import {
+  listarAplicaciones,
+  abrirConAplicacion,
+  elegirOtraAplicacion,
+} from '../logicaNoPersistente/abrirCon/aplicacionesSistema';
 
-
-// Carpeta propia de la app donde viven las copias de los archivos subidos.
-const CARPETA_MATERIAL = path.join(app.getPath('userData'), 'material');
-
-// Handlers IPC del módulo Archivos: validan con Zod antes de tocar la fachada.
-export function registerArchivosIpc(archivos: Archivos, almacenamiento: Almacenamiento): void {
+// Handlers IPC de archivos: validan los datos con Zod y llaman a la fachada (Archivos) o a ServicioArchivos,
+// que es donde está lo que pasa en el disco. Acá solo quedan los cuadros de diálogo de Electron.
+export function registerArchivosIpc(archivos: Archivos, servicio: ServicioArchivos): void {
   ipcMain.handle('archivos:buscar', async (_event, datos: unknown) => {
     const validado = BuscadorArchivoDTOSchema.parse(datos);
     return archivos.buscar(validado);
@@ -34,34 +34,25 @@ export function registerArchivosIpc(archivos: Archivos, almacenamiento: Almacena
   // Devuelve la metadata y los bytes del archivo para visualizarlo en el renderer.
   ipcMain.handle('archivos:leer', async (_event, datos: unknown) => {
     const { id } = ObtenerArchivoDTOSchema.parse(datos);
-    const archivo = await archivos.obtener({ id });
-    const contenido = await fs.promises.readFile(almacenamiento.rutaCompleta(archivo.rutaFisica));
-    return { ...archivo, contenido };
+    return servicio.leer(id);
   });
 
   ipcMain.handle('archivos:crear', async (_event, datos: unknown) => {
-    const validado = CrearArchivoDTOSchema.parse(datos);
+    return servicio.crear(CrearArchivoDTOSchema.parse(datos));
+  });
 
-    // La extensión forma parte del nombre físico: solo alfanumérica, para evitar rutas raras.
-    if (!/^[a-zA-Z0-9]+$/.test(validado.extension)) {
-      throw new Error('Extensión inválida');
-    }
+  // Abre el selector de carpetas del SO y sube las elegidas con todo lo que tienen adentro.
+  ipcMain.handle('archivos:subirCarpeta', async (_event, datos: unknown) => {
+    const { idPadre } = SubirCarpetaDTOSchema.parse(datos);
+    const resultado = await dialog.showOpenDialog({ properties: ['openDirectory', 'multiSelections'] });
+    if (resultado.canceled || resultado.filePaths.length === 0) return null;
+    return servicio.importar(resultado.filePaths, idPadre);
+  });
 
-    // Copia el archivo elegido a la carpeta de material de la app; nunca toca el original.
-    fs.mkdirSync(CARPETA_MATERIAL, { recursive: true });
-    const nombreFisico = `${crypto.randomUUID()}.${validado.extension}`;
-    const rutaCopia = path.join(CARPETA_MATERIAL, nombreFisico);
-    fs.copyFileSync(validado.rutaFisica, rutaCopia);
-
-    try {
-      // El tamaño se toma de la copia real, no de lo que manda el renderer.
-      const tamanio = fs.statSync(rutaCopia).size;
-      return await archivos.crear({ ...validado, rutaFisica: rutaCopia, tamanio });
-    } catch (error) {
-      // Si falla el INSERT (por ejemplo nombre duplicado), no dejar la copia huérfana.
-      fs.unlink(rutaCopia, () => {});
-      throw error;
-    }
+  // Carpetas y archivos arrastrados desde el explorador.
+  ipcMain.handle('archivos:importar', async (_event, datos: unknown) => {
+    const { idPadre, rutas } = ImportarRutasDTOSchema.parse(datos);
+    return servicio.importar(rutas, idPadre);
   });
 
   ipcMain.handle('archivos:modificar', async (_event, datos: unknown) => {
@@ -69,29 +60,16 @@ export function registerArchivosIpc(archivos: Archivos, almacenamiento: Almacena
     return archivos.modificar(validado);
   });
 
-  // Escribe los bytes en un temporal y deja que actualizarContenido haga el reemplazo.
-  async function guardarBytes(id: number, bytes: Uint8Array) {
-    const carpetaTmp = await mkdtemp(join(tmpdir(), 'guardar-'));
-    const rutaTmp = join(carpetaTmp, 'contenido.tmp');
-    try {
-      await writeFile(rutaTmp, bytes);
-      return await archivos.actualizarContenido(id, rutaTmp);
-    } finally {
-      await rm(carpetaTmp, { recursive: true, force: true });
-    }
-  }
-
   // Guarda bytes ya generados por el renderer (PDF, XLSX, TXT).
   ipcMain.handle('archivos:guardar', async (_event, datos: unknown) => {
     const { id, contenido } = GuardarContenidoDTOSchema.parse(datos);
-    return guardarBytes(id, contenido);
+    return servicio.guardarBytes(id, contenido);
   });
 
   // Convierte el HTML del editor a DOCX y lo guarda.
   ipcMain.handle('archivos:guardarDocx', async (_event, datos: unknown) => {
     const { id, html } = GuardarDocxDTOSchema.parse(datos);
-    const docx = (await HTMLtoDOCX(html, null, {})) as Buffer;
-    return guardarBytes(id, docx);
+    return servicio.guardarDocx(id, html);
   });
 
   ipcMain.handle('archivos:mover', async (_event, datos: unknown) => {
@@ -106,30 +84,75 @@ export function registerArchivosIpc(archivos: Archivos, almacenamiento: Almacena
 
   // Abre el archivo con la aplicación predeterminada del sistema operativo.
   ipcMain.handle('archivos:abrirExterno', async (_event, datos: unknown) => {
-    const archivo = await archivos.obtener(ObtenerArchivoDTOSchema.parse(datos));
-    const error = await shell.openPath(almacenamiento.rutaCompleta(archivo.rutaFisica));
+    const { ruta } = await servicio.rutaDe(ObtenerArchivoDTOSchema.parse(datos).id);
+    const error = await shell.openPath(ruta);
     if (error) throw new Error(error);
+  });
+
+  // Apps del sistema que pueden abrir el archivo. Al renderer solo le llegan id y nombre, nunca rutas.
+  ipcMain.handle('archivos:aplicacionesDisponibles', async (_event, datos: unknown) => {
+    const archivo = await archivos.obtener(ObtenerArchivoDTOSchema.parse(datos));
+    const aplicaciones = await listarAplicaciones(archivo.extension);
+    return aplicaciones.map(({ id, nombre }) => ({ id, nombre }));
+  });
+
+  // La app se vuelve a buscar acá: el renderer solo puede elegir entre las que listó el main.
+  ipcMain.handle('archivos:abrirConAplicacion', async (_event, datos: unknown) => {
+    const { id, aplicacionId } = AbrirConAplicacionDTOSchema.parse(datos);
+    const { archivo, ruta } = await servicio.rutaDe(id);
+    const aplicacion = (await listarAplicaciones(archivo.extension)).find((a) => a.id === aplicacionId);
+    if (!aplicacion) throw new Error('La aplicación elegida no está disponible.');
+    await abrirConAplicacion(aplicacion, ruta);
+  });
+
+  // Diálogo nativo de Windows para elegir cualquier otra app; en otros sistemas usa la predeterminada.
+  ipcMain.handle('archivos:elegirAplicacion', async (_event, datos: unknown) => {
+    const { ruta } = await servicio.rutaDe(ObtenerArchivoDTOSchema.parse(datos).id);
+    if (process.platform === 'win32') return elegirOtraAplicacion(ruta);
+    const error = await shell.openPath(ruta);
+    if (error) throw new Error(error);
+  });
+
+  // Descarga: con un archivo pregunta dónde guardarlo (con su nombre original); con varios, en qué carpeta.
+  // Devuelve null si el usuario canceló.
+  ipcMain.handle('archivos:descargar', async (event, datos: unknown) => {
+    const { ids } = DescargarArchivosDTOSchema.parse(datos);
+    const lista = await Promise.all(ids.map((id) => archivos.obtener({ id })));
+    const ventana = BrowserWindow.fromWebContents(event.sender);
+    const descargas = app.getPath('downloads');
+
+    if (lista.length === 1) {
+      const [archivo] = lista;
+      const opciones = {
+        defaultPath: path.join(descargas, servicio.nombreDescarga(archivo)),
+        filters: [{ name: archivo.extension.toUpperCase(), extensions: [archivo.extension] }],
+      };
+      const elegido = ventana ? await dialog.showSaveDialog(ventana, opciones) : await dialog.showSaveDialog(opciones);
+      if (elegido.canceled || !elegido.filePath) return null;
+      return servicio.descargarUno(archivo, elegido.filePath);
+    }
+
+    const opciones = {
+      title: `Descargar ${lista.length} archivos`,
+      defaultPath: descargas,
+      buttonLabel: 'Descargar acá',
+      properties: ['openDirectory', 'createDirectory'] as Array<'openDirectory' | 'createDirectory'>,
+    };
+    const elegido = ventana ? await dialog.showOpenDialog(ventana, opciones) : await dialog.showOpenDialog(opciones);
+    if (elegido.canceled || elegido.filePaths.length === 0) return null;
+    return servicio.descargarVarios(lista, elegido.filePaths[0]);
+  });
+
+  // Documento nuevo y vacío en la carpeta (Word o texto).
+  ipcMain.handle('archivos:crearDocumento', async (_event, datos: unknown) => {
+    const { idPadre, nombre, tipo } = CrearDocumentoDTOSchema.parse(datos);
+    return servicio.crearDocumento(idPadre, nombre, tipo);
   });
 
   // Abre el selector de archivos del SO y devuelve la metadata básica del elegido.
   ipcMain.handle('archivos:seleccionar', async () => {
     const resultado = await dialog.showOpenDialog({ properties: ['openFile'] });
     if (resultado.canceled || resultado.filePaths.length === 0) return null;
-
-    const rutaFisica = resultado.filePaths[0];
-    const stats = fs.statSync(rutaFisica);
-    const extension = path.extname(rutaFisica).replace('.', '');
-    const nombre = path.basename(rutaFisica, path.extname(rutaFisica));
-
-    return { nombre, extension, rutaFisica, tamanio: stats.size };
+    return servicio.describir(resultado.filePaths[0]);
   });
-
-}
-
-// Reemplaza el contenido físico escribiendo primero a un temporal, así un fallo no deja el archivo a medias.
-function escribirSeguro(ruta: string, contenido: Uint8Array): number {
-  const temporal = `${ruta}.tmp`;
-  fs.writeFileSync(temporal, contenido);
-  fs.renameSync(temporal, ruta);
-  return fs.statSync(ruta).size;
 }

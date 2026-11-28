@@ -1,14 +1,14 @@
 import { z } from "zod";
 
-const campoObligatorioSchema = z.string().min(1, "Este campo es obligatorio.");
+const campoObligatorioSchema = z.string().min(1, "Campo obligatorio.");
 
 const nombreSchema = campoObligatorioSchema.regex(
     /^\p{L}{2,}( \p{L}{2,})*$/u,
     "Cada palabra debe tener al menos dos letras; use solo letras y spacing."
 );
 
-const emailSchema = campoObligatorioSchema.pipe(
-    z.email({ error: "Ingresá un email válido." })
+const emailSchema = z.string().trim().min(1, "Ingresá un correo.").pipe(
+    z.email({ error: "Ingresá un correo válido." })
 );
 
 export const passwordSchema = campoObligatorioSchema
@@ -107,3 +107,45 @@ export interface VerificarMailDto {
     email: string;
     codigo: string;
 }
+
+const idSchema = z.number().int().positive();
+
+export const obtenerPerfilSchema = z.object({ id: idSchema });
+export const elegirColorAvatarSchema = z.object({ id: idSchema, color: z.number().int().min(0).max(9).nullable() });
+export const elegirAvatarSchema = z.object({ id: idSchema, avatar: z.string().regex(/^[a-z-]{1,30}$/, 'Avatar inválido.') });
+
+export const modificarPerfilSchema = z.object({
+    id: idSchema,
+    nombre: z.string().trim().min(1, "El nombre es obligatorio."),
+    apellido: z.string().trim().min(1, "El apellido es obligatorio."),
+    apodo: nombreSchema.optional(), // cómo te ven en los proyectos
+    email: z.email("El correo no es válido."),
+});
+
+export const cambiarPasswordActualSchema = z.object({
+    id: idSchema,
+    passwordActual: z.string().min(1, "Ingresá tu contraseña actual."),
+    passwordNueva: z.string()
+        .min(8, "La contraseña debe tener al menos 8 caracteres.")
+        .regex(/[0-9]/, "La contraseña debe tener al menos un número.")
+        .regex(/[A-Z]/, "La contraseña debe tener al menos una mayúscula."),
+});
+
+export const eliminarUsuarioSchema = z.object({ id: idSchema });
+
+export type ObtenerPerfilDto = z.infer<typeof obtenerPerfilSchema>;
+export type ModificarPerfilDto = z.infer<typeof modificarPerfilSchema>;
+export type CambiarPasswordActualDto = z.infer<typeof cambiarPasswordActualSchema>;
+export type EliminarUsuarioDto = z.infer<typeof eliminarUsuarioSchema>;
+
+export const verificarPasswordSchema = z.object({
+    id: idSchema,
+    password: z.string().min(1, "Ingresá tu contraseña."),
+});
+
+export const actualizarRostroSchema = verificarPasswordSchema.extend({
+    embedding: z.array(z.number().finite()).length(128, "El rostro capturado no es válido."),
+});
+
+export type VerificarPasswordDto = z.infer<typeof verificarPasswordSchema>;
+export type ActualizarRostroDto = z.infer<typeof actualizarRostroSchema>;

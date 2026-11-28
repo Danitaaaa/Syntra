@@ -5,11 +5,13 @@ import { Input } from "../../components/ui/input/input";
 import { Card } from "../../components/ui/card/card";
 import { Title } from "../../components/ui/title/title";
 import { CartelError } from "../../components/comunes/cartelError";
+import { usarAvisos } from "../../hooks/usarAvisos";
 
 export function CambiarPasswordPage() {
     const [nuevaPassword, setNuevaPassword] = useState("");
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const { exito } = usarAvisos();
     const email = localStorage.getItem("emailPendiente");
 
     async function cambiarPassword() {
@@ -21,10 +23,13 @@ export function CambiarPasswordPage() {
 
         try {
             await window.api.cambiarPassword({ email, nuevaPassword });
+            // Si se llegó desde el perfil, vuelve ahí; si no, al login.
+            const volverA = localStorage.getItem("volverA") ?? "/";
             localStorage.removeItem("emailPendiente");
-            alert("Contraseña cambiada exitosamente");
+            localStorage.removeItem("volverA");
+            exito("Contraseña cambiada correctamente.");
 
-            navigate("/");
+            navigate(volverA);
 
         } catch (error) {
             setError(error instanceof Error ? error.message : "No se pudo cambiar la contraseña.");
@@ -39,7 +44,7 @@ export function CambiarPasswordPage() {
                         <Title>Cambiar contraseña</Title>
                         <Input
                             type="password"
-                            placeholder="Nueva contraseña"
+                            placeholder="Nueva contraseña" aria-label="Nueva contraseña"
                             value={nuevaPassword}
                             onChange={e => setNuevaPassword(e.target.value)}
                         />

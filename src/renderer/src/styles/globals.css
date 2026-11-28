@@ -1,25 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Fraunces:wght@400;700&display=swap');
-
-:root {
---color-primary: #2B3A67;
---color-secondary: #7A9E7E;
---color-accent: #D9A441;
---color-background: #FAFAF8;
---color-error: #b84c4c;
---color-error-bg: #fbeaea;
---color-error-texto: #8a3535;
-}
 * { box-sizing: border-box; }
+a {
+  text-decoration: none;
+  color: var(--color-primary-text);
+}
+tr th,
+tr td {
+  border: 1px solid var(--color-border);
+}
+tr th {
+  background-color: var(--color-frost-claro);
+}
 body {
-margin: 0;
-font-family: var(--font-body);
-background: var(--color-background);
-color: #1E1E1E;
+  margin: 0;
+  font-family: var(--fuente-body);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
 }
 
-.auth-layout {
+/* Botones y campos no heredan la letra por defecto: sin esto usan la del sistema (Arial)
+   y se ven distintos al resto de la app. Así toman la misma tipografía que el texto. */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+
+/* ---------- Auth ---------- */
+.auth-layout,
+.login-normal {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(280px, 1fr);
+  grid-template-columns: minmax(300px, 420px) minmax(280px, 1fr);
   align-items: center;
   gap: clamp(32px, 8vw, 120px);
   width: min(1100px, 100%);
@@ -43,9 +52,9 @@ color: #1E1E1E;
   justify-content: center;
   min-height: 360px;
   padding: 32px;
-  border: 2px dashed #8ba3c5;
+  border: 2px dashed var(--color-frost-blue);
   border-radius: 16px;
-  color: #495b7d;
+  color: var(--color-steel);
   font-size: 5rem;
 }
 
@@ -85,9 +94,9 @@ color: #1E1E1E;
   gap: 19px;
   min-height: 360px;
   padding: 32px;
-  border: 2px dashed #8ba3c5;
+  border: 2px dashed var(--color-frost-blue);
   border-radius: 16px;
-  color: #495b7d;
+  color: var(--color-steel);
   text-align: center;
 }
 
@@ -114,26 +123,37 @@ color: #1E1E1E;
   text-align: center;
 }
 
+/* Un botón que se ve como link: se puede usar con el teclado (Tab y Enter). */
+.boton-enlace {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .link-register {
-    cursor: pointer;
-    font-weight: bold;
+  cursor: pointer;
+  font-weight: var(--peso-bold);
 }
 
 .forgot-password {
-    margin: 0;
-    cursor: pointer;
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
+  margin: 0;
+  cursor: pointer;
+  color: var(--color-primary-text);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
+/* ---------- Cartel de error ---------- */
 .cartel-error {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radio-sm);
   border: 1px solid var(--color-error);
   background: var(--color-error-bg);
   color: var(--color-error-texto);
@@ -141,7 +161,7 @@ color: #1E1E1E;
 
 .cartel-error__icono {
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--color-error);
 }
 
@@ -154,16 +174,14 @@ color: #1E1E1E;
 
 .cartel-error__titulo {
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--color-error-texto);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .cartel-error__mensaje {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
-  color: var(--color-error-texto);
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .cartel-error__reintentar {
@@ -171,10 +189,11 @@ color: #1E1E1E;
   margin-top: 4px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   color: var(--color-error);
+  font: inherit;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -183,128 +202,17 @@ color: #1E1E1E;
   flex-shrink: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   color: var(--color-error-texto);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
 }
-.login-normal {
-  display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(280px, 1fr);
-  align-items: center;
-  gap: clamp(32px, 8vw, 120px);
-  width: min(1100px, 100%);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 32px 6vw;
-}
 
-.login-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.login-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.login-facial {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 19px;
-  min-height: 360px;
-  padding: 32px;
-  border: 2px dashed #8ba3c5;
-  border-radius: 16px;
-  color: #495b7d;
-  text-align: center;
-}
-
-.link-register {
-    cursor: pointer;
-    font-weight: bold;
-}
-
+/* ---------- Responsive ---------- */
 @media (max-width: 720px) {
+  .auth-layout,
   .login-normal {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 24px;
-  }
-
-  .login-facial {
-    min-height: 180px;
-  }
-}
-
-.cartel-error {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 8px;
-    background: var(--color-error-bg, #FBEAEA);
-    border: 1px solid var(--color-error, #B84C4C);
-    color: var(--color-error-texto, #8A3535);
-}
-
-.cartel-error__icono {
-    flex-shrink: 0;
-    margin-top: 1px;
-    color: var(--color-error, #B84C4C);
-}
-
-.cartel-error__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-}
-
-.cartel-error__titulo {
-    margin: 0;
-    font-weight: 600;
-    font-size: 0.85rem;
-}
-
-.cartel-error__mensaje {
-    margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.4;
-}
-
-.cartel-error__reintentar {
-    align-self: flex-start;
-    margin-top: 4px;
-    background: none;
-    border: none;
-    padding: 0;
-    color: var(--color-error, #B84C4C);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.cartel-error__cerrar {
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 1.1rem;
-    line-height: 1;
-    color: var(--color-error-texto, #8A3535);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-@media (max-width: 720px) {
-  .auth-layout {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 24px;
@@ -323,3 +231,57 @@ color: #1E1E1E;
     grid-template-columns: 1fr;
   }
 }
+
+/* Oculto a la vista pero visible para lectores de pantalla */
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Aviso en el inicio de sesión: cómo apagar el modo voz (solo cuando está activado) */
+.aviso-voz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  color: var(--color-text);
+  font-size: 0.85rem;
+}
+.aviso-voz svg { flex-shrink: 0; color: var(--color-primary-text); }
+.aviso-voz p { margin: 0; }
+.aviso-voz kbd {
+  padding: 0 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-family: inherit;
+}
+:root[data-modo="oscuro"] .aviso-voz svg { color: var(--color-primary-light); }
+
+/* Contraseña con ojito para verla */
+.campo-password { position: relative; }
+.campo-password input { width: 100%; padding-right: 44px; box-sizing: border-box; }
+.campo-password__ojo {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-light);
+  cursor: pointer;
+}
+.campo-password__ojo:hover { color: var(--color-text); }
+.campo-password__ojo:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 1px; }
+
+.registro-privacidad { margin: 0; color: var(--color-text-light); font-size: 0.85rem; }
+.registro-terminos { color: var(--color-primary-text); font-size: 1rem; font-weight: var(--peso-bold); text-decoration: underline; }

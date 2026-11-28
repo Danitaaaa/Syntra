@@ -1,4 +1,4 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { HorarioCursado } from './entidades';
 import { materializarHorario } from './materializador';
 import { ModificarHorarioDTO } from './dto';
@@ -12,6 +12,7 @@ export class ModificarHorario {
       [datos.id]
     );
     const actual = filaActual[0];
+    if (!actual) throw new Error('El horario no existe.');
     const diaSemana = datos.diaSemana ?? actual.dia_semana;
     const horaInicio = datos.horaInicio ?? actual.hora_inicio;
     const horaFin = datos.horaFin ?? actual.hora_fin;
@@ -23,8 +24,9 @@ export class ModificarHorario {
     const solapados = await this.persistencia.ejecutar(
       `SELECT titulo, hora_inicio, hora_fin FROM horarios_cursado
        WHERE usuario_id = $1 AND dia_semana = $2
-         AND hora_inicio < $4 AND hora_fin > $3 AND id != $5`,
-      [actual.usuario_id, diaSemana, horaInicio, horaFin, datos.id]
+         AND hora_inicio < $4 AND hora_fin > $3 AND id != $5
+         AND (id_cuatrimestre IS NOT DISTINCT FROM $6::int OR id_cuatrimestre IS NULL OR $6::int IS NULL)`,
+      [actual.usuario_id, diaSemana, horaInicio, horaFin, datos.id, actual.id_cuatrimestre]
     );
     if (solapados.length > 0) {
       const existente = solapados[0];
@@ -45,12 +47,22 @@ export class ModificarHorario {
     agregar('hora_inicio', datos.horaInicio);
     agregar('hora_fin', datos.horaFin);
     agregar('titulo', datos.titulo);
+    agregar('tono', datos.tono);
+    agregar('id_materia', datos.idMateria);
     valores.push(datos.id);
 
     const filas = await this.persistencia.ejecutar(
       `UPDATE horarios_cursado SET ${campos.join(', ')} WHERE id = $${valores.length} RETURNING *`,
       valores
     );
+
+    // El color es de la materia: todos sus bloques quedan con el mismo tono.
+    if (datos.tono !== undefined) {
+      await this.persistencia.ejecutar(
+        `UPDATE horarios_cursado SET tono = $3 WHERE usuario_id = $1 AND titulo = $2`,
+        [actual.usuario_id, filas[0].titulo, datos.tono]
+      );
+    }
     return materializarHorario(filas[0]);
   }
 }

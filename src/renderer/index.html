@@ -2,8 +2,8 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' modelos:; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval';" />
-    <title>Proyecto B</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' modelos: https://cdn.jsdelivr.net https://*.spotify.com wss://*.spotify.com https://*.scdn.co; img-src 'self' data: blob: https://i.scdn.co https://*.scdn.co https://*.spotifycdn.com; media-src 'self' blob: https://*.scdn.co https://*.spotifycdn.com; frame-src https://sdk.scdn.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'wasm-unsafe-eval' https://sdk.scdn.co;" />
+    <title>Syntra</title>
   </head>
   <body>
     <div id="root"></div>
