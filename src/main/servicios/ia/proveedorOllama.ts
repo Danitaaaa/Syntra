@@ -64,7 +64,10 @@ export class ProveedorOllama implements ProveedorModelo {
           model: this.cfg.modelo,
           stream: false,
           format: p.esquemaJson, // salida estructurada: Ollama acepta un JSON Schema
-          options: { temperature: 0.2 },
+          // Por defecto Ollama usa 4096 tokens: con la agenda y el material se llena y corta la respuesta.
+          options: { temperature: 0.2, num_ctx: 8192 },
+          // Al minuto de terminar, Ollama saca el modelo de la memoria (por defecto lo deja 5 minutos).
+          keep_alive: '1m',
           messages: [
             { role: 'system', content: p.sistema },
             // Ollama recibe las imágenes en base64 en el mismo mensaje (Gemma las lee).
@@ -75,9 +78,10 @@ export class ProveedorOllama implements ProveedorModelo {
       if (!r.ok) {
         throw Object.assign(new Error(await r.text()), { status: r.status });
       }
-      const j = (await r.json()) as { message?: { content?: string } };
+      const j = (await r.json()) as { message?: { content?: string }; done_reason?: string };
       const texto = j.message?.content;
       if (!texto) throw new ErrorProveedor('salida_invalida', this.id, 'Respuesta vacía');
+      if (j.done_reason === 'length') throw new ErrorProveedor('salida_invalida', this.id, 'La respuesta quedó incompleta');
       return texto;
     } catch (e) {
       // El timeout también aparece como TimeoutError: lo tratamos como red.

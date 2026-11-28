@@ -2,12 +2,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { ItemsParaCalendario } from '../logicaPersistente/gestionDeCalendarioGoogle/itemsParaCalendario';
 import { AplicarCambiosDeGoogle } from '../logicaPersistente/gestionDeCalendarioGoogle/aplicarCambiosDeGoogle';
-import type { CambioTraido } from '../logicaPersistente/gestionDeCalendarioGoogle/entidades';
+import { GRUPOS_CALENDARIO, type CambioTraido, type GrupoCalendario } from '../logicaPersistente/gestionDeCalendarioGoogle/entidades';
 import { OAuthDrive, SCOPE_CALENDAR, SCOPE_CALENDAR_LECTURA, ErrorSinPermiso, conCuenta, type CredencialesOAuth } from '../logicaNoPersistente/drive/oauthDrive';
 import { AlmacenTokensDrive, type Cifrador } from '../logicaNoPersistente/drive/almacenTokensDrive';
 import { ClienteCalendar, ErrorCalendar, type CalendarioDeGoogle, type EventoExistente } from '../logicaNoPersistente/calendarioGoogle/clienteCalendar';
 import { cambiosEnGoogle, idGoogle, sincronizarCalendario, type ResultadoSincronizacion } from '../logicaNoPersistente/calendarioGoogle/sincronizarCalendario';
-import { ConfigsCalendario } from '../logicaNoPersistente/calendarioGoogle/configCalendario';
+import { ConfigsCalendario, type ConfigCalendario } from '../logicaNoPersistente/calendarioGoogle/configCalendario';
+import { colorDeCadaCalendario, colorearComoSyntra, type ColoresSyntra } from '../logicaNoPersistente/calendarioGoogle/coloresGoogle';
 import { usuarioSesionSync } from '../sesionSync';
 
 export interface EstadoCalendarioGoogle {
@@ -30,13 +31,27 @@ export interface EventoOtroCalendario {
   todoElDia: boolean;
   lugar: string | null;
   calendario: string;
+  idCalendario: string;
   color: string | null;
+  deGmail: boolean; // lo creó Gmail (vuelos, reservas)
 }
 
 const DIAS_CAMBIOS_RECIENTES = 7;
 const MAX_CAMBIOS_RECIENTES = 20;
 
-const NOMBRE_CALENDARIO = 'Syntra';
+// En Google, un calendario por grupo: así se puede ocultar o compartir cada uno por separado.
+const NOMBRES: Record<GrupoCalendario, string> = {
+  eventos: 'Syntra · Eventos',
+  clases: 'Syntra · Clases',
+  sesiones: 'Syntra · Sesiones de estudio',
+  material: 'Syntra · Material de estudio',
+  metas: 'Syntra · Metas',
+};
+const ES_DE_SYNTRA = /^Syntra( · .+)?$/;
+
+// Los calendarios de Syntra en Google (también el "Syntra" de antes, si todavía no se pasó).
+const idsDeSyntra = (config: ConfigCalendario) =>
+  new Set([...Object.values(config.calendarios), config.idCalendario].filter((id): id is string => Boolean(id)));
 
 function usuarioActual(): number {
   const id = usuarioSesionSync();
@@ -88,7 +103,7 @@ export class CalendarioGoogle {
     const idUsuario = usuarioActual();
     const config = this.configs.leer(idUsuario);
     return {
-      conectado: (await this.oauth(idUsuario).tienePermiso()) && config.idCalendario !== null,
+      conectado: (await this.oauth(idUsuario).tienePermiso()) && idsDeSyntra(config).size > 0,
       correo: config.correo,
       ultimaSincronizacion: config.ultimaSincronizacion,
       reconectar: this.venceron.has(idUsuario),
@@ -104,6 +119,15 @@ export class CalendarioGoogle {
     const idUsuario = usuarioActual();
     this.configs.guardar(idUsuario, { ...this.configs.leer(idUsuario), traerCambios });
     return this.estado();
+  }
+
+  // Los colores de la paleta de Syntra: los eventos se copian a Google con el color más parecido.
+  usarColores(colores: ColoresSyntra): void {
+    const idUsuario = usuarioActual();
+    const config = this.configs.leer(idUsuario);
+    if (JSON.stringify(config.colores) === JSON.stringify(colores)) return;
+    this.configs.guardar(idUsuario, { ...config, colores });
+    void this.sincronizarEnSegundoPlano(); // así Google cambia de color enseguida
   }
 
   // Pide a Google permiso para leer los otros calendarios (abre el navegador una vez).
@@ -123,12 +147,14 @@ export class CalendarioGoogle {
     return this.estado();
   }
 
-  // Los otros calendarios de la cuenta (sin el de Syntra), para elegir cuáles ver.
+  // Los otros calendarios de la cuenta (sin los de Syntra), para elegir cuáles ver.
   async listarCalendarios(): Promise<CalendarioDeGoogle[]> {
     const idUsuario = usuarioActual();
     const config = this.configs.leer(idUsuario);
     if (!config.permisoLectura) return [];
-    const lista = (await this.leerDeGoogle(idUsuario, (cliente) => cliente.listarCalendarios())).filter((c) => c.id !== config.idCalendario);
+    const deSyntra = idsDeSyntra(config);
+    const lista = (await this.leerDeGoogle(idUsuario, (cliente) => cliente.listarCalendarios()))
+      .filter((c) => !deSyntra.has(c.id) && !ES_DE_SYNTRA.test(c.nombre));
     // Si en Google cambió el nombre o el color de alguno de los elegidos, se actualiza.
     const visibles = lista.filter((c) => config.calendariosVisibles.some((v) => v.id === c.id));
     if (JSON.stringify(visibles) !== JSON.stringify(config.calendariosVisibles)) {
@@ -155,7 +181,10 @@ export class CalendarioGoogle {
         for (const e of await cliente.eventosEntre(cal.id, desde, hasta)) {
           const id = crypto.createHash('sha1').update(`${cal.id}|${e.id}`).digest('hex').slice(0, 20);
           if (e.enlace) this.enlaces.set(id, e.enlace);
-          resultado.push({ id, titulo: e.titulo, inicio: e.inicio, fin: e.fin, todoElDia: e.todoElDia, lugar: e.lugar, calendario: cal.nombre, color: cal.color });
+          resultado.push({
+            id, titulo: e.titulo, inicio: e.inicio, fin: e.fin, todoElDia: e.todoElDia, lugar: e.lugar,
+            calendario: cal.nombre, idCalendario: cal.id, color: cal.color, deGmail: e.deGmail,
+          });
         }
       }
     });
@@ -189,7 +218,7 @@ export class CalendarioGoogle {
     }
   }
 
-  // Abre Google para dar el permiso, crea el calendario "Syntra" (si no existe) y copia todo.
+  // Abre Google para dar el permiso, crea los calendarios de Syntra (si no existen) y copia todo.
   async conectar(): Promise<EstadoCalendarioGoogle> {
     if (!this.credenciales.clientId) throw new Error('Falta GOOGLE_CLIENT_ID en el .env.');
     const idUsuario = usuarioActual();
@@ -230,28 +259,52 @@ export class CalendarioGoogle {
     const cliente = new ClienteCalendar(() => oauth.obtenerAccessToken(false));
     try {
       const config = this.configs.leer(idUsuario);
-      let idCalendario = config.idCalendario;
-      let existentes: EventoExistente[] = [];
-      // Si el usuario borró el calendario en Google, se vuelve a crear.
-      if (!idCalendario || !(await cliente.existeCalendario(idCalendario))) {
-        idCalendario = await cliente.crearCalendario(NOMBRE_CALENDARIO, this.zonaHoraria());
-      } else {
-        existentes = await cliente.listarEventos(idCalendario);
+      const zona = this.zonaHoraria();
+      const calendarios = { ...config.calendarios };
+      // Antes había un solo calendario "Syntra": pasa a ser "Syntra · Eventos" y lo demás se mueve a los otros.
+      const anterior = !calendarios.eventos ? config.idCalendario : null;
+      if (anterior) calendarios.eventos = anterior;
+      const existentes = new Map<GrupoCalendario, EventoExistente[]>();
+      for (const grupo of GRUPOS_CALENDARIO) {
+        const id = calendarios[grupo];
+        // Si el usuario borró un calendario en Google, se vuelve a crear.
+        if (id && (await cliente.existeCalendario(id))) {
+          if (id === anterior) await cliente.renombrarCalendario(id, NOMBRES[grupo]);
+          existentes.set(grupo, await cliente.listarEventos(id));
+        } else {
+          calendarios[grupo] = await cliente.crearCalendario(NOMBRES[grupo], zona);
+          existentes.set(grupo, []);
+        }
       }
+      // Se guardan enseguida: si algo falla después, no se crean de nuevo.
+      this.configs.guardar(idUsuario, { ...this.configs.leer(idUsuario), calendarios, idCalendario: null });
 
       // Primero se trae lo que se cambió en Google; lo que no se puede traer se vuelve a subir como está en Syntra.
-      let items = await this.items.ejecutar(idUsuario);
+      const todos = [...existentes.values()].flat();
+      const conColores = async () => colorearComoSyntra(await this.items.ejecutar(idUsuario), config.colores);
+      let items = await conColores();
       let traidos: CambioTraido[] = [];
-      const { cambios, editados } = cambiosEnGoogle(existentes, items, this.zonaHoraria());
+      const { cambios, editados } = cambiosEnGoogle(todos, items, zona);
       if (config.traerCambios && cambios.length > 0) {
         traidos = await this.aplicarCambios.ejecutar(idUsuario, cambios);
-        if (traidos.length > 0) items = await this.items.ejecutar(idUsuario);
+        if (traidos.length > 0) items = await conColores();
       }
       const pasados = new Set(traidos.map((t) => idGoogle(t.clave)));
       const forzar = new Set([...editados].filter((id) => !pasados.has(id)));
 
-      const resultado = await sincronizarCalendario(cliente, idCalendario, items, this.zonaHoraria(), { existentes, forzar });
-      resultado.traidos = traidos.length;
+      await this.colorearCalendarios(idUsuario, cliente, calendarios, items);
+
+      const resultado: ResultadoSincronizacion = { creadosOActualizados: 0, borrados: 0, sinCambios: 0, fallidos: 0, traidos: traidos.length };
+      for (const grupo of GRUPOS_CALENDARIO) {
+        const parcial = await sincronizarCalendario(cliente, calendarios[grupo]!, items.filter((i) => i.grupo === grupo), zona, {
+          existentes: existentes.get(grupo),
+          forzar,
+        });
+        resultado.creadosOActualizados += parcial.creadosOActualizados;
+        resultado.borrados += parcial.borrados;
+        resultado.sinCambios += parcial.sinCambios;
+        resultado.fallidos += parcial.fallidos;
+      }
 
       const ahora = new Date();
       const limite = ahora.getTime() - DIAS_CAMBIOS_RECIENTES * 86_400_000;
@@ -260,7 +313,6 @@ export class CalendarioGoogle {
         .slice(0, MAX_CAMBIOS_RECIENTES);
       this.configs.guardar(idUsuario, {
         ...this.configs.leer(idUsuario),
-        idCalendario,
         correo: oauth.cuenta() ?? config.correo,
         ultimaSincronizacion: ahora.toISOString(),
         ultimosCambios,
@@ -278,18 +330,48 @@ export class CalendarioGoogle {
     }
   }
 
-  // Borra el calendario "Syntra" de Google (si se puede) y olvida el permiso de esta compu.
+  // Cada calendario "Syntra · …" con el color que más usan sus eventos (solo si cambió).
+  // Sin el permiso nuevo (se conectó antes de este cambio) no se puede: queda como está hasta reconectar.
+  private async colorearCalendarios(
+    idUsuario: number,
+    cliente: ClienteCalendar,
+    calendarios: Partial<Record<GrupoCalendario, string>>,
+    items: { grupo: GrupoCalendario; color?: string }[],
+  ): Promise<void> {
+    const deseados = colorDeCadaCalendario(items as never);
+    const aplicados = { ...this.configs.leer(idUsuario).coloresCalendarios };
+    let cambio = false;
+    for (const grupo of GRUPOS_CALENDARIO) {
+      const color = deseados[grupo];
+      const id = calendarios[grupo];
+      if (!color || !id || aplicados[grupo] === color) continue;
+      try {
+        await cliente.colorearCalendario(id, color);
+        aplicados[grupo] = color;
+        cambio = true;
+      } catch (error) {
+        if (error instanceof ErrorCalendar && error.estado === 403) return; // falta el permiso: hay que reconectar
+        console.error('[Calendar] No se pudo cambiar el color de un calendario:', error);
+      }
+    }
+    if (cambio) this.configs.guardar(idUsuario, { ...this.configs.leer(idUsuario), coloresCalendarios: aplicados });
+  }
+
+  // Borra los calendarios de Syntra de Google (si se puede) y olvida el permiso de esta compu.
   async desconectar(): Promise<EstadoCalendarioGoogle> {
     const idUsuario = usuarioActual();
     const config = this.configs.leer(idUsuario);
     const oauth = this.oauth(idUsuario);
-    if (config.idCalendario && (await oauth.tienePermiso())) {
-      await new ClienteCalendar(() => oauth.obtenerAccessToken(false))
-        .borrarCalendario(config.idCalendario)
-        .catch((error) => console.error('[Calendar] No se pudo borrar el calendario de Google:', error));
+    if (await oauth.tienePermiso()) {
+      const cliente = new ClienteCalendar(() => oauth.obtenerAccessToken(false));
+      for (const id of idsDeSyntra(config)) {
+        await cliente.borrarCalendario(id).catch((error) => console.error('[Calendar] No se pudo borrar un calendario de Google:', error));
+      }
     }
     await this.almacen(idUsuario).borrar();
     this.configs.borrar(idUsuario);
+    // Los colores de la paleta se guardan: son de Syntra, no de la conexión.
+    if (config.colores) this.configs.guardar(idUsuario, { ...this.configs.leer(idUsuario), colores: config.colores });
     this.oauths.delete(idUsuario);
     this.venceron.delete(idUsuario);
     return this.estado();

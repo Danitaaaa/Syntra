@@ -5,6 +5,7 @@ export interface Categoria {
   usuarioId: number | null;
   idProyecto: number | null;
   nombre: string;
+  tono: number | null; // tono de la paleta (0-5); null = automático
   // Solo cuando se listan las personales junto con las de mis proyectos (para filtrar en el front).
   nombreProyecto?: string | null;
 }

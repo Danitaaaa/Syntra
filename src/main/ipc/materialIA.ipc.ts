@@ -28,6 +28,7 @@ export function registerMaterialIAIpc(materialIA: MaterialIA): void {
   // Lo guardado: ver, eliminar, editar mapas mentales y resolver cuestionarios.
   ipcMain.handle('materialIA:obtener', (_e, datos: unknown) => materialIA.obtener(datos));
   ipcMain.handle('materialIA:eliminar', (_e, datos: unknown) => materialIA.eliminar(datos));
+  ipcMain.handle('materialIA:crearMapaMental', () => materialIA.crearMapaMental());
   ipcMain.handle('materialIA:editarMapaMental', (_e, datos: unknown) => materialIA.editarMapaMental(datos));
   ipcMain.handle('materialIA:responderCuestionario', (_e, datos: unknown) => materialIA.responderCuestionario(datos));
   ipcMain.handle('materialIA:listarIntentos', (_e, datos: unknown) => materialIA.listarIntentos(datos));

@@ -45,6 +45,10 @@ export function registrarIpcIA(servicio: ServicioIA): void {
   );
   ipcMain.handle('ia:estadoOllama', () => servicio.estadoOllama());
 
+  // Usar la IA local (sí o no), desde Ajustes.
+  ipcMain.handle('ia:local', () => servicio.iaLocalActiva());
+  ipcMain.handle('ia:local:cambiar', (_e, valor: unknown) => servicio.cambiarIaLocal(z.boolean().parse(valor)));
+
   // Ollama
   ipcMain.handle('ia:ollama:ultimo', () => servicio.ollamaUltimo());
   ipcMain.handle('ia:ollama:descargar', () => servicio.ollamaDescargar());

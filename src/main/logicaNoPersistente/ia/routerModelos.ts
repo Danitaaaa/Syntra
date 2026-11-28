@@ -16,6 +16,10 @@ export interface OpcionesRouter {
   enfriamientoMs?: number;
   /** Reloj inyectable (los tests lo adelantan sin esperar de verdad). */
   ahora?: () => number;
+  /** Si se puede usar ese proveedor (por ejemplo, la IA local apagada en Ajustes). Por defecto, todos. */
+  habilitado?: (id: string) => boolean;
+  /** Con un proveedor apagado que haría falta: se pregunta si usarlo esta vez. */
+  usarEstaVez?: (id: string) => Promise<boolean>;
   /** Para loguear / mostrar "usando Gemini…" en la UI. */
   alEvento?: (e: EventoRouter) => void;
 }
@@ -52,6 +56,11 @@ export class RouterModelos {
 
       const proveedor = this.porId.get(id);
       if (!proveedor) continue;
+      if (this.opciones.habilitado && !this.opciones.habilitado(id) && !(await this.opciones.usarEstaVez?.(id))) {
+        this.opciones.alEvento?.({ tipo: 'omitido', tarea, proveedor: id, motivo: 'apagado en Ajustes' });
+        fallos.push(new ErrorProveedor('apagado', id, 'Apagada en Ajustes'));
+        continue;
+      }
 
       if (proveedor.tipo === 'online' && !online) {
         this.opciones.alEvento?.({ tipo: 'omitido', tarea, proveedor: id, motivo: 'sin internet' });

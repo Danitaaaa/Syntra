@@ -338,6 +338,23 @@ export class MaterialIA {
   }
 
   // Mapas mentales: guarda lo que el usuario editó (ideas nuevas, eliminadas o cambiadas).
+  // Un mapa mental hecho a mano, sin IA: arranca con la idea central y una rama, y se sigue en el editor.
+  async crearMapaMental(): Promise<MaterialGuardado> {
+    return this.guardarCasoUso.ejecutar({
+      idUsuario: usuarioActual(),
+      idArchivo: null,
+      tipo: 'mapaMental',
+      contenido: {
+        titulo: 'Mapa nuevo',
+        nodos: [
+          { id: 'n1', texto: 'Tema central', padreId: null },
+          { id: 'n2', texto: 'Primera idea', padreId: 'n1' },
+        ],
+      },
+      proveedores: [],
+    });
+  }
+
   async editarMapaMental(datos: unknown): Promise<MaterialGuardado> {
     const dto = editarMapaMentalIASchema.parse(datos);
     return this.editarMapaCasoUso.ejecutar(usuarioActual(), dto.idMaterialIA, dto.contenido);

@@ -1,4 +1,4 @@
-// Llamadas a la API de Google Calendar. Solo trabaja sobre el calendario que creó la app.
+// Llamadas a la API de Google Calendar. Solo modifica los calendarios que creó la app.
 const BASE = 'https://www.googleapis.com/calendar/v3';
 
 export type FetchFn = typeof fetch;
@@ -42,6 +42,7 @@ export interface EventoDeGoogle {
   todoElDia: boolean;
   lugar: string | null;
   enlace: string | null;
+  deGmail: boolean; // lo creó Gmail a partir de un mail (vuelos, reservas)
 }
 
 type HoraGoogle = { dateTime?: string; date?: string };
@@ -73,10 +74,22 @@ export class ClienteCalendar {
   async crearCalendario(nombre: string, zonaHoraria: string): Promise<string> {
     const creado = await this.pedir<{ id: string }>('POST', '/calendars', {
       summary: nombre,
-      description: 'Eventos, parciales, sesiones de estudio y clases de Syntra. Se actualiza solo desde la app.',
+      description: 'Copia de Syntra. Se actualiza solo desde la app.',
       timeZone: zonaHoraria,
     });
     return creado.id;
+  }
+
+  async renombrarCalendario(id: string, nombre: string): Promise<void> {
+    await this.pedir('PATCH', `/calendars/${encodeURIComponent(id)}`, { summary: nombre });
+  }
+
+  // Color del calendario en la lista del usuario (necesita el permiso calendar.calendarlist).
+  async colorearCalendario(id: string, color: string): Promise<void> {
+    await this.pedir('PATCH', `/users/me/calendarList/${encodeURIComponent(id)}?colorRgbFormat=true`, {
+      backgroundColor: color,
+      foregroundColor: '#ffffff',
+    });
   }
 
   async existeCalendario(id: string): Promise<boolean> {
@@ -155,10 +168,10 @@ export class ClienteCalendar {
       singleEvents: 'true',
       orderBy: 'startTime',
       maxResults: '500',
-      fields: 'items(id,status,summary,location,start,end,htmlLink)',
+      fields: 'items(id,status,summary,location,start,end,htmlLink,eventType)',
     });
     const datos = await this.pedir<{
-      items?: { id: string; status?: string; summary?: string; location?: string; start?: HoraGoogle; end?: HoraGoogle; htmlLink?: string }[];
+      items?: { id: string; status?: string; summary?: string; location?: string; start?: HoraGoogle; end?: HoraGoogle; htmlLink?: string; eventType?: string }[];
     }>('GET', `/calendars/${encodeURIComponent(idCalendario)}/events?${parametros}`);
     return (datos.items ?? [])
       .filter((e) => e.status !== 'cancelled' && (e.start?.dateTime || e.start?.date))
@@ -170,6 +183,7 @@ export class ClienteCalendar {
         todoElDia: !e.start?.dateTime,
         lugar: e.location ?? null,
         enlace: e.htmlLink ?? null,
+        deGmail: e.eventType === 'fromGmail',
       }));
   }
 

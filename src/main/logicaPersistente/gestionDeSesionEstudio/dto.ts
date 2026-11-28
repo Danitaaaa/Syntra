@@ -19,6 +19,8 @@ export const crearSesionEstudioSchema = z.object({
   metas: z.array(z.string().trim().min(1).max(300)).max(50).default([]),
   // Mazo de flashcards para repasar en la sesión (si se eligió el método Flashcards).
   idDeck: idPositivo.nullable().default(null),
+  // Mapas mentales y cuestionarios generados con IA para la sesión (por ejemplo, desde el plan de estudio).
+  idsMaterialIA: z.array(idPositivo).max(10).default([]),
 });
 export type CrearSesionEstudioDTO = z.infer<typeof crearSesionEstudioSchema>;
 
@@ -38,6 +40,8 @@ export const modificarSesionEstudioSchema = z.object({
   idDeck: idPositivo.nullable().optional(),
   // Métodos de estudio de la sesión: si viene, reemplaza a los que tenía.
   idsMetodosEstudio: z.array(idPositivo).max(10).optional(),
+  // Mapas mentales y cuestionarios de la sesión: si viene, reemplaza a los que tenía.
+  idsMaterialIA: z.array(idPositivo).max(10).optional(),
 });
 export type ModificarSesionEstudioDTO = z.infer<typeof modificarSesionEstudioSchema>;
 

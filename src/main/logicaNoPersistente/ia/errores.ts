@@ -9,6 +9,7 @@ export type Causa =
   | 'servidor'
   | 'salida_invalida'
   | 'sin_clave'
+  | 'apagado' // la IA local está apagada en Ajustes
   | 'desconocido';
 
 export class ErrorProveedor extends Error {
@@ -27,7 +28,9 @@ export class ErrorProveedor extends Error {
 export class ErrorRouter extends Error {
   constructor(readonly fallos: ErrorProveedor[]) {
     super(
-      'Ningún proveedor pudo responder: ' +
+      fallos.some((f) => f.causa === 'apagado')
+        ? 'La IA en línea no pudo responder y la IA local está apagada (Ajustes → Inteligencia artificial).'
+        : 'Ningún proveedor pudo responder: ' +
         (fallos.map((f) => `${f.proveedor}(${f.causa})`).join(', ') || 'ninguno disponible (sin internet, sin claves o Ollama apagado)'),
     );
     this.name = 'ErrorRouter';

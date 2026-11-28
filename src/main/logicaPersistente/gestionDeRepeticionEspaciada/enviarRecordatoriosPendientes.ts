@@ -1,5 +1,6 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { enviarRecordatorioRepaso } from '../../servicios/correo';
+import { MAZO_EN_REPASO } from './consultas';
 
 interface ContenidoPendiente {
     id_usuario: number;
@@ -36,6 +37,7 @@ export class EnviarRecordatoriosPendientes {
                 WHERE
                     u.email_verificado = TRUE
                     AND f.proxima_revision <= CURRENT_DATE
+                    AND ${MAZO_EN_REPASO}
                     AND NOT EXISTS (
                         SELECT 1
                         FROM notificaciones_repaso_enviadas n
@@ -62,6 +64,7 @@ export class EnviarRecordatoriosPendientes {
                 WHERE
                     u.email_verificado = TRUE
                     AND r.proxima_revision <= CURRENT_DATE
+                    AND NOT r.pausada
                     AND NOT EXISTS (
                         SELECT 1
                         FROM notificaciones_repaso_enviadas n

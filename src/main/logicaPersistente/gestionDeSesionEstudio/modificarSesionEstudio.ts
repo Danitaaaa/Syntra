@@ -67,6 +67,21 @@ export class ModificarSesionEstudio {
       );
     }
 
+    // Mapas mentales y cuestionarios conectados: deja exactamente los elegidos (solo del mismo usuario).
+    if (datos.idsMaterialIA !== undefined) {
+      await this.persistencia.ejecutar(
+        `WITH sacados AS (
+           DELETE FROM sesion_estudio_material_ia
+            WHERE id_sesion_estudio = $1 AND NOT (id_material_ia = ANY($2::int[]))
+         )
+         INSERT INTO sesion_estudio_material_ia (id_sesion_estudio, id_material_ia)
+         SELECT $1, mi.id_material_ia FROM materiales_ia mi
+          WHERE mi.id_material_ia = ANY($2::int[]) AND mi.id_usuario = $3
+         ON CONFLICT DO NOTHING`,
+        [datos.idSesion, [...new Set(datos.idsMaterialIA)], idUsuario]
+      );
+    }
+
     const filas = await this.persistencia.ejecutar(
       `${SELECT_SESION_ESTUDIO} WHERE s.id_sesion_estudio = $1`,
       [datos.idSesion]

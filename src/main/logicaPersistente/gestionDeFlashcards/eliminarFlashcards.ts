@@ -1,4 +1,4 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { EliminarFlashcardsDTO } from './dto';
 
 // Elimina las tarjetas seleccionadas solo dentro de mazos del usuario.

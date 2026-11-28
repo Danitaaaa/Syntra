@@ -1,5 +1,6 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { FlashcardPendiente } from './entidades';
+import { MAZO_EN_REPASO } from './consultas';
 
 // Caso de uso para obtener tarjetas vencidas de un usuario.
 export class ListarFlashcardsPendientes {
@@ -14,7 +15,7 @@ export class ListarFlashcardsPendientes {
                 f.ultima_revision, f.ultimo_resultado
             FROM flashcards f
             INNER JOIN decks d ON d.id_deck = f.id_deck
-            WHERE d.id_usuario = $1 AND f.proxima_revision <= CURRENT_DATE
+            WHERE d.id_usuario = $1 AND f.proxima_revision <= CURRENT_DATE AND ${MAZO_EN_REPASO}
             ORDER BY f.proxima_revision, d.nombre, f.id_flashcard
             `,
             [usuarioId]

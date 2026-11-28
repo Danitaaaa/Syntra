@@ -296,10 +296,11 @@ export class EdicionCompartida {
             if (p.version <= local.version) return; // ya la tengo
             if (local.pendiente) {
                 // Tengo cambios locales sin subir y llegó una versión nueva: NO se pisa, se registra el conflicto.
-                const d = (cambio.payload as { datos?: unknown }).datos;
+                const { datos: d, autor } = cambio.payload as { datos?: unknown; autor?: string };
                 await this.guardarEstado(idProyecto, clave, {
                     pendiente: true,
-                    conflicto: { version: p.version, datos: d, ruta: p.ruta ?? null, autor: null, fecha: cambio.fechaCambio },
+                    // Quién guardó la otra versión: en la pantalla del conflicto se muestra con su avatar.
+                    conflicto: { version: p.version, datos: d, ruta: p.ruta ?? null, autor: autor || null, fecha: cambio.fechaCambio },
                 });
                 this.emitir({ tipo: 'conflicto_detectado', idProyecto, clave });
                 return;
@@ -356,6 +357,27 @@ export class EdicionCompartida {
      * 'local'   -> conservo lo mío y lo subo como versión nueva encima de la remota.
      * 'mezcla'  -> aplico datosMezcla / contenidoMezcla localmente y lo subo.
      */
+    /**
+     * Al abrir la pantalla del conflicto se toma el bloqueo, igual que al editar: mientras alguien resuelve,
+     * nadie más puede editar ni resolver ese elemento. Se suelta al resolver o al cerrar (edicion:finalizar).
+     */
+    async tomarConflicto(entrada: unknown): Promise<{ libre: true } | { libre: false; titular: string; desde: Date | null }> {
+        const dto = ClaveDTO.parse(entrada);
+        await exigirPermiso(this.p, dto.idProyecto, dto.idUsuario, 'conflictos.resolver');
+        const idRemoto = await this.idRemoto(dto.idProyecto);
+        if (!idRemoto) return { libre: true };
+        const clave: ClaveEntidad = { entidad: dto.entidad, idGlobal: dto.idGlobal };
+        await this.asegurarConexion();
+        // Sin conexión no se puede tomar: al confirmar se vuelve a pedir el bloqueo.
+        if (!this.sync.estaConectado()) return { libre: true };
+        let est;
+        try { est = await this.sync.adquirirBloqueo(idRemoto, clave); }
+        catch (e) { if (esRed(e)) return { libre: true }; throw e; }
+        if (!est.concedido) return { libre: false, titular: est.titular?.nombre ?? 'Otra persona', desde: est.desde };
+        this.abrirSesion(dto.idProyecto, idRemoto, clave);
+        return { libre: true };
+    }
+
     async resolverConflicto(entrada: unknown): Promise<{ version: number }> {
         const dto = ResolverConflictoDTO.parse(entrada);
         await exigirPermiso(this.p, dto.idProyecto, dto.idUsuario, 'conflictos.resolver');
@@ -372,6 +394,7 @@ export class EdicionCompartida {
                 version: remoto.version, datos: remoto.datos, ruta: remoto.ruta, autor: remoto.autor ?? '',
                 fecha: new Date(remoto.fecha ?? Date.now()), eliminado: false,
             });
+            await this.finalizar(dto); // suelta el bloqueo tomado al abrir el conflicto
             return { version: remoto.version };
         }
 
@@ -400,7 +423,13 @@ export class EdicionCompartida {
             await this.guardarEstado(dto.idProyecto, clave, { version: v.version, pendiente: false, conflicto: null });
             await this.descartarColaDe(dto.idProyecto, clave);
             return { version: v.version };
-        } finally { await this.soltar(idRemoto, clave); }
+        } finally {
+            // Se cierra también la sesión tomada al abrir el conflicto (si la había).
+            const k = this.k(dto.idProyecto, clave);
+            clearInterval(this.sesiones.get(k)?.timer);
+            this.sesiones.delete(k);
+            await this.soltar(idRemoto, clave);
+        }
     }
 
     /* ===================== Internos ===================== */
@@ -491,7 +520,7 @@ export class EdicionCompartida {
     private cambioDesde(idProyecto: number, clave: ClaveEntidad, v: VersionRemota): CambioPendiente {
         return {
             id: v.version, idProyecto, entidad: clave.entidad, idEntidad: 0, operacion: 'modificar',
-            payload: { idGlobal: clave.idGlobal, version: v.version, datos: v.datos, ruta: v.ruta },
+            payload: { idGlobal: clave.idGlobal, version: v.version, datos: v.datos, ruta: v.ruta, autor: v.autor },
             fechaCambio: v.fecha, fechaEnvio: v.fecha,
         };
     }

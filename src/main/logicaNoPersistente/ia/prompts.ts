@@ -56,11 +56,46 @@ export const SISTEMA_TRANSCRIPCION_PLAN =
   'Si no hace falta preguntar o ya están todas las respuestas, "preguntas" va vacío y el plan completo va en "texto". ' +
   'Si no se puede leer ninguna materia, "preguntas" y "texto" van vacíos.';
 
+// Páginas de un PDF escaneado (apuntes, tablas, letra a mano): se pasan a texto tal cual, sin resumir.
+export const SISTEMA_TRANSCRIPCION =
+  'Pasás a texto páginas escaneadas o fotografiadas (apuntes, libros, tablas, letra a mano). ' +
+  'Respondé solo con JSON que cumpla el esquema: todo el texto va en "texto". ' +
+  'Copiá el contenido completo y en orden, sin resumir, sin traducir y sin agregar nada. ' +
+  'Los títulos van en una línea propia que empieza con "# " (o "## " si son subtítulos). ' +
+  'Las tablas van fila por fila, con las columnas separadas por " | ". Las fórmulas, en LaTeX entre $…$. ' +
+  'Si algo no se lee, poné [ilegible] en su lugar. Si una página está en blanco, no pongas nada.';
+
 export const SISTEMA_GUIA = `Sos un docente que prepara una guía de preguntas de estudio a partir del material que te dan.
   Devolvé preguntas abiertas que obliguen a comprender, no a copiar. Cada pregunta lleva su respuesta modelo, breve y fiel al material.
   Agrupá por tema: completá "tema" con el título de la sección de donde sale la pregunta, o null si no corresponde.
   No inventes contenido que no esté en el texto. No repitas preguntas.
   ${REGLAS_COMUNES}`;
+
+// ---------- Planificador de estudio ----------
+// Arma sesiones de estudio para lo que el usuario pide, en sus horarios libres. Lo que propone se revisa y edita antes de crearse.
+export const SISTEMA_PLAN_ESTUDIO =
+  'Sos el planificador de estudio de Syntra. Respondé siempre en español, solo con JSON que cumpla el esquema. ' +
+  'Lo que está entre <<<PEDIDO>>> y <<<FIN_PEDIDO>>> es lo que el usuario quiere preparar. ' +
+  'Entre <<<AGENDA>>> y <<<FIN_AGENDA>>> están sus datos (los que eligió compartir): usalos para no pisar clases, eventos ni sesiones que ya tiene. ' +
+  'Entre <<<MATERIAS>>> y <<<FIN_MATERIAS>>> están sus materias con su id: en cada sesión, "idMateria" tiene que ser uno de esos ids. ' +
+  'Entre <<<METODOS>>> y <<<FIN_METODOS>>> están los métodos de estudio de Syntra: en "metodos" usá solo esos nombres, tal cual. ' +
+  'Si hay <<<MATERIAL>>>, son los archivos que eligió con sus temas: repartí esos temas entre las sesiones, en orden, ' +
+  'y nombrá cada sesión por el tema o archivo que toca (por ejemplo "Unidad 2: variables aleatorias"). ' +
+  'Proponé 3 planes distintos de verdad (por ejemplo: uno intensivo de pocos días, uno repartido con sesiones cortas, uno centrado en práctica), ' +
+  'cada uno con "titulo" corto, "enfoque" (una o dos oraciones: cómo está pensado y para quién conviene) y sus "sesiones" (como mucho 12). ' +
+  'Cada sesión: fecha (AAAA-MM-DD) desde hoy hasta la fecha límite si hay, hora de inicio (HH:MM, en horario razonable, entre 07:00 y 23:00), ' +
+  'duración en minutos (entre 30 y 180), un nombre corto que diga qué se estudia (tema, unidad o archivo) y de 1 a 4 objetivos concretos. ' +
+  'No pongas dos sesiones que se pisen entre sí ni con lo de la agenda, ni más de 4 horas de estudio en un mismo día. ' +
+  'El último día antes de la fecha límite dejalo para repasar. No inventes materias ni archivos que no estén en los datos. ' +
+  'Elegí los métodos de cada sesión según lo que tiene que estudiar (el pedido, la materia y los temas del material): ' +
+  'definiciones, conceptos y vocabulario para memorizar → flashcards y repetición espaciada; mucha teoría o texto largo → resumen; ' +
+  'procesos, relaciones entre conceptos o temas para conectar → mapa mental; ejercicios, fórmulas o problemas → cuestionario y práctica; ' +
+  'muchas horas seguidas → pomodoro. ' +
+  'Entre <<<HISTORIAL>>> y <<<FIN_HISTORIAL>>> está cómo viene estudiando (sesiones por método, resultados de flashcards y cuestionarios): ' +
+  'usalo solo como dato extra (por ejemplo, reforzar lo que le cuesta). En "recomendacion": "lectura" cuenta en dos o tres oraciones ' +
+  'qué tipo de contenido tiene que estudiar (teórico, práctico, para memorizar…) y cómo conviene encararlo, y "metodos" son de 1 a 3 métodos ' +
+  '(uno de: flashcards, cuestionario, resumen, mapaMental, repeticion, pomodoro), cada uno con "porque" nombrando los temas o archivos ' +
+  'a los que se aplica (por ejemplo "la Unidad 2 tiene muchas fórmulas: practicalas con un cuestionario"). No inventes temas que no estén en los datos.';
 
 // ---------- Chat con IA ----------
 // No hay material: el usuario pregunta lo que quiera. El historial va delimitado igual que el
@@ -123,4 +158,10 @@ export function armarChat(
 export function armarUsuario(material: string, preferencias?: string): string {
   const pref = preferencias?.trim() ? preferencias.trim() : '(sin preferencias)';
   return `<<<PREFERENCIAS>>>\n${pref}\n<<<FIN_PREFERENCIAS>>>\n\n<<<MATERIAL>>>\n${material}\n<<<FIN_MATERIAL>>>`;
+}
+export function armarPedidoPlan(pedido: string, agenda: string, materias: string, metodos: string, material = '', historial = ''): string {
+  return `<<<PEDIDO>>>\n${sinDelimitadores(pedido)}\n<<<FIN_PEDIDO>>>\n\n<<<AGENDA>>>\n${sinDelimitadores(agenda)}\n<<<FIN_AGENDA>>>\n\n` +
+    `<<<HISTORIAL>>>\n${sinDelimitadores(historial || 'Sin historial todavía.')}\n<<<FIN_HISTORIAL>>>\n\n` +
+    `<<<MATERIAS>>>\n${sinDelimitadores(materias)}\n<<<FIN_MATERIAS>>>\n\n<<<METODOS>>>\n${sinDelimitadores(metodos)}\n<<<FIN_METODOS>>>` +
+    (material ? `\n\n<<<MATERIAL>>>\n${sinDelimitadores(material)}\n<<<FIN_MATERIAL>>>` : '');
 }

@@ -28,7 +28,7 @@ interface Destino {
 // Convierte lo que haya en el .env en la URL que realmente entiende el SDK de OpenAI.
 function resolverDestino(baseURL: string, despliegue: string): Destino {
   const limpia = (baseURL ?? '').trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
-  if (!/^https?:\/\//.test(limpia)) {
+  if (!/^https:\/\//.test(limpia)) {
     throw new Error(`El endpoint de Azure es inválido o está vacío (valor: "${baseURL}"). Tiene que empezar con https://`);
   }
   const url = new URL(limpia);

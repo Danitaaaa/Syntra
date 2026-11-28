@@ -18,7 +18,7 @@ export class ErrorSinConexion extends ErrorSincronizacion {
     }
 }
 export class ErrorServidorNoDisponible extends ErrorSincronizacion {
-    constructor() { super('SERVIDOR_NO_DISPONIBLE', 'El servidor de sincronización no está disponible en este momento.'); }
+    constructor(mensaje = 'El servidor de sincronización no está disponible en este momento.') { super('SERVIDOR_NO_DISPONIBLE', mensaje); }
 }
 export class ErrorSesionExpirada extends ErrorSincronizacion {
     constructor(mensaje = 'La sesión de sincronización expiró. Volvé a iniciar sesión.') { super('SESION_EXPIRADA', mensaje); }

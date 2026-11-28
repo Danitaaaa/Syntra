@@ -7,12 +7,10 @@ const ENLACES = {
   "github-alba": "https://github.com/AlbaHeredia",
   "github-caro": "https://github.com/cm766",
   "github-ludmila": "https://github.com/ludmilaaperetti",
-  // Abre la app de correo con la dirección del equipo y el asunto ya puestos.
-  correo: "mailto:babineo.utn15@gmail.com?subject=Syntra%3A%20consulta",
 } as const;
 
 const AbrirEnlaceDTOSchema = z.object({
-  enlace: z.enum(["github-dana", "github-caro", "github-ludmila", "correo"]),
+  enlace: z.enum(["github-dana", "github-alba", "github-caro", "github-ludmila"]),
 });
 
 export function registerEnlacesIpc(): void {

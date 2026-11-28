@@ -1,4 +1,5 @@
 import { Persistencia } from '../../persistencia/persistencia';
+import { MAZO_EN_REPASO } from '../gestionDeRepeticionEspaciada/consultas';
 
 // Cuántos días hacia adelante ve la IA (un parcial suele estar a 2 o 3 semanas).
 const DIAS_ADELANTE = 21;
@@ -13,6 +14,12 @@ const fecha = (valor: Date | string) => new Date(valor);
 const soloDia = (valor: Date | string) => dia(fecha(valor));
 const horas = (minutos: number) => (minutos >= 60 ? `${Math.floor(minutos / 60)} h${minutos % 60 ? ` ${minutos % 60} min` : ''}` : `${minutos} min`);
 
+// Qué datos puede ver la IA. El usuario elige cuáles se mandan (y puede ver el texto antes).
+export const DATOS_AGENDA = ['clases', 'eventos', 'sesiones', 'estudiado', 'tareas', 'metas', 'flashcards', 'temas', 'material', 'materias'] as const;
+export type DatoAgenda = (typeof DATOS_AGENDA)[number];
+
+const ESTADO: Record<string, string> = { no_cursada: 'sin cursar', cursando: 'cursando', libre: 'libre', regular: 'regular', aprobada: 'aprobada' };
+
 const seccion = (titulo: string, lineas: string[], vacio: string) => `${titulo}:\n${lineas.length ? lineas.map((l) => `- ${l}`).join('\n') : `- ${vacio}`}`;
 
 // Resumen en texto de la agenda y el material del usuario para el chat con IA: hoy, clases, eventos,
@@ -21,13 +28,17 @@ const seccion = (titulo: string, lineas: string[], vacio: string) => `${titulo}:
 export class AgendaParaIA {
   constructor(private readonly persistencia: Persistencia) {}
 
-  async ejecutar(idUsuario: number, ahora: Date = new Date()): Promise<string> {
+  async ejecutar(idUsuario: number, ahora: Date = new Date(), datos: readonly DatoAgenda[] = DATOS_AGENDA): Promise<string> {
     const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
     const hasta = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + DIAS_ADELANTE + 1);
     const p = [idUsuario, hoy, hasta];
+    const incluir = new Set(datos);
+    // Lo que no se eligió no se consulta.
+    const si = (dato: DatoAgenda, sql: string, valores: unknown[]) =>
+      incluir.has(dato) ? this.persistencia.ejecutar(sql, valores) : Promise.resolve([]);
 
-    const [clases, eventos, sesiones, estudiado, tareas, metas, mazos, temas, material] = await Promise.all([
-      this.persistencia.ejecutar(
+    const [clases, eventos, sesiones, estudiado, tareas, metas, mazos, temas, material, materias] = await Promise.all([
+      si('clases',
         // Clases del cuatrimestre que se cursa en estas semanas (y las cargadas antes de los cuatrimestres),
         // con el fin de la cursada y los feriados o recesos que caen en el período.
         `SELECT h.dia_semana, h.hora_inicio, h.hora_fin, h.titulo, to_char(c.fecha_fin, 'DD/MM') AS hasta_fecha,
@@ -40,7 +51,7 @@ export class AgendaParaIA {
           ORDER BY h.dia_semana, h.hora_inicio`,
         p
       ),
-      this.persistencia.ejecutar(
+      si('eventos',
         `SELECT e.titulo, e.fecha, e.categoria, e.prioridad, e.lugar, p.nombre AS proyecto
            FROM eventos e LEFT JOIN proyectos p ON p.id_proyecto = e.id_proyecto
           WHERE (e.usuario_id = $1 OR e.id_proyecto IN (
@@ -49,7 +60,7 @@ export class AgendaParaIA {
           ORDER BY e.fecha LIMIT 40`,
         p
       ),
-      this.persistencia.ejecutar(
+      si('sesiones',
         `SELECT s.nombre, s.fecha_programada, s.duracion, s.estado, m.nombre AS materia,
                 (SELECT string_agg(t.nombre, ', ') FROM sesion_estudio_metodo_estudio sm
                    JOIN tipo_metodo_estudio t ON t.id_tipo_metodo_estudio = sm.id_tipo_metodo_estudio
@@ -64,7 +75,7 @@ export class AgendaParaIA {
           ORDER BY s.fecha_programada LIMIT 40`,
         p
       ),
-      this.persistencia.ejecutar(
+      si('estudiado',
         `SELECT m.nombre AS materia,
                 ROUND(SUM(GREATEST(0, EXTRACT(EPOCH FROM (s.fecha_fin - s.fecha_inicio)) - s.segundos_pausados)) / 60)::int AS minutos
            FROM sesion_estudio s JOIN materia m ON m.id_materia = s.id_materia
@@ -72,7 +83,7 @@ export class AgendaParaIA {
           GROUP BY m.nombre ORDER BY minutos DESC`,
         [idUsuario, hoy]
       ),
-      this.persistencia.ejecutar(
+      si('tareas',
         `SELECT t.titulo, t.fecha_limite, t.prioridad, p.nombre AS proyecto
            FROM tareas t LEFT JOIN proyectos p ON p.id_proyecto = t.id_proyecto
           WHERE NOT t.completada AND t.fecha_limite IS NOT NULL AND t.fecha_limite < $2
@@ -82,20 +93,20 @@ export class AgendaParaIA {
           ORDER BY t.fecha_limite LIMIT 30`,
         [idUsuario, hasta]
       ),
-      this.persistencia.ejecutar(
+      si('metas',
         `SELECT titulo, fecha_limite FROM metas
           WHERE id_usuario = $1 AND NOT completada AND mes = date_trunc('month', $2::date)::date
           ORDER BY fecha_limite NULLS LAST, orden LIMIT 20`,
         [idUsuario, hoy]
       ),
-      this.persistencia.ejecutar(
+      si('flashcards',
         `SELECT d.nombre, COUNT(*)::int AS pendientes
            FROM flashcards f JOIN decks d ON d.id_deck = f.id_deck
-          WHERE d.id_usuario = $1 AND f.proxima_revision <= $2::date + 7
+          WHERE d.id_usuario = $1 AND ${MAZO_EN_REPASO} AND f.proxima_revision <= $2::date + 7
           GROUP BY d.nombre ORDER BY pendientes DESC LIMIT 15`,
         [idUsuario, hoy]
       ),
-      this.persistencia.ejecutar(
+      si('temas',
         `SELECT t.tema, SUM(t.errores)::int AS errores
            FROM intentos_cuestionario i
            CROSS JOIN LATERAL jsonb_to_recordset(i.temas_a_reforzar) AS t(tema text, errores int, total int)
@@ -104,7 +115,7 @@ export class AgendaParaIA {
         [idUsuario, hoy]
       ),
       // Material de las materias que cursa (o con sesiones programadas): carpetas asociadas y sus archivos.
-      this.persistencia.ejecutar(
+      si('material',
         `WITH RECURSIVE materias AS (
            SELECT m.id_materia, m.nombre FROM materia m JOIN formacion f ON f.id_formacion = m.id_formacion
             WHERE f.id_usuario = $1 AND m.estado = 'cursando'
@@ -125,13 +136,18 @@ export class AgendaParaIA {
            FROM materias ma ORDER BY ma.nombre`,
         p
       ),
+      si('materias',
+        `SELECT m.nombre, m.estado, m.anio, f.nombre AS formacion
+           FROM materia m JOIN formacion f ON f.id_formacion = m.id_formacion
+          WHERE f.id_usuario = $1 ORDER BY f.nombre, m.anio NULLS LAST, m.nombre LIMIT 120`,
+        [idUsuario]
+      ),
     ]);
 
-    const partes = [
-      `HOY: ${dia(ahora)}/${ahora.getFullYear()}, ${hora(ahora)} hs.`,
-      seccion('CLASES (se repiten cada semana)', clases.map((c) => `${DIAS[c.dia_semana]} ${c.hora_inicio} a ${c.hora_fin}: ${c.titulo}`
-        + (c.hasta_fecha ? ` (hasta el ${c.hasta_fecha}${c.recesos ? `; sin clases: ${c.recesos}` : ''})` : '')), 'no cargó horarios de cursado'),
-      seccion(
+    const secciones: [DatoAgenda, string][] = [
+      ['clases', seccion('CLASES (se repiten cada semana)', clases.map((c) => `${DIAS[c.dia_semana]} ${c.hora_inicio} a ${c.hora_fin}: ${c.titulo}`
+        + (c.hasta_fecha ? ` (hasta el ${c.hasta_fecha}${c.recesos ? `; sin clases: ${c.recesos}` : ''})` : '')), 'no cargó horarios de cursado')],
+      ['eventos', seccion(
         `EVENTOS (próximos ${DIAS_ADELANTE} días)`,
         eventos.map((e) => {
           const f = fecha(e.fecha);
@@ -140,8 +156,8 @@ export class AgendaParaIA {
           return `${dia(f)} ${hora(f)}: ${e.titulo} (${extra})`;
         }),
         'no tiene eventos'
-      ),
-      seccion(
+      )],
+      ['sesiones', seccion(
         'SESIONES DE ESTUDIO PROGRAMADAS',
         sesiones.map((s) => {
           const f = fecha(s.fecha_programada);
@@ -149,14 +165,15 @@ export class AgendaParaIA {
           return `${s.estado === 'atrasada' ? '[ATRASADA] ' : ''}${dia(f)} ${hora(f)}, ${horas(s.duracion)}: ${s.materia} — ${s.nombre}${detalle ? ` (${detalle})` : ''}`;
         }),
         'no tiene sesiones programadas'
-      ),
-      seccion('ESTUDIADO EN LAS ÚLTIMAS 2 SEMANAS', estudiado.map((e) => `${e.materia}: ${horas(e.minutos)}`), 'no registró sesiones terminadas'),
-      seccion('TAREAS DE PROYECTOS Y PERSONALES SIN TERMINAR', tareas.map((t) => `vence ${soloDia(t.fecha_limite)}: ${t.titulo} (prioridad ${t.prioridad}${t.proyecto ? `, proyecto ${t.proyecto}` : ''})`), 'no tiene tareas con fecha'),
-      seccion('METAS DEL MES SIN CUMPLIR', metas.map((m) => `${m.titulo}${m.fecha_limite ? ` (vence ${soloDia(m.fecha_limite)})` : ''}`), 'no tiene metas pendientes'),
-      seccion('FLASHCARDS PARA REPASAR ESTA SEMANA', mazos.map((m) => `mazo ${m.nombre}: ${m.pendientes} tarjetas`), 'no tiene repasos pendientes'),
-      seccion('TEMAS A REFORZAR (errores en cuestionarios de los últimos 60 días)', temas.map((t) => `${t.tema}: ${t.errores} errores`), 'sin datos'),
-      seccion('MATERIAL DE LAS MATERIAS QUE CURSA', material.map((m) => `${m.materia}: ${m.archivos ?? 'sin archivos en Material'}`), 'no tiene materias cursando'),
+      )],
+      ['estudiado', seccion('ESTUDIADO EN LAS ÚLTIMAS 2 SEMANAS', estudiado.map((e) => `${e.materia}: ${horas(e.minutos)}`), 'no registró sesiones terminadas')],
+      ['tareas', seccion('TAREAS DE PROYECTOS Y PERSONALES SIN TERMINAR', tareas.map((t) => `vence ${soloDia(t.fecha_limite)}: ${t.titulo} (prioridad ${t.prioridad}${t.proyecto ? `, proyecto ${t.proyecto}` : ''})`), 'no tiene tareas con fecha')],
+      ['metas', seccion('METAS DEL MES SIN CUMPLIR', metas.map((m) => `${m.titulo}${m.fecha_limite ? ` (vence ${soloDia(m.fecha_limite)})` : ''}`), 'no tiene metas pendientes')],
+      ['flashcards', seccion('FLASHCARDS PARA REPASAR ESTA SEMANA', mazos.map((m) => `mazo ${m.nombre}: ${m.pendientes} tarjetas`), 'no tiene repasos pendientes')],
+      ['temas', seccion('TEMAS A REFORZAR (errores en cuestionarios de los últimos 60 días)', temas.map((t) => `${t.tema}: ${t.errores} errores`), 'sin datos')],
+      ['material', seccion('MATERIAL DE LAS MATERIAS QUE CURSA', material.map((m) => `${m.materia}: ${m.archivos ?? 'sin archivos en Material'}`), 'no tiene materias cursando')],
+      ['materias', seccion('TODAS SUS MATERIAS (estado)', materias.map((m) => `${m.nombre}${m.anio ? ` (${m.anio}° año)` : ''}: ${ESTADO[m.estado] ?? m.estado}`), 'no cargó materias')],
     ];
-    return partes.join('\n\n');
+    return [`HOY: ${dia(ahora)}/${ahora.getFullYear()}, ${hora(ahora)} hs.`, ...secciones.filter(([d]) => incluir.has(d)).map(([, t]) => t)].join('\n\n');
   }
 }

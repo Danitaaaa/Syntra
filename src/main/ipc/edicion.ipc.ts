@@ -19,6 +19,7 @@ export function registerEdicionIpc(edicion: Edicion): void {
     canal('edicion:consultar', d => edicion.consultar(d));
     canal('edicion:listarConflictos', d => edicion.listarConflictos(d));
     canal('edicion:obtenerConflicto', d => edicion.obtenerConflicto(d));
+    canal('edicion:tomarConflicto', d => edicion.tomarConflicto(d));
     canal('edicion:resolverConflicto', d => edicion.resolverConflicto(d));
     canal('edicion:clave', d => edicion.claveDe(d));
 

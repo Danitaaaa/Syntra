@@ -1,4 +1,4 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { ModificarDeckDTO } from './dto';
 
 // Cambia el nombre de un mazo únicamente si pertenece al usuario indicado.

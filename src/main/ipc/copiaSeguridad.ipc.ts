@@ -56,8 +56,11 @@ export function registerCopiaSeguridadIpc(copia: CopiaSeguridad): void {
   });
 
   // Después de restaurar, Syntra se vuelve a abrir para arrancar con los datos nuevos.
+  // En desarrollo (npm run dev) volver a abrir deja la ventana en blanco: ahí solo se recarga la pantalla.
   ipcMain.handle('copiaSeguridad:reiniciar', () => {
+    if (!app.isPackaged) return { recargar: true };
     app.relaunch();
     app.exit(0);
+    return { recargar: false };
   });
 }

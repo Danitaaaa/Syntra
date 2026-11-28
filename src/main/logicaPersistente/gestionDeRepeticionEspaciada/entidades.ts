@@ -14,4 +14,15 @@ export interface RepeticionMaterial {
     nombre: string;
     intervaloDias: number;
     proximaRevision: Date;
+    pausada: boolean;
+}
+
+// Un mazo en la pantalla de repasos: cuándo toca y si está pausado.
+export interface RepasoMazo {
+    deckId: number;
+    nombre: string;
+    cantidad: number;
+    proximaRevision: Date | null;
+    pausado: boolean; // repasado: se marcó así o pasó la fecha límite
+    hasta: string | null; // fecha límite (AAAA-MM-DD)
 }

@@ -87,6 +87,14 @@ export interface SesionEstudio {
   idArchivo: number | null;
   // Mazo de flashcards que se repasa en la sesión; null si no tiene.
   idDeck: number | null;
+  // Mapas mentales y cuestionarios generados con IA para la sesión.
+  materialesIA: MaterialIADeSesion[];
+}
+
+export interface MaterialIADeSesion {
+  idMaterialIA: number;
+  tipo: 'resumen' | 'cuestionario' | 'mapaMental';
+  titulo: string;
 }
 
 // Opciones para armar el formulario de creación.

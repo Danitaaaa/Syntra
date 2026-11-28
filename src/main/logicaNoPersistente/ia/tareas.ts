@@ -14,6 +14,8 @@ import {
   resumenSchema,
   respuestaChatSchema,
   transcripcionPlanSchema,
+  planEstudioSchema,
+  transcripcionSchema,
 } from './esquemas';
 import {
   SISTEMA_CUESTIONARIO,
@@ -24,6 +26,8 @@ import {
   SISTEMA_GUIA,
   SISTEMA_CHAT,
   SISTEMA_TRANSCRIPCION_PLAN,
+  SISTEMA_PLAN_ESTUDIO,
+  SISTEMA_TRANSCRIPCION,
 } from './prompts';
 import type { Esquema } from './tipos';
 
@@ -110,6 +114,20 @@ export const TAREAS_IA = {
     esquema: transcripcionPlanSchema,
     esquemaJson: aJsonSchema(transcripcionPlanSchema),
     combinar: (partes) => transcripcionPlanSchema.parse(partes[0]),
+  },
+  // Planificador de estudio: propone planes de sesiones a partir de la agenda; no hay fragmentos.
+  plan: {
+    sistema: SISTEMA_PLAN_ESTUDIO,
+    esquema: planEstudioSchema,
+    esquemaJson: aJsonSchema(planEstudioSchema),
+    combinar: (partes) => planEstudioSchema.parse(partes[0]),
+  },
+  // PDF escaneado: la IA en línea lee las imágenes de las páginas.
+  transcripcion: {
+    sistema: SISTEMA_TRANSCRIPCION,
+    esquema: transcripcionSchema,
+    esquemaJson: aJsonSchema(transcripcionSchema),
+    combinar: (partes) => transcripcionSchema.parse(partes[0]),
   },
 } satisfies Record<string, DefTarea>;
 

@@ -84,7 +84,7 @@ export function registrarIpcPlanArchivo(router: RouterModelos, cola: ColaEjecuci
     const extension = await validarArchivo(ruta);
     let texto = '';
     try {
-      texto = (await extraerTexto(ruta, extension)).texto;
+      texto = (await extraerTexto(ruta, extension, { leerEscaneados: false })).texto;
     } catch {
       texto = '';
     }

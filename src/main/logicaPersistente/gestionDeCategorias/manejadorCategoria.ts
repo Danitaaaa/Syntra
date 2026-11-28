@@ -2,7 +2,7 @@ import type { ManejadorEntidad } from '../gestionDeProyectos/edicionCompartida';
 import type { CambioPendiente } from '../gestionDeProyectos/entidades';
 import type { IPersistenciaProyectos } from '../gestionDeProyectos/interfacesSincronizacion';
 
-type Payload = { idGlobal?: string; datos?: { nombre?: string } };
+type Payload = { idGlobal?: string; datos?: { nombre?: string; tono?: number | null } };
 
 // Categorías de proyecto: viajan por la cola (como los nodos), no por bloqueo/versión.
 export class ManejadorCategoria implements ManejadorEntidad {
@@ -10,8 +10,8 @@ export class ManejadorCategoria implements ManejadorEntidad {
 
   async leer(idProyecto: number, idGlobal: string) {
     const f = await this.p.ejecutar(
-      `SELECT nombre FROM categorias WHERE id_global = $1 AND id_proyecto = $2`, [idGlobal, idProyecto]);
-    return f[0] ? { datos: { nombre: f[0].nombre } } : null;
+      `SELECT nombre, tono FROM categorias WHERE id_global = $1 AND id_proyecto = $2`, [idGlobal, idProyecto]);
+    return f[0] ? { datos: { nombre: f[0].nombre, tono: f[0].tono } } : null;
   }
 
   async aplicarCambio(idProyecto: number, cambio: CambioPendiente): Promise<void> {
@@ -24,6 +24,10 @@ export class ManejadorCategoria implements ManejadorEntidad {
     }
     const nombre = datos?.nombre;
     if (!nombre) return;
+    // El color viaja con la categoría (los cambios viejos no lo traen: se deja el que haya).
+    if (datos && 'tono' in datos) {
+      await this.p.ejecutar(`UPDATE categorias SET tono = $3 WHERE id_global = $1 AND id_proyecto = $2`, [idGlobal, idProyecto, datos.tono ?? null]);
+    }
 
     // Ya la tengo: renombrar (si el nombre lo usa otra categoría local, se deja como está).
     const existente = await this.p.ejecutar(
@@ -43,7 +47,7 @@ export class ManejadorCategoria implements ManejadorEntidad {
     if (adoptada.length > 0) return;
 
     await this.p.ejecutar(
-      `INSERT INTO categorias (id_global, id_proyecto, nombre) VALUES ($1, $2, $3)
-       ON CONFLICT (id_global) DO NOTHING`, [idGlobal, idProyecto, nombre]);
+      `INSERT INTO categorias (id_global, id_proyecto, nombre, tono) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (id_global) DO NOTHING`, [idGlobal, idProyecto, nombre, datos?.tono ?? null]);
   }
 }

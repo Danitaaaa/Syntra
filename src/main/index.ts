@@ -1,7 +1,7 @@
 import 'dotenv/config';
 // Tiene que ir antes que baseDeDatos: deja armada la conexión a la base propia de Syntra.
 import { iniciarBaseEmbebida, detenerBaseEmbebida } from './persistencia/baseEmbebida';
-import { app, Menu, BrowserWindow, dialog, net, Notification, protocol, safeStorage, shell } from 'electron';
+import { app, Menu, BrowserWindow, dialog, net, Notification, protocol, shell } from 'electron';
 import { isAbsolute, join, relative, resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { is } from '@electron-toolkit/utils';
@@ -56,7 +56,7 @@ import { existsSync } from 'fs';
 
 // Google Drive
 import { AlmacenTokensDrive } from './logicaNoPersistente/drive/almacenTokensDrive';
-import { cifradorElectron } from './logicaNoPersistente/drive/cifradorElectron';
+import { cifradorElectron, hayCifradoSeguro } from './logicaNoPersistente/drive/cifradorElectron';
 import { OAuthDrive, conCuenta } from './logicaNoPersistente/drive/oauthDrive';
 import { DriveCliente } from './logicaNoPersistente/drive/driveCliente';
 import { DriveServicio } from './logicaNoPersistente/drive/driveServicio';
@@ -78,6 +78,7 @@ import { ListarEventos } from './logicaPersistente/gestionDeEventos/listarEvento
 import { ModificarEvento } from './logicaPersistente/gestionDeEventos/modificarEvento';
 import { EliminarEvento } from './logicaPersistente/gestionDeEventos/eliminarEvento';
 import { Eventos } from './administracionDePersistencia/eventos';
+import { ListarAgenda } from './logicaPersistente/gestionDeEventos/listarAgenda';
 import { registerEventosIpc } from './ipc/eventos.ipc';
 
 // Gestion de categorias
@@ -153,9 +154,14 @@ import { RegistrarRevision } from './logicaPersistente/gestionDeRepeticionEspaci
 import { ListarFlashcardsPendientes } from './logicaPersistente/gestionDeRepeticionEspaciada/listarFlashcardsPendientes';
 import { ListarRepeticionesMaterial } from './logicaPersistente/gestionDeRepeticionEspaciada/listarRepeticionesMaterial';
 import { GuardarRepeticionMaterial } from './logicaPersistente/gestionDeRepeticionEspaciada/guardarRepeticionMaterial';
+import { PausarRepaso } from './logicaPersistente/gestionDeRepeticionEspaciada/pausarRepaso';
+import { MarcarMaterialRepasado } from './logicaPersistente/gestionDeRepeticionEspaciada/marcarMaterialRepasado';
+import { ListarRepasoMazos } from './logicaPersistente/gestionDeRepeticionEspaciada/listarRepasoMazos';
+import { FijarLimiteMazo } from './logicaPersistente/gestionDeRepeticionEspaciada/fijarLimiteMazo';
 import { RepeticionEspaciada } from './administracionDePersistencia/repeticionEspaciada';
 import { registerRepeticionEspaciadaIpc } from './ipc/repeticionEspaciada.ipc';
 import { EnviarRecordatoriosPendientes } from './logicaPersistente/gestionDeRepeticionEspaciada/enviarRecordatoriosPendientes';
+import { EliminarHistorialExpirado } from './logicaPersistente/gestionDeRepeticionEspaciada/eliminarHistorialExpirado';
 
 // Notificaciones
 import { CrearNotificacion } from './logicaPersistente/gestionDeNotificaciones/crearNotificacion';
@@ -178,6 +184,10 @@ import { ModificarNota as ModificarNotaRapida } from './logicaPersistente/gestio
 import { EliminarNota as EliminarNotaRapida } from './logicaPersistente/gestionDeNotasRapidas/eliminarNota';
 import { registerNotasRapidasIpc } from './ipc/notasRapidas.ipc';
 import { AgendaParaIA } from './logicaPersistente/gestionDeChatIA/agendaParaIA';
+import { ObtenerDatosParaPlan } from './logicaPersistente/gestionDeChatIA/datosParaPlan';
+import { ArchivosDeMateria } from './logicaPersistente/gestionDeChatIA/archivosDeMateria';
+import { PlanificadorEstudio } from './logicaNoPersistente/ia/planificadorEstudio';
+import { HistorialDeEstudio } from './logicaPersistente/gestionDeChatIA/historialDeEstudio';
 import { CalendarioGoogle } from './administracionDePersistencia/calendarioGoogle';
 import { ItemsParaCalendario } from './logicaPersistente/gestionDeCalendarioGoogle/itemsParaCalendario';
 import { AplicarCambiosDeGoogle } from './logicaPersistente/gestionDeCalendarioGoogle/aplicarCambiosDeGoogle';
@@ -188,6 +198,7 @@ import { ExportarBase, ContarUsuarios } from './logicaPersistente/gestionDeCopia
 import { RestaurarBase } from './logicaPersistente/gestionDeCopiaSeguridad/restaurarBase';
 import { registerCopiaSeguridadIpc } from './ipc/copiaSeguridad.ipc';
 import { activarMenuContextual } from './logicaNoPersistente/ventana/menuContextual';
+import { activarZoom } from './logicaNoPersistente/ventana/zoomVentana';
 import { registerNotificacionesIpc } from './ipc/notificaciones.ipc';
 
 // Gestion de proyectos
@@ -274,6 +285,8 @@ import { ObtenerSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio
 import { ModificarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/modificarSesionEstudio';
 import { IniciarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/iniciarSesionEstudio';
 import { PausarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/pausarSesionEstudio';
+import { PausarSesionesAlCerrar } from './logicaPersistente/gestionDeSesionEstudio/pausarSesionesAlCerrar';
+import { UsoDeLaApp } from './logicaNoPersistente/notificaciones/usoDeLaApp';
 import { ReanudarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/reanudarSesionEstudio';
 import { FinalizarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/finalizarSesionEstudio';
 import { EliminarSesionEstudio } from './logicaPersistente/gestionDeSesionEstudio/eliminarSesionEstudio';
@@ -329,6 +342,12 @@ import { RenombrarConversacionIA } from './logicaPersistente/gestionDeChatIA/ren
 import { EliminarConversacionIA } from './logicaPersistente/gestionDeChatIA/eliminarConversacionIA';
 import { ChatIA } from './administracionDePersistencia/chatIA';
 import { registerChatIAIpc } from './ipc/chatIA.ipc';
+import { registerEscaneadosIpc } from './ipc/escaneados.ipc';
+import { LectorEscaneados } from './logicaNoPersistente/ia/lectorEscaneados';
+import { PreguntaIALocal } from './logicaNoPersistente/ia/preguntaIALocal';
+import { registerPreguntaIALocalIpc } from './ipc/iaLocal.ipc';
+import { usarLectorEscaneados } from './logicaNoPersistente/ia/extractorTexto';
+import { transcribirPaginas } from './logicaNoPersistente/ia/transcriptorPaginas';
 // junto a los otros imports de ipc
 import { registrarIpcPlanArchivo } from './ipc/planArchivo.ipc';
 
@@ -419,7 +438,7 @@ function wireDependencies(): ProcesoSesionEstudio {
     almacenTokens,
     (url) => shell.openExternal(url),
   );
-  // Google Calendar: copia de Syntra al calendario "Syntra" de Google y trae lo que se editó allá
+  // Google Calendar: copia de Syntra a los calendarios "Syntra · …" de Google y trae lo que se editó allá
   // (cada 15 minutos y al tocar "Sincronizar"). También muestra, sin editarlos, los otros calendarios elegidos.
   const calendarioGoogle = new CalendarioGoogle(
     new ItemsParaCalendario(persistencia),
@@ -466,7 +485,7 @@ function wireDependencies(): ProcesoSesionEstudio {
     new ClavesCopia(
       app.getPath('userData'),
       cifradorElectron,
-      () => process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text',
+      hayCifradoSeguro,
     ),
     new DriveCliente(() => oauth.obtenerAccessToken()),
     new DriveCliente(() => oauth.obtenerAccessToken(false)),
@@ -494,7 +513,8 @@ function wireDependencies(): ProcesoSesionEstudio {
   const listarEventos = new ListarEventos(persistencia);
   const modificarEvento = new ModificarEvento(persistencia);
   const eliminarEvento = new EliminarEvento(persistencia);
-  const eventos = new Eventos(crearEvento, listarEventos, modificarEvento, eliminarEvento);
+  const eventos = new Eventos(crearEvento, listarEventos, modificarEvento, eliminarEvento,
+    new ListarAgenda(new ItemsParaCalendario(persistencia)));
   registerEventosIpc(eventos);
 
   // Gestion de categorias
@@ -566,7 +586,12 @@ function wireDependencies(): ProcesoSesionEstudio {
     notificaciones, mostrarEnSistema, () => mainWindow?.webContents.send('notificaciones:nuevas')
   );
   // Bienestar: avisa si planificás o estudiás demasiado en el día (se desactiva en Ajustes).
-  const bienestar = new Bienestar(new ObtenerCargaDelDia(persistencia), new ObtenerBienestar(persistencia), new CambiarBienestar(persistencia));
+  const bienestar = new Bienestar(
+    new ObtenerCargaDelDia(persistencia),
+    new ObtenerBienestar(persistencia),
+    new CambiarBienestar(persistencia),
+    new UsoDeLaApp(join(app.getPath('userData'), 'uso-app.json')),
+  );
   registerBienestarIpc(bienestar);
 
   // Notas rápidas (post-its) de las carpetas de Material y de los proyectos.
@@ -605,7 +630,11 @@ function wireDependencies(): ProcesoSesionEstudio {
     new ListarFlashcardsPendientes(persistencia),
     new RegistrarRevision(persistencia),
     new ListarRepeticionesMaterial(persistencia),
-    new GuardarRepeticionMaterial(persistencia)
+    new GuardarRepeticionMaterial(persistencia),
+    new PausarRepaso(persistencia),
+    new MarcarMaterialRepasado(persistencia),
+    new ListarRepasoMazos(persistencia),
+    new FijarLimiteMazo(persistencia)
   );
   registerRepeticionEspaciadaIpc(repeticionEspaciada);
 
@@ -800,9 +829,16 @@ function wireDependencies(): ProcesoSesionEstudio {
   registerSpotifyIpc(clienteSpotify);
   // Inteligencia artificial: router (GptMini → Gemini → Gemma), claves, Ollama y una sola cola para todo.
   // Se crea UNA sola vez: registrarIpcIA no puede llamarse dos veces (ipcMain.handle falla con el mismo canal).
+  // IA local apagada y sin IA en línea: la pantalla pregunta si se usa esta vez.
+  const preguntaIALocal = new PreguntaIALocal((id) => {
+    if (!mainWindow) throw new Error('Sin ventana');
+    mainWindow.webContents.send('ia:preguntarLocal', { id });
+  });
+  registerPreguntaIALocalIpc(preguntaIALocal);
   const ia = crearServiciosIA({
     alProgreso: (e) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('ia:progreso', e)),
     alOllama: (e) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('ia:ollama', e)),
+    preguntarIALocal: () => preguntaIALocal.usarEstaVez(),
   });
   iaServicios = ia;
   // El IPC de la IA (generar, cancelar, claves, Ollama) habla con ServicioIA, no con los servicios sueltos.
@@ -846,6 +882,10 @@ function wireDependencies(): ProcesoSesionEstudio {
     archivos,
     almacenamiento,
     new AgendaParaIA(persistencia),
+    new PlanificadorEstudio(ia.router),
+    new ObtenerDatosParaPlan(persistencia),
+    new ArchivosDeMateria(persistencia),
+    new HistorialDeEstudio(persistencia),
   );
   registerChatIAIpc(chatIA);
   // Una sola cola para toda la IA: al cerrar se cancela todo lo que esté en curso.
@@ -867,6 +907,9 @@ function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    // Más chica no entra el menú y el contenido.
+    minWidth: 760,
+    minHeight: 540,
     show: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -881,6 +924,7 @@ function createWindow(): void {
 
   // Corrector ortográfico con sugerencias en el clic derecho.
   activarMenuContextual(mainWindow.webContents);
+  activarZoom(mainWindow.webContents, app.getPath('userData'));
   mainWindow.on('ready-to-show', () => mainWindow?.show());
   // Práctica activa: mientras no se cumpla el tiempo de la sesión, la ventana no se cierra.
   mainWindow.on('close', (event) => {
@@ -921,6 +965,20 @@ app.whenReady().then(async () => {
   // Dictado con Whisper: el modelo se baja la primera vez a la carpeta de la app (no viene en el instalador).
   const modeloDictado = new ModeloDictado(path.join(app.getPath('userData'), 'dictado'), (url, opciones) => net.fetch(url, opciones));
   registerDictadoIpc(modeloDictado);
+
+  // PDF escaneados: con internet los lee la IA en línea (las páginas las dibuja la pantalla); sin internet,
+  // tesseract.js en la pantalla. El texto queda guardado en la carpeta de la app.
+  const lectorEscaneados = new LectorEscaneados(
+    path.join(app.getPath('userData'), 'escaneados'),
+    (pedido) => {
+      if (!mainWindow) throw new Error('Abrí Syntra para leer el PDF escaneado.');
+      mainWindow.webContents.send('escaneados:leer', pedido);
+    },
+    (imagenes) => (iaServicios ? transcribirPaginas(iaServicios.router, imagenes) : Promise.reject(new Error('La IA todavía no está lista.'))),
+    () => net.isOnline(),
+  );
+  usarLectorEscaneados(lectorEscaneados);
+  registerEscaneadosIpc(lectorEscaneados);
 
   // modelos://local/... son los modelos que vienen con la app; modelos://dictado/... el de Whisper.
   protocol.handle('modelos', (request) => {
@@ -978,9 +1036,18 @@ app.whenReady().then(async () => {
   };
   void enviarRecordatorios();
   setInterval(() => void enviarRecordatorios(), 15 * 60 * 1000);
+
+  // El historial de repasos de flashcards de más de 60 días se borra solo: al abrir la app y una vez por día.
+  const historialFlashcards = new EliminarHistorialExpirado(new Persistencia(pool));
+  const limpiarHistorial = () => historialFlashcards.ejecutar()
+    .then((n) => n > 0 && console.log(`[flashcards] Se borraron ${n} repasos de más de 60 días.`))
+    .catch((error) => console.error('[flashcards] No se pudo borrar el historial viejo:', error));
+  void limpiarHistorial();
+  setInterval(() => void limpiarHistorial(), 24 * 60 * 60 * 1000);
   createWindow();
   // Inicia Ollama si está apagado y revisa el modelo. Sin await: no frena el arranque de la app.
-  void iaServicios?.gestorOllama.preparar();
+  // Con la IA local apagada en Ajustes no se abre Ollama.
+  if (iaServicios?.iaLocal.activa()) void iaServicios.gestorOllama.preparar();
   await procesoSesion.arrancar();
 
   app.on('activate', () => {
@@ -1024,6 +1091,12 @@ app.on('before-quit', (event) => {
       await edicion?.cerrarTodas();
     } catch (err) {
       console.error('[shutdown] No se pudieron liberar los bloqueos:', err);
+    }
+    try {
+      // El tiempo con Syntra cerrada no cuenta como estudiado (avisos de bienestar y estadísticas).
+      await new PausarSesionesAlCerrar(new Persistencia(pool)).ejecutar();
+    } catch (err) {
+      console.error('[shutdown] No se pudieron pausar las sesiones en curso:', err);
     }
     try {
       await pool.end();

@@ -8,7 +8,8 @@ import type { FetchFn } from './driveCliente';
 export const SCOPE_DRIVE = 'openid email https://www.googleapis.com/auth/drive.file';
 // Google Calendar: solo puede crear su propio calendario ("Syntra") y manejar los eventos de ese calendario.
 // No ve ni toca el resto de los calendarios del usuario.
-export const SCOPE_CALENDAR = 'openid email https://www.googleapis.com/auth/calendar.app.created';
+// calendar.calendarlist: para darle a cada calendario de Syntra el color de sus eventos.
+export const SCOPE_CALENDAR = 'openid email https://www.googleapis.com/auth/calendar.app.created https://www.googleapis.com/auth/calendar.calendarlist';
 // Si la persona elige ver sus otros calendarios en Syntra: además, leer la lista de calendarios y sus eventos.
 // Solo lectura: Syntra nunca cambia nada fuera de su propio calendario.
 export const SCOPE_CALENDAR_LECTURA = `${SCOPE_CALENDAR} https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.readonly`;

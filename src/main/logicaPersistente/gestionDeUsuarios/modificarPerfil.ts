@@ -13,10 +13,10 @@ export class ModificarPerfil {
         if (repetido.length > 0) throw new Error('Ese correo ya está en uso.');
 
         const filas = await this.persistencia.ejecutar(
-            `UPDATE usuarios SET nombre = $1, apellido = $2, email = $3
+            `UPDATE usuarios SET nombre = $1, apellido = $2, email = $3, apodo = COALESCE($5, apodo)
              WHERE id_usuario = $4
              RETURNING ${COLUMNAS_PERFIL}`,
-            [datos.nombre, datos.apellido, datos.email, datos.id]
+            [datos.nombre, datos.apellido, datos.email, datos.id, datos.apodo ?? null]
         );
         if (filas.length === 0) throw new Error('El usuario no existe.');
         return materializarPerfil(filas[0]);

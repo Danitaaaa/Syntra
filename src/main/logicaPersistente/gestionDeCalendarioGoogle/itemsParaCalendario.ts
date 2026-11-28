@@ -28,14 +28,19 @@ const fechaDeTexto = (texto: string) => {
 export class ItemsParaCalendario {
   constructor(private readonly persistencia: Persistencia) {}
 
-  async ejecutar(idUsuario: number, ahora: Date = new Date()): Promise<ItemCalendario[]> {
+  // rango: para el Calendario de Syntra (un mes); sin rango, lo que se copia a Google.
+  async ejecutar(idUsuario: number, ahora: Date = new Date(), rango?: { desde: Date; hasta: Date }): Promise<ItemCalendario[]> {
     const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-    const desde = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - DIAS_ATRAS);
-    const hasta = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + DIAS_ADELANTE);
+    const desde = rango?.desde ?? new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - DIAS_ATRAS);
+    const hasta = rango?.hasta ?? new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + DIAS_ADELANTE);
 
-    const [eventos, sesiones, clases, metas] = await Promise.all([
+    const [eventos, sesiones, clases, metas, repasos] = await Promise.all([
       this.persistencia.ejecutar(
-        `SELECT e.id, e.titulo, e.descripcion, e.lugar, e.fecha, e.categoria, e.prioridad, p.nombre AS proyecto
+        `SELECT e.id, e.titulo, e.descripcion, e.lugar, e.fecha, e.categoria, e.prioridad, p.nombre AS proyecto,
+                (SELECT c.tono FROM categorias c
+                  WHERE c.nombre = e.categoria
+                    AND ((e.id_proyecto IS NULL AND c.usuario_id = $1 AND c.id_proyecto IS NULL) OR c.id_proyecto = e.id_proyecto)
+                  LIMIT 1) AS tono
            FROM eventos e LEFT JOIN proyectos p ON p.id_proyecto = e.id_proyecto
           WHERE (e.usuario_id = $1 OR e.id_proyecto IN (
                   SELECT id_proyecto FROM proyecto_miembros WHERE id_usuario = $1 AND fecha_baja IS NULL))
@@ -44,6 +49,7 @@ export class ItemsParaCalendario {
       ),
       this.persistencia.ejecutar(
         `SELECT s.id_sesion_estudio AS id, s.nombre, s.fecha_programada, s.duracion, m.nombre AS materia,
+                (SELECT h.tono FROM horarios_cursado h WHERE h.usuario_id = $1 AND h.titulo = m.nombre AND h.tono IS NOT NULL LIMIT 1) AS tono,
                 (SELECT string_agg(t.nombre, ', ') FROM sesion_estudio_metodo_estudio sm
                    JOIN tipo_metodo_estudio t ON t.id_tipo_metodo_estudio = sm.id_tipo_metodo_estudio
                   WHERE sm.id_sesion_estudio = s.id_sesion_estudio) AS metodos,
@@ -58,6 +64,8 @@ export class ItemsParaCalendario {
         // Solo clases de cuatrimestres con fechas que no terminaron hace más de un mes.
         // Las cargadas antes de los cuatrimestres (sin fechas) no se copian: se repetirían para siempre.
         `SELECT h.id, h.dia_semana, h.hora_inicio, h.hora_fin, h.titulo,
+                COALESCE(h.tono, (SELECT o.tono FROM horarios_cursado o
+                                   WHERE o.usuario_id = h.usuario_id AND o.titulo = h.titulo AND o.tono IS NOT NULL LIMIT 1)) AS tono,
                 to_char(c.fecha_inicio, 'YYYY-MM-DD') AS fecha_inicio, to_char(c.fecha_fin, 'YYYY-MM-DD') AS fecha_fin,
                 COALESCE((SELECT json_agg(json_build_object('desde', to_char(r.desde, 'YYYY-MM-DD'),
                                                             'hasta', to_char(r.hasta, 'YYYY-MM-DD')))
@@ -71,6 +79,13 @@ export class ItemsParaCalendario {
           WHERE id_usuario = $1 AND NOT completada AND fecha_limite IS NOT NULL AND fecha_limite >= $2::date AND fecha_limite < $3::date`,
         [idUsuario, desde, hasta]
       ),
+      // Material de estudio: los repasos programados (repetición espaciada de carpetas y archivos).
+      this.persistencia.ejecutar(
+        `SELECT r.id_nodo AS id, n.nombre, to_char(r.proxima_revision, 'YYYY-MM-DD') AS dia
+           FROM repeticiones_material r JOIN nodos n ON n.id_nodo = r.id_nodo
+          WHERE r.id_usuario = $1 AND NOT r.pausada AND r.proxima_revision >= $2::date AND r.proxima_revision < $3::date`,
+        [idUsuario, desde, hasta]
+      ),
     ]);
 
     const items: ItemCalendario[] = [];
@@ -78,6 +93,11 @@ export class ItemsParaCalendario {
     for (const e of eventos) {
       const inicio = new Date(e.fecha);
       items.push({
+        grupo: 'eventos',
+        categoria: e.categoria,
+        prioridad: e.prioridad,
+        tono: e.tono,
+        nombreTono: e.categoria,
         clave: `ev${e.id}`,
         titulo: e.titulo,
         descripcion: lineas(
@@ -97,6 +117,9 @@ export class ItemsParaCalendario {
     for (const s of sesiones) {
       const inicio = new Date(s.fecha_programada);
       items.push({
+        grupo: 'sesiones',
+        tono: s.tono,
+        nombreTono: s.materia,
         clave: `se${s.id}`,
         titulo: `Estudiar ${s.materia}: ${s.nombre}`,
         descripcion: lineas(
@@ -129,6 +152,9 @@ export class ItemsParaCalendario {
         }
       }
       items.push({
+        grupo: 'clases',
+        tono: c.tono,
+        nombreTono: c.titulo,
         clave: `cl${c.id}`,
         titulo: c.titulo,
         descripcion: lineas('Clase (horario de cursado)', '', PIE),
@@ -144,6 +170,7 @@ export class ItemsParaCalendario {
     for (const m of metas) {
       const dia = new Date(m.fecha_limite);
       items.push({
+        grupo: 'metas',
         clave: `me${m.id}`,
         titulo: `Meta: ${m.titulo}`,
         descripcion: lineas('Vence hoy', m.descripcion, '', PIE),
@@ -151,6 +178,20 @@ export class ItemsParaCalendario {
         fin: new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1),
         todoElDia: true,
         color: '5',
+      });
+    }
+
+    for (const r of repasos) {
+      const dia = fechaDeTexto(r.dia);
+      items.push({
+        grupo: 'material',
+        clave: `rm${r.id}`,
+        titulo: `Repasar: ${r.nombre}`,
+        descripcion: lineas('Repaso de material (repetición espaciada)', '', PIE),
+        inicio: dia,
+        fin: new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1),
+        todoElDia: true,
+        color: '10',
       });
     }
 

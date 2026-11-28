@@ -70,3 +70,16 @@ export const listarEventosSchema = z.object({
   hasta: z.coerce.date().optional(),
 });
 export type ListarEventosDTO = z.infer<typeof listarEventosSchema>;
+
+// Clases, sesiones, repasos y metas del mes que se mira en el Calendario (hasta dos meses).
+export const listarAgendaSchema = z
+  .object({
+    usuarioId: z.number().int().positive(),
+    desde: z.coerce.date(),
+    hasta: z.coerce.date(),
+  })
+  .refine((d) => d.hasta > d.desde && d.hasta.getTime() - d.desde.getTime() <= 62 * 86_400_000, {
+    message: 'El rango de fechas no es válido.',
+    path: ['hasta'],
+  });
+export type ListarAgendaDTO = z.infer<typeof listarAgendaSchema>;

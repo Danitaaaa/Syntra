@@ -13,6 +13,7 @@ export const TAREAS = [
   'materias',
   'chat', // Chat con IA (preguntas libres, sin material)
   'transcripcionPlan', // pasar a texto un plan de estudios escaneado o en foto (lee imágenes)
+  'transcripcion', // pasar a texto las páginas de un PDF escaneado (lee imágenes)
 ] as const;
 export type Tarea = (typeof TAREAS)[number]; // 'resumen' | 'cuestionario' | ...
 

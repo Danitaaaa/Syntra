@@ -18,14 +18,15 @@ export class ModificarCategoria {
       let filas;
       try {
         filas = await tx.ejecutar(
-          `UPDATE categorias SET nombre = $1 WHERE id = $2 RETURNING ${COLUMNAS_CATEGORIA}`,
-          [dto.nombre, dto.id]);
+          `UPDATE categorias SET nombre = COALESCE($1, nombre), tono = CASE WHEN $3 THEN $4::smallint ELSE tono END
+            WHERE id = $2 RETURNING ${COLUMNAS_CATEGORIA}`,
+          [dto.nombre ?? null, dto.id, dto.tono !== undefined, dto.tono ?? null]);
       } catch (e: any) {
         if (e?.code === '23505') throw new Error('Ya existe una categoría con ese nombre');
         throw e;
       }
       const c = materializarCategoria(filas[0]);
-      await registrarCambioSiProyecto(tx, c.idProyecto, 'categoria', c.id, 'modificar', { datos: { nombre: c.nombre } });
+      await registrarCambioSiProyecto(tx, c.idProyecto, 'categoria', c.id, 'modificar', { datos: { nombre: c.nombre, tono: c.tono } });
       return c;
     });
   }

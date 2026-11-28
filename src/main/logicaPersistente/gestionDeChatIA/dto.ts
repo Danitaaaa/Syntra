@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DATOS_AGENDA } from './agendaParaIA';
 
 // Tienen que coincidir con renderer/src/pages/chat/chatIAPage.tsx.
 export const MAX_IMAGENES_CHAT = 4;
@@ -14,6 +15,8 @@ export const enviarMensajeChatSchema = z.object({
   idConversacion: z.number().int().positive().nullable().optional(),
   // Si la IA puede ver la agenda y el material del usuario (se apaga desde el chat).
   conAgenda: z.boolean().default(true),
+  // Qué datos de la agenda ve la IA (los elige el usuario). Sin esto, todos.
+  datosAgenda: z.array(z.enum(DATOS_AGENDA)).max(DATOS_AGENDA.length).optional(),
   texto: z.string().trim().max(8000, { error: 'El mensaje no puede superar los 8000 caracteres.' }),
   // Imágenes adjuntas (JPEG en base64, sin "data:..."), ya achicadas por la app.
   imagenes: z
@@ -55,3 +58,28 @@ export const renombrarConversacionIASchema = z.object({
 });
 
 export type RenombrarConversacionIADTO = z.infer<typeof renombrarConversacionIASchema>;
+
+// Ver el texto exacto de la agenda que se le manda a la IA, con los datos elegidos.
+export const verAgendaChatSchema = z.object({ datosAgenda: z.array(z.enum(DATOS_AGENDA)).max(DATOS_AGENDA.length) });
+
+// Planificador: la IA propone hasta 3 planes de sesiones de estudio para lo que el usuario pide.
+export const proponerPlanSchema = z.object({
+  trabajoId: z.uuid({ error: 'Identificador de trabajo inválido.' }),
+  pedido: z.string().trim().min(3, { error: 'Contá qué querés preparar.' }).max(2000),
+  hasta: z.coerce.date().optional(), // fecha del parcial o entrega
+  idMateria: z.number().int().positive().optional(), // si eligió la materia
+  idsArchivos: z.array(z.number().int().positive()).max(20, { error: 'Elegí hasta 20 archivos.' }).default([]), // material del plan
+  datosAgenda: z.array(z.enum(DATOS_AGENDA)).max(DATOS_AGENDA.length),
+});
+
+// El plan que se creó, para que quede en el historial del chat como una conversación más.
+export const guardarPlanSchema = z.object({
+  titulo: z.string().trim().min(1).max(100),
+  pedido: z.string().trim().min(1).max(2000),
+  plan: z.string().trim().min(1).max(20000),
+  proveedor: z.string().trim().min(1).max(40),
+});
+export type GuardarPlanDTO = z.infer<typeof guardarPlanSchema>;
+
+export const archivosDeMateriaSchema = z.object({ idMateria: z.number().int().positive() });
+export type ProponerPlanDTO = z.infer<typeof proponerPlanSchema>;

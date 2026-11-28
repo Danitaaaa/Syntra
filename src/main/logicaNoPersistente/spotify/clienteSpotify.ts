@@ -1,4 +1,5 @@
 import { safeStorage } from 'electron';
+import { hayCifradoSeguro } from '../drive/cifradorElectron';
 import { CuentasSpotify } from '../../administracionDePersistencia/spotify';
 import { AutenticacionSpotify, ConfiguracionSpotify, URL_TOKEN } from './autenticacionSpotify';
 
@@ -128,9 +129,12 @@ export class ClienteSpotify {
     const cuenta = await this.cuentas.obtener(idUsuario);
     if (!cuenta) throw new Error('Vinculá tu cuenta de Spotify.');
 
-    const refreshToken = cuenta.cifrado
-      ? safeStorage.decryptString(Buffer.from(cuenta.refreshToken, 'base64'))
-      : cuenta.refreshToken;
+    // Una cuenta guardada sin cifrar (versiones viejas) se borra: hay que volver a vincularla.
+    if (!cuenta.cifrado) {
+      await this.desvincular(idUsuario);
+      throw new Error('Volvé a vincular tu cuenta de Spotify: ahora se guarda cifrada.');
+    }
+    const refreshToken = safeStorage.decryptString(Buffer.from(cuenta.refreshToken, 'base64'));
 
     const respuesta = await fetch(URL_TOKEN, {
       method: 'POST',
@@ -159,11 +163,14 @@ export class ClienteSpotify {
   }
 
   private async guardarRefreshToken(idUsuario: number, refreshToken: string, alcances: string): Promise<void> {
-    const cifrar = safeStorage.isEncryptionAvailable();
+    // Igual que Google: sin cifrado del sistema no se guarda el permiso.
+    if (!hayCifradoSeguro()) {
+      throw new Error('Esta compu no tiene un llavero del sistema para guardar la cuenta de Spotify de forma segura.');
+    }
     await this.cuentas.guardar({
       idUsuario,
-      refreshToken: cifrar ? safeStorage.encryptString(refreshToken).toString('base64') : refreshToken,
-      cifrado: cifrar,
+      refreshToken: safeStorage.encryptString(refreshToken).toString('base64'),
+      cifrado: true,
       alcances,
     });
   }

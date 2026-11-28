@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import mammoth from 'mammoth';
 import { esFuenteIA, type ExtensionFuenteIA } from './tipos';
+import type { LectorEscaneados } from './lectorEscaneados';
 
 const TAMANIO_MAXIMO = 50 * 1024 * 1024; // 50 MB
 
@@ -13,6 +15,14 @@ export class ErrorExtraccion extends Error {
   }
 }
 
+// Lo arma index.ts al abrir la app. Sin él (tests), un PDF escaneado da el error SIN_TEXTO.
+let lectorEscaneados: LectorEscaneados | null = null;
+export function usarLectorEscaneados(lector: LectorEscaneados): void {
+  lectorEscaneados = lector;
+}
+
+const tieneTexto = (texto: string) => texto.replace(/\s/g, '').length >= 50;
+
 export interface TextoExtraido {
   extension: ExtensionFuenteIA;
   // Normalizado. Los títulos detectados vienen como "# ", "## "... para que el fragmentador corte ahí.
@@ -21,7 +31,8 @@ export interface TextoExtraido {
 }
 
 // Lee un PDF o DOCX del almacenamiento y devuelve su texto.
-export async function extraerTexto(ruta: string, extension: string): Promise<TextoExtraido> {
+// leerEscaneados: false para el plan de estudios, que si está escaneado lo lee la IA mirando las páginas.
+export async function extraerTexto(ruta: string, extension: string, { leerEscaneados = true } = {}): Promise<TextoExtraido> {
   const ext = extension.toLowerCase();
   if (!esFuenteIA(ext)) throw new ErrorExtraccion('Solo se puede usar la IA con archivos PDF y DOCX.', 'TIPO_NO_SOPORTADO');
 
@@ -44,7 +55,14 @@ export async function extraerTexto(ruta: string, extension: string): Promise<Tex
   }
 
   texto = normalizar(texto);
-  if (texto.replace(/\s/g, '').length < 50) {
+  // PDF escaneado: se lee el texto de las imágenes de cada página.
+  if (!tieneTexto(texto) && ext === 'pdf' && leerEscaneados && lectorEscaneados) {
+    texto = normalizar(await lectorEscaneados.leer(buffer, path.basename(ruta)));
+    if (!tieneTexto(texto)) {
+      throw new ErrorExtraccion('No se pudo leer texto en el PDF escaneado (¿las páginas se ven nítidas?).', 'SIN_TEXTO');
+    }
+  }
+  if (!tieneTexto(texto)) {
     throw new ErrorExtraccion('El archivo no tiene texto seleccionable (¿es un PDF escaneado?).', 'SIN_TEXTO');
   }
   return { extension: ext, texto, paginas };

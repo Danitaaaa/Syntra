@@ -25,6 +25,11 @@ export const transcripcionPlanSchema = z.object({
   texto: z.string().max(60000, { error: 'El plan transcripto es demasiado largo.' }),
 });
 
+// Páginas de un PDF escaneado pasadas a texto.
+export const transcripcionSchema = z.object({
+  texto: z.string().max(60000, { error: 'El texto es demasiado largo.' }),
+});
+
 export type PreguntaPlan = z.infer<typeof preguntaPlanSchema>;
 
 export type TranscripcionPlan = z.infer<typeof transcripcionPlanSchema>;

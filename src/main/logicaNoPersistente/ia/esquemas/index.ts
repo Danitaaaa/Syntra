@@ -15,6 +15,7 @@ export * from './flashcards';
 export * from './chat';
 export * from './materias';
 export * from './guiasPreguntas';
+export * from './planEstudio';
 
 // Un esquema por tipo de Material con IA. El registro de TODAS las tareas de IA (con su prompt
 // y su JSON Schema) está en ../tareas.ts.

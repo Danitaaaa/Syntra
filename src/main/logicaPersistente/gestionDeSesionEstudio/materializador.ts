@@ -38,6 +38,7 @@ export function materializarSesionEstudio(fila: any): SesionEstudio {
     contenido: fila.contenido ?? '',
     idArchivo: fila.id_archivo ?? null,
     idDeck: fila.id_deck ?? null,
+    materialesIA: (fila.materiales_ia as any[] | undefined) ?? [],
     metas: (fila.metas as any[]).map((o) => materializarObjetivo(o, idSesion)),
   };
 }

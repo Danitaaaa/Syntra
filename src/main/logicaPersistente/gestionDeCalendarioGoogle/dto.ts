@@ -21,6 +21,14 @@ export const eventosOtrosSchema = z
     message: 'El rango de fechas no es válido.',
   });
 
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+// Los colores de la paleta de Syntra (los manda la pantalla del Calendario).
+export const coloresCalendarioSchema = z.object({
+  tonos: z.array(hex).length(6),
+  material: hex,
+  metas: hex,
+});
+
 export const abrirEventoGoogleSchema = z.object({
   id: z.string().regex(/^[0-9a-f]{20}$/),
 });

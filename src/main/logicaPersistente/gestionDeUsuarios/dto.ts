@@ -118,6 +118,7 @@ export const modificarPerfilSchema = z.object({
     id: idSchema,
     nombre: z.string().trim().min(1, "El nombre es obligatorio."),
     apellido: z.string().trim().min(1, "El apellido es obligatorio."),
+    apodo: nombreSchema.optional(), // cómo te ven en los proyectos
     email: z.email("El correo no es válido."),
 });
 

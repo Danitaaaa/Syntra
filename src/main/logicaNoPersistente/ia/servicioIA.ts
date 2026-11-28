@@ -18,12 +18,14 @@ import { armarUsuario } from './prompts.js';
 import type { RouterModelos } from './routerModelos.js';
 import { TAREAS_IA, type DefTarea } from './tareas.js';
 
+import type { PreferenciaIALocal } from './preferenciaIALocal.js';
 export interface DependenciasServicioIA {
   claves: AlmacenClaves;
   router: RouterModelos;
   cola: ColaEjecucion;
   ollama: ProveedorOllama;
   gestorOllama: GestorOllama;
+  iaLocal: PreferenciaIALocal;
 }
 
 export class ServicioIA {
@@ -94,6 +96,18 @@ export class ServicioIA {
 
   probarConexion(proveedor: ProveedorCualquiera) {
     return this.d.router.probar(proveedor, AbortSignal.timeout(15_000)); // → { ok: true, ms } ó { ok: false, ms, causa }
+  }
+
+  // Prender o apagar la IA local. Apagada, Ollama se cierra; prendida, se vuelve a preparar.
+  iaLocalActiva(): boolean {
+    return this.d.iaLocal.activa();
+  }
+
+  cambiarIaLocal(usarLocal: boolean): boolean {
+    this.d.iaLocal.cambiar(usarLocal);
+    if (usarLocal) void this.d.gestorOllama.preparar();
+    else this.d.gestorOllama.detener();
+    return usarLocal;
   }
 
   estadoOllama() {

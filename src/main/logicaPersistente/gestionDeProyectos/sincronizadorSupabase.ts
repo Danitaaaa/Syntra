@@ -7,7 +7,7 @@ import type {
     ISincronizador, VersionRemota, InfoEnlace
 } from './interfacesSincronizacion';
 import {
-    ErrorArchivoGrande, ErrorSesionExpirada, ErrorSincronizacion, ErrorSinConexion,
+    ErrorArchivoGrande, ErrorServidorNoDisponible, ErrorSesionExpirada, ErrorSincronizacion, ErrorSinConexion,
     conReintentos, traducirErrorSupabase,
 } from './erroresSincronizacion';
 
@@ -66,6 +66,10 @@ export class SincronizadorSupabase implements ISincronizador, IBloqueador, IAvis
     estaConectado(): boolean { return this.conectado; }
 
     async conectar(): Promise<void> {
+        // Toda comunicación con el servidor va cifrada: con una dirección http:// no se sincroniza.
+        if (!/^https:\/\//i.test(this.cfg.url ?? '')) {
+            throw new ErrorServidorNoDisponible('La dirección del servidor de sincronización tiene que empezar con https:// (revisá MAIN_VITE_SUPABASE_URL en el .env).');
+        }
         const { mail, password, nombre } = await this.identidad.credenciales();
         const email = mail.trim().toLowerCase();
         const ingreso = await this.intentar(() => this.db.auth.signInWithPassword({ email, password }));

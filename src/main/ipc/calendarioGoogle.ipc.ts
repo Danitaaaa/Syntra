@@ -5,6 +5,7 @@ import {
   configurarCalendarioSchema,
   elegirCalendariosSchema,
   eventosOtrosSchema,
+  coloresCalendarioSchema,
 } from '../logicaPersistente/gestionDeCalendarioGoogle/dto';
 
 // Todo es del usuario con la sesión iniciada; lo que llega de la pantalla se valida con Zod.
@@ -20,6 +21,11 @@ export function registerCalendarioGoogleIpc(calendario: CalendarioGoogle): void 
     const { traerCambios } = configurarCalendarioSchema.parse(datos);
     return calendario.configurar(traerCambios);
   });
+
+  // Los colores de la paleta de Syntra, para usarlos en Google.
+  // Después de cambiar el color de una categoría: copia en segundo plano (si no está conectado, no hace nada).
+  ipcMain.handle('calendarioGoogle:actualizar', () => calendario.sincronizarEnSegundoPlano());
+  ipcMain.handle('calendarioGoogle:colores', (_event, datos: unknown) => calendario.usarColores(coloresCalendarioSchema.parse(datos)));
 
   // Ver los otros calendarios de Google en Syntra (solo lectura).
   ipcMain.handle('calendarioGoogle:permitirLectura', () => calendario.permitirLectura());

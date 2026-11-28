@@ -6,6 +6,10 @@ import {
   conversacionIASchema,
   enviarMensajeChatSchema,
   renombrarConversacionIASchema,
+  verAgendaChatSchema,
+  proponerPlanSchema,
+  archivosDeMateriaSchema,
+  guardarPlanSchema,
 } from '../logicaPersistente/gestionDeChatIA/dto';
 import { esAbort } from '../logicaNoPersistente/ia/errores';
 
@@ -37,6 +41,28 @@ export function registerChatIAIpc(chatIA: ChatIA): void {
 
   ipcMain.handle('chatIA:adjuntarMaterial', async (_event, datos: unknown) =>
     chatIA.leerDeMaterial(adjuntarMaterialChatSchema.parse(datos).idArchivo)
+  );
+
+  ipcMain.handle('chatIA:verAgenda', async (_event, datos: unknown) =>
+    chatIA.verAgenda(verAgendaChatSchema.parse(datos).datosAgenda)
+  );
+
+  ipcMain.handle('chatIA:archivosDeMateria', async (_event, datos: unknown) =>
+    chatIA.archivosDeMateria(archivosDeMateriaSchema.parse(datos).idMateria)
+  );
+
+  ipcMain.handle('chatIA:proponerPlan', async (_event, datos: unknown) => {
+    const validado = proponerPlanSchema.parse(datos);
+    try {
+      return { ok: true, ...(await chatIA.proponerPlan(validado)) };
+    } catch (error) {
+      if (esAbort(error)) return { ok: false, cancelado: true };
+      throw error;
+    }
+  });
+
+  ipcMain.handle('chatIA:guardarPlan', async (_event, datos: unknown) =>
+    chatIA.guardarPlan(guardarPlanSchema.parse(datos)),
   );
 
   ipcMain.handle('chatIA:listar', async () => chatIA.listar());

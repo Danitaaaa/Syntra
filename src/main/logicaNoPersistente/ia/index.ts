@@ -10,11 +10,14 @@ import { ColaEjecucion, type EventoProgreso } from './colaEjecucion.js';
 import { RouterModelos } from './routerModelos.js';
 import { TAREAS, type Tarea } from './tipos.js';
 
+import { PreferenciaIALocal } from './preferenciaIALocal';
 export interface OpcionesServiciosIA {
   /** Se llama en cada cambio de estado/progreso de un trabajo (el main lo manda a la ventana). */
   alProgreso?: (e: EventoProgreso) => void;
   /** Estado de Ollama (iniciando, listo, falta_modelo, descargando...) para mostrarlo en la pantalla. */
   alOllama?: (e: EventoOllama) => void;
+  /** Con la IA local apagada y sin IA en línea: pregunta al usuario si la usa esta vez. */
+  preguntarIALocal?: () => Promise<boolean>;
 }
 
 export function crearServiciosIA(opciones: OpcionesServiciosIA = {}) {
@@ -65,16 +68,28 @@ export function crearServiciosIA(opciones: OpcionesServiciosIA = {}) {
   // GptMini principal ('gptMini') → Gemma si no hay conexión, no hay clave de Azure o GptMini falla
   const porDefecto = ['gptMini', 'gemma'];
   const cadenas = Object.fromEntries(TAREAS.map((t) => [t, porDefecto])) as Record<Tarea, string[]>;
+  // Los PDF escaneados los lee solo la IA en línea; sin ella se leen con tesseract.js en la pantalla.
+  cadenas.transcripcion = ['gptMini'];
+
+  // La IA local se puede apagar en Ajustes (compus con poca memoria).
+  const iaLocal = new PreferenciaIALocal(join(app.getPath('userData'), 'ia-config.json'));
 
   const router = new RouterModelos(proveedores, {
     cadenas,
+    habilitado: (id) => id !== 'gemma' || iaLocal.activa(),
+    // "Usar la IA local esta vez": se abre Ollama (estaba cerrado) y se sigue con este pedido.
+    usarEstaVez: async (id) => {
+      if (id !== 'gemma' || !opciones.preguntarIALocal || !(await opciones.preguntarIALocal())) return false;
+      await gestorOllama.preparar();
+      return true;
+    },
     hayInternet: () => net.isOnline(),
     reintentosSalida: 1,
     alEvento: (e) => console.log('[ia]', e),
   });
 
   const cola = new ColaEjecucion(2, opciones.alProgreso);
-  return { claves, router, cola, ollama, gestorOllama };
+  return { claves, router, cola, ollama, gestorOllama, iaLocal };
 }
 
 export type ServiciosIA = ReturnType<typeof crearServiciosIA>;

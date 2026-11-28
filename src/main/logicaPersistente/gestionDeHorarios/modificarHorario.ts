@@ -1,4 +1,4 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { HorarioCursado } from './entidades';
 import { materializarHorario } from './materializador';
 import { ModificarHorarioDTO } from './dto';
@@ -12,6 +12,7 @@ export class ModificarHorario {
       [datos.id]
     );
     const actual = filaActual[0];
+    if (!actual) throw new Error('El horario no existe.');
     const diaSemana = datos.diaSemana ?? actual.dia_semana;
     const horaInicio = datos.horaInicio ?? actual.hora_inicio;
     const horaFin = datos.horaFin ?? actual.hora_fin;

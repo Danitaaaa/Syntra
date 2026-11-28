@@ -25,7 +25,15 @@ export const SELECT_SESION_ESTUDIO = `
                     ) ORDER BY o.orden, o.id_objetivo)
              FROM objetivo_sesion o
             WHERE o.id_sesion_estudio = s.id_sesion_estudio
-         ), '[]'::json) AS metas
+         ), '[]'::json) AS metas,
+         COALESCE((
+           SELECT json_agg(
+                    json_build_object('idMaterialIA', mi.id_material_ia, 'tipo', mi.tipo, 'titulo', mi.titulo)
+                    ORDER BY mi.tipo, mi.titulo)
+             FROM sesion_estudio_material_ia smi
+             JOIN materiales_ia mi ON mi.id_material_ia = smi.id_material_ia
+            WHERE smi.id_sesion_estudio = s.id_sesion_estudio
+         ), '[]'::json) AS materiales_ia
     FROM sesion_estudio s
     JOIN materia m ON m.id_materia = s.id_materia
 `;

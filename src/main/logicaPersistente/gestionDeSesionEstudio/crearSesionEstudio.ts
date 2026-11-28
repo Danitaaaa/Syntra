@@ -33,6 +33,12 @@ export class CrearSesionEstudio {
          INSERT INTO objetivo_sesion (id_sesion_estudio, descripcion, orden)
          SELECT nueva.id_sesion_estudio, o.descripcion, (o.orden - 1)::int
            FROM nueva, unnest($11::text[]) WITH ORDINALITY AS o(descripcion, orden)
+       ), material AS (
+         -- Solo material del mismo usuario.
+         INSERT INTO sesion_estudio_material_ia (id_sesion_estudio, id_material_ia)
+         SELECT nueva.id_sesion_estudio, mi.id_material_ia
+           FROM nueva, materiales_ia mi
+          WHERE mi.id_material_ia = ANY($13::int[]) AND mi.id_usuario = $1
        ), pestana AS (
          INSERT INTO pestana_sesion (id_sesion_estudio, titulo, orden)
          SELECT nueva.id_sesion_estudio, 'Pestaña 1', 0 FROM nueva
@@ -51,6 +57,7 @@ export class CrearSesionEstudio {
         idsMetodos,
         datos.metas,
         datos.idDeck ?? null,
+        [...new Set(datos.idsMaterialIA ?? [])],
       ]
     );
 

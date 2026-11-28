@@ -21,6 +21,7 @@ export class Edicion {
     consultar(datos: unknown) { return this.servicio.consultar(datos); }
     listarConflictos(datos: unknown) { return this.servicio.listarConflictos(datos); }
     obtenerConflicto(datos: unknown) { return this.servicio.obtenerConflicto(datos); }
+    tomarConflicto(datos: unknown) { return this.servicio.tomarConflicto(datos); }
     resolverConflicto(datos: unknown) { return this.servicio.resolverConflicto(datos); }
     /** Proyecto e id global de un archivo, evento o meta (null si es personal), para tomar el bloqueo al abrirlo. */
     claveDe(datos: unknown) { return this.claveEdicion.ejecutar(datos); }

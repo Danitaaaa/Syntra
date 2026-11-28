@@ -1,4 +1,4 @@
-import { Persistencia } from '../../persistencia/Persistencia';
+import { Persistencia } from '../../persistencia/persistencia';
 import { EliminarDecksDTO } from './dto';
 
 // Elimina los mazos seleccionados que pertenecen al usuario.

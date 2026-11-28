@@ -5,12 +5,18 @@ import {
   listarEventosSchema,
   modificarEventoSchema,
   eliminarEventoSchema,
+  listarAgendaSchema,
 } from '../logicaPersistente/gestionDeEventos/dto';
 
 export function registerEventosIpc(eventos: Eventos): void {
   ipcMain.handle('eventos:listar', async (_event, datos: unknown) => {
     const validado = listarEventosSchema.parse(datos);
     return eventos.listar(validado);
+  });
+
+  ipcMain.handle('eventos:agenda', async (_event, datos: unknown) => {
+    const validado = listarAgendaSchema.parse(datos);
+    return eventos.agenda(validado);
   });
 
   ipcMain.handle('eventos:crear', async (_event, datos: unknown) => {
