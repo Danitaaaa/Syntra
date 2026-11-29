@@ -205,6 +205,8 @@ import { registerNotificacionesIpc } from './ipc/notificaciones.ipc';
 import { CrearProyecto } from './logicaPersistente/gestionDeProyectos/crearProyecto';
 import { ModificarProyecto } from './logicaPersistente/gestionDeProyectos/modificarProyecto';
 import { EliminarProyecto } from './logicaPersistente/gestionDeProyectos/eliminarProyecto';
+import { PasarPropiedadYSalir } from './logicaPersistente/gestionDeProyectos/pasarPropiedad';
+import { ListarProyectosNoDisponibles, ResolverProyectoNoDisponible } from './logicaPersistente/gestionDeProyectos/proyectoNoDisponible';
 import { ObtenerProyecto } from './logicaPersistente/gestionDeProyectos/obtenerProyecto';
 import { ListarProyectos } from './logicaPersistente/gestionDeProyectos/listarProyectos';
 import { ListarMiembros } from './logicaPersistente/gestionDeProyectos/listarMiembros';
@@ -239,6 +241,7 @@ import {
   componerSincronizacion,
   crearProveedorIdentidad,
 } from './logicaPersistente/gestionDeProyectos/componerSincronizacion';
+import type { EventoSincronizacion } from './logicaPersistente/gestionDeProyectos/interfacesSincronizacion';
 import type { RegistroManejadores } from './logicaPersistente/gestionDeProyectos/edicionCompartida';
 import {
   ManejadorEvento,
@@ -664,6 +667,28 @@ function wireDependencies(): ProcesoSesionEstudio {
     categoria: new ManejadorCategoria(persistencia, usuarioSesionSync),
   };
 
+  // Lo que cambia de un proyecto sin que el usuario haga nada también llega a la campanita y a la compu.
+  const avisarCambioDeProyecto = (e: EventoSincronizacion) => {
+    const usuarioId = usuarioSesionSync();
+    if (usuarioId == null) return;
+    const nombre = 'nombre' in e ? `«${e.nombre.slice(0, 60)}»` : '';
+    if (e.tipo === 'ahora_propietario') {
+      void notificador.notificar({
+        usuarioId, tipo: 'proyecto',
+        titulo: `Ahora sos propietario de ${nombre}`,
+        mensaje: 'El propietario anterior te pasó el proyecto y salió. Ahora podés invitar, cambiar roles y eliminarlo.',
+        clave: `propietario:${e.idProyecto}:${new Date().toISOString().slice(0, 10)}`,
+      }).catch(console.warn);
+    } else if (e.tipo === 'proyecto_no_disponible') {
+      void notificador.notificar({
+        usuarioId, tipo: 'proyecto',
+        titulo: `El proyecto ${nombre} ya no está disponible`,
+        mensaje: 'El propietario lo eliminó o te quitó. Podés guardar una copia local de sus archivos.',
+        clave: `no_disponible:${e.idProyecto}`,
+      }).catch(console.warn);
+    }
+  };
+
   const sync = componerSincronizacion({
     persistencia,
     crearNodo,
@@ -677,7 +702,10 @@ function wireDependencies(): ProcesoSesionEstudio {
       if (!f[0]) throw new Error(`Usuario ${idUsuario} inexistente`);
       return f[0].email;
     },
-    emitir: (e) => mainWindow?.webContents.send('sincronizacion:evento', e),
+    emitir: (e) => {
+      mainWindow?.webContents.send('sincronizacion:evento', e);
+      avisarCambioDeProyecto(e);
+    },
     idNodoPadreProyectos: ID_NODO_PADRE_PROYECTOS,
   });
 
@@ -721,6 +749,9 @@ function wireDependencies(): ProcesoSesionEstudio {
     new CambiarRolMiembro(persistencia, sync.sync),
     listarInvitaciones,
     cancelarInvitacion,
+    new PasarPropiedadYSalir(persistencia, sync.sync, (id) => sync.coordinador.dejarDeVigilar(id)),
+    new ListarProyectosNoDisponibles(persistencia),
+    new ResolverProyectoNoDisponible(persistencia),
   );
   registrarProyectosIpc(proyectos);
 

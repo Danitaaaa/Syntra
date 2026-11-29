@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Link2, Plus } from 'lucide-react';
-import type { ListarProyectosCriterios, Proyecto } from '../../types/proyectos';
+import type { ListarProyectosCriterios, Miembro, Proyecto } from '../../types/proyectos';
 import { PlantillaLayout } from '../plantillaLayout/plantillaLayout';
 import { CartelError } from '../../components/comunes/cartelError';
 import { ModalConfirmarEliminar } from '../../components/nodos/modalConfirmarEliminar';
 import { TarjetaProyecto } from '../../components/proyectos/tarjetaProyecto';
 import { ModalProyecto, type DatosProyecto } from '../../components/proyectos/modalProyecto';
 import { ModalUnirseConEnlace } from '../../components/proyectos/modalUnirseConEnlace';
+import { ModalSalidaPropietario } from '../../components/proyectos/modalSalidaPropietario';
+import { useCambiosRemotos } from '../../hooks/useCambiosRemotos';
+import { usarAvisos } from '../../hooks/usarAvisos';
 import { obtenerUsuarioId } from '../../../lib/sesion';
 import '../../styles/nodos.css';
 import '../../styles/proyectos.css';
@@ -19,6 +22,10 @@ const ORDENES: { valor: string; texto: string; ordenarPor: ListarProyectosCriter
     { valor: 'fin', texto: 'Fecha de fin', ordenarPor: 'fecha_fin', direccion: 'ASC' },
 ];
 
+// Electron antepone "Error invoking remote method '...': Error: " al mensaje del main.
+const limpiar = (e: unknown, porDefecto: string) =>
+    (e instanceof Error ? e.message : porDefecto).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+
 export function ProyectosPage() {
     const navigate = useNavigate();
     const idUsuario = obtenerUsuarioId();
@@ -29,6 +36,9 @@ export function ProyectosPage() {
     const [mostrarCrear, setMostrarCrear] = useState(false);
     const [mostrarUnirse, setMostrarUnirse] = useState(false);
     const [aEliminar, setAEliminar] = useState<Proyecto | null>(null);
+    // Propietario que elimina con más integrantes: elige si pasar el proyecto o eliminarlo para todos.
+    const [salida, setSalida] = useState<{ proyecto: Proyecto; candidatos: Miembro[] } | null>(null);
+    const { confirmar } = usarAvisos();
     const [error, setError] = useState<string | null>(null);
 
     const cargar = useCallback(async () => {
@@ -53,8 +63,43 @@ export function ProyectosPage() {
         void cargar();
     }, [cargar]);
 
+    // Si un proyecto desaparece del servidor o cambian los roles, se actualiza la lista.
+    useCambiosRemotos('todos', () => void cargar(), { tipos: ['cambios_recibidos', 'proyecto_no_disponible'] });
+
     // Sin sesión no se muestra nada: se vuelve al login.
     if (idUsuario === null) return <Navigate to="/login" replace />;
+
+    // El propietario elimina: si hay más integrantes, puede dejarle el proyecto a alguien en vez de borrarlo.
+    const pedirEliminar = async (p: Proyecto) => {
+        setError(null);
+        let candidatos: Miembro[] = [];
+        try {
+            const miembros = await window.api.listarMiembros({ idProyecto: p.idProyecto, idUsuarioSolicitante: idUsuario });
+            candidatos = miembros.filter((m) => m.activo && !m.pendiente && m.idUsuario !== idUsuario);
+        } catch {
+            // Sin conexión o el proyecto ya no está en el servidor: se ofrece solo eliminarlo.
+        }
+        if (candidatos.length > 0) setSalida({ proyecto: p, candidatos });
+        else setAEliminar(p);
+    };
+
+    const eliminar = async (p: Proyecto) => {
+        await window.api.eliminarProyecto({ idProyecto: p.idProyecto, idUsuario });
+        await cargar();
+    };
+
+    // Editores y lectores salen del proyecto (el propietario elimina o pasa la propiedad).
+    const salir = async (p: Proyecto) => {
+        if (!await confirmar(`¿Salir de ${p.nombre}? Vas a dejar de verlo en tus proyectos.`, {
+            titulo: 'Salir del proyecto', textoConfirmar: 'Salir', peligro: true,
+        })) return;
+        try {
+            await window.api.quitarMiembro({ idProyecto: p.idProyecto, idUsuarioSolicitante: idUsuario, idUsuarioMiembro: idUsuario });
+            await cargar();
+        } catch (e) {
+            setError(limpiar(e, 'No se pudo salir del proyecto.'));
+        }
+    };
 
     const crear = async (datos: DatosProyecto) => {
         await window.api.crearProyecto({ idUsuario, ...datos });
@@ -96,7 +141,8 @@ export function ProyectosPage() {
                         key={p.idProyecto}
                         proyecto={p}
                         onAbrir={(proyecto) => navigate(`/proyectos/${proyecto.idProyecto}`)}
-                        onEliminar={setAEliminar}
+                        onEliminar={(p) => void pedirEliminar(p)}
+                        onSalir={(p) => void salir(p)}
                     />
                 ))}
 
@@ -132,17 +178,36 @@ export function ProyectosPage() {
                     onCancelar={() => setAEliminar(null)}
                     onConfirmar={async () => {
                         try {
-                            await window.api.eliminarProyecto({
-                                idProyecto: aEliminar.idProyecto,
-                                idUsuario,
-                            });
-                            await cargar();
+                            await eliminar(aEliminar);
                         } catch (e) {
                             console.error('No se pudo eliminar el proyecto', e);
-                            setError('No se pudo eliminar el proyecto.');
+                            setError(limpiar(e, 'No se pudo eliminar el proyecto.'));
                         } finally {
                             setAEliminar(null);
                         }
+                    }}
+                />
+            )}
+
+            {salida && (
+                <ModalSalidaPropietario
+                    nombreProyecto={salida.proyecto.nombre}
+                    candidatos={salida.candidatos}
+                    motivo="eliminar"
+                    onCancelar={() => setSalida(null)}
+                    onPasarYSalir={async (mail) => {
+                        await window.api.pasarPropiedadYSalir({
+                            idProyecto: salida.proyecto.idProyecto, idUsuarioSolicitante: idUsuario, mailNuevoPropietario: mail,
+                        });
+                        setSalida(null);
+                        await cargar();
+                    }}
+                    onEliminarParaTodos={async () => {
+                        if (!await confirmar(`¿Eliminar ${salida.proyecto.nombre} para todos? Esta acción no se puede deshacer.`, {
+                            titulo: 'Eliminar para todos', textoConfirmar: 'Eliminar', peligro: true,
+                        })) return;
+                        await eliminar(salida.proyecto);
+                        setSalida(null);
                     }}
                 />
             )}

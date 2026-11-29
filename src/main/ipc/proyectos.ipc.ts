@@ -14,6 +14,9 @@ import {
     SincronizarProyectoDTOSchema,
     ListarInvitacionesDTOSchema,
     CancelarInvitacionDTOSchema,
+    PasarPropiedadDTOSchema,
+    ListarNoDisponiblesDTOSchema,
+    ResolverNoDisponibleDTOSchema,
 } from '../logicaPersistente/gestionDeProyectos/dto';
 import { REGLAS } from '../logicaPersistente/gestionDeProyectos/reglasPermisos';
 
@@ -71,6 +74,18 @@ export function registrarProyectosIpc(proyectos: Proyectos): void {
     ipcMain.handle('proyectos:listarMiembros', async (_event, criterios: unknown) => {
         const validado = ListarMiembrosDTOSchema.parse(criterios);
         return proyectos.listarMiembros(validado);
+    });
+
+    ipcMain.handle('proyectos:pasarPropiedadYSalir', async (_event, datos: unknown) => {
+        return proyectos.pasarPropiedadYSalir(PasarPropiedadDTOSchema.parse(datos));
+    });
+
+    ipcMain.handle('proyectos:listarNoDisponibles', async (_event, datos: unknown) => {
+        return proyectos.listarNoDisponibles(ListarNoDisponiblesDTOSchema.parse(datos));
+    });
+
+    ipcMain.handle('proyectos:resolverNoDisponible', async (_event, datos: unknown) => {
+        return proyectos.resolverNoDisponible(ResolverNoDisponibleDTOSchema.parse(datos));
     });
 
     /* ---------- Invitaciones ---------- */

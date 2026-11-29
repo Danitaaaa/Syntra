@@ -13,6 +13,8 @@ export function materializarProyecto(fila: any): Proyecto {
         version: fila.version,
         versionServidor: fila.version_servidor,
         ultimaSincronizacion: fila.ultima_sincronizacion ?? null,
+        ...(fila.mi_rol ? { rol: fila.mi_rol } : {}),
+        ...(fila.copia_local ? { copiaLocal: true } : {}),
     };
 }
 

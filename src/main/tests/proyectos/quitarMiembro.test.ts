@@ -90,10 +90,10 @@ describe('abandonar el proyecto (caso 123)', () => {
         expect(sync.gestionarMiembroPorMail).toHaveBeenCalledWith('R1', 'lec@x.com', 'baja');
     });
     it('el propietario no puede abandonar sin transferir (caso 125)', async () => {
-        await expect(ejecutar(10, 'prop@x.com')).rejects.toThrow('El propietario no puede abandonar el proyecto siendo el único miembro activo.');
+        await expect(ejecutar(10, 'prop@x.com')).rejects.toThrow('elegí quién queda como propietario');
+        expect(sync.gestionarMiembroPorMail).not.toHaveBeenCalled();
     });
     // Documentan lo que el documento pide y hoy no existe.
     it.todo('al salir, el proyecto se elimina de la base local de quien sale (caso 123)');
-    it.todo('transferir la propiedad antes de salir (casos 124, 125)');
     it.todo('al quitar a un miembro, su PC pierde el acceso en la próxima sincronización (casos 33, 84, bug 10)');
 });

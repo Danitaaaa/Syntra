@@ -2,7 +2,7 @@ export type CodigoError =
     | 'SIN_CONEXION' | 'SERVIDOR_NO_DISPONIBLE' | 'SESION_EXPIRADA' | 'SIN_PERMISO'
     | 'BLOQUEO_OCUPADO' | 'BLOQUEO_PERDIDO' | 'VERSION_DESACTUALIZADA' | 'ARCHIVO_GRANDE'
     | 'NO_ENCONTRADO' | 'INVITACION_INVALIDA' | 'NO_INVITADO' | 'ENTIDAD_ELIMINADA'
-    | 'CONFLICTO_PENDIENTE' | 'DESCONOCIDO';
+    | 'CONFLICTO_PENDIENTE' | 'PROYECTO_NO_DISPONIBLE' | 'DESCONOCIDO';
 
 export class ErrorSincronizacion extends Error {
     constructor(readonly codigo: CodigoError, mensaje: string, readonly detalle?: Record<string, unknown>) {

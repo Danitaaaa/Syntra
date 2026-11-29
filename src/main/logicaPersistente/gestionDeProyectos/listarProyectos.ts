@@ -10,7 +10,7 @@ export class ListarProyectos {
         const dto = ListarProyectosDTOSchema.parse(entrada);
 
         const params: unknown[] = [dto.idUsuario];
-        const filtros = ['m.id_usuario = $1', 'm.fecha_baja IS NULL'];
+        const filtros = ['m.id_usuario = $1', 'm.fecha_baja IS NULL', 'NOT p.no_disponible'];
 
         if (!dto.incluirFinalizados) filtros.push('(p.fecha_fin IS NULL OR p.fecha_fin > NOW())');
         if (dto.busqueda) {
@@ -22,7 +22,7 @@ export class ListarProyectos {
         const orden = `${columnas[dto.ordenarPor]} ${dto.direccion === 'DESC' ? 'DESC' : 'ASC'}`;
 
         const filas = await this.persistencia.ejecutar(
-            `SELECT p.* FROM proyectos p
+            `SELECT p.*, m.rol AS mi_rol FROM proyectos p
              JOIN proyecto_miembros m ON m.id_proyecto = p.id_proyecto
              WHERE ${filtros.join(' AND ')}
              ORDER BY ${orden}`,

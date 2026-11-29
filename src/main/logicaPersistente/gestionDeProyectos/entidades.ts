@@ -11,6 +11,8 @@ export interface Proyecto {
     version: number;
     versionServidor: number; // última versión del servidor aplicada localmente
     ultimaSincronizacion: Date | null;
+    copiaLocal?: boolean; // copia de un proyecto eliminado del servidor: solo en esta compu
+    rol?: 'propietario' | 'editor' | 'lector'; // solo en el listado: el rol del usuario que lista
 }
 
 export interface ProyectoMiembro {

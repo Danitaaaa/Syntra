@@ -12,6 +12,9 @@ export const proyectosApi = {
     cambiarRolMiembro: (datos: unknown) => ipcRenderer.invoke('proyectos:cambiarRolMiembro', datos),
     quitarMiembro: (datos: unknown) => ipcRenderer.invoke('proyectos:quitarMiembro', datos),
     listarMiembros: (criterios: unknown) => ipcRenderer.invoke('proyectos:listarMiembros', criterios),
+    pasarPropiedadYSalir: (datos: unknown) => ipcRenderer.invoke('proyectos:pasarPropiedadYSalir', datos),
+    listarProyectosNoDisponibles: (datos: unknown) => ipcRenderer.invoke('proyectos:listarNoDisponibles', datos),
+    resolverProyectoNoDisponible: (datos: unknown) => ipcRenderer.invoke('proyectos:resolverNoDisponible', datos),
 
     listarInvitaciones: (datos: unknown) => ipcRenderer.invoke('listarInvitaciones', datos),
     cancelarInvitacion: (datos: unknown) => ipcRenderer.invoke('cancelarInvitacion', datos),
