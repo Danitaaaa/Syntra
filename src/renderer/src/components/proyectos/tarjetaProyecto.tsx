@@ -9,6 +9,8 @@ interface TarjetaProyectoProps {
     proyecto: Proyecto;
     onAbrir: (proyecto: Proyecto) => void;
     onEliminar: (proyecto: Proyecto) => void;
+    // Integrantes que no son propietarios: salen del proyecto en vez de eliminarlo.
+    onSalir?: (proyecto: Proyecto) => void;
 }
 
 const formatearFecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR');
@@ -19,7 +21,7 @@ const mensajeDe = (error: unknown) =>
         ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
         : 'Ocurrió un error inesperado.';
 
-export function TarjetaProyecto({ proyecto, onAbrir, onEliminar }: TarjetaProyectoProps) {
+export function TarjetaProyecto({ proyecto, onAbrir, onEliminar, onSalir }: TarjetaProyectoProps) {
     const idUsuario = obtenerUsuarioId();
     const inicial = proyecto.nombre.trim().charAt(0).toUpperCase();
     // Si el backend no informa el rol, se muestra igual: los permisos los valida el main.
@@ -159,7 +161,9 @@ export function TarjetaProyecto({ proyecto, onAbrir, onEliminar }: TarjetaProyec
                             Creado el {formatearFecha(proyecto.fechaCreacion)}
                         </p>
                     </div>
-                    {proyecto.rol && <span className="tarjeta-proyecto__rol">{proyecto.rol}</span>}
+                    {proyecto.copiaLocal
+                        ? <span className="tarjeta-proyecto__rol" title="Copia de un proyecto eliminado: solo está en tu compu">Copia local</span>
+                        : proyecto.rol && <span className="tarjeta-proyecto__rol">{proyecto.rol}</span>}
                 </header>
 
                 {error && <p className="tarjeta-proyecto__error">{error}</p>}
@@ -172,6 +176,15 @@ export function TarjetaProyecto({ proyecto, onAbrir, onEliminar }: TarjetaProyec
                             onClick={() => onEliminar(proyecto)}
                         >
                             Eliminar
+                        </button>
+                    )}
+                    {!puedeEliminar && onSalir && (
+                        <button
+                            type="button"
+                            className="btn-proyecto btn-proyecto--peligro"
+                            onClick={() => onSalir(proyecto)}
+                        >
+                            Salir
                         </button>
                     )}
                     <button type="button" className="btn-proyecto" onClick={() => onAbrir(proyecto)}>

@@ -1,6 +1,6 @@
 import type { EventoSincronizacion, IAvisos, IPersistenciaProyectos, ISincronizador, AvisoRemoto } from './interfacesSincronizacion';
 import type { SincronizarProyecto } from './sincronizarProyecto';
-import { conReintentos } from './erroresSincronizacion';
+import { conReintentos, ErrorSincronizacion } from './erroresSincronizacion';
 
 interface Vigilado { idRemoto: string; baja: () => void; timer?: NodeJS.Timeout }
 
@@ -86,7 +86,7 @@ export class CoordinadorSincronizacion {
             const filas = await this.p.ejecutar(
                 `SELECT p.id_proyecto FROM proyectos p
                  JOIN proyecto_miembros m ON m.id_proyecto = p.id_proyecto
-                 WHERE m.id_usuario = $1 AND m.rol = 'propietario' AND m.fecha_baja IS NULL AND p.id_remoto IS NULL`,
+                 WHERE m.id_usuario = $1 AND m.rol = 'propietario' AND m.fecha_baja IS NULL AND p.id_remoto IS NULL AND NOT p.copia_local`,
                 [this.idUsuario]);
             // El barrido corre cada 5 segundos: solo se avisa cuando hay algo para publicar.
             if (filas.length > 0) console.log('[sync] proyectos a publicar:', filas.length);
@@ -110,7 +110,7 @@ export class CoordinadorSincronizacion {
         const filas = await this.p.ejecutar(
             `SELECT p.id_proyecto, p.id_remoto FROM proyectos p
              JOIN proyecto_miembros m ON m.id_proyecto = p.id_proyecto
-             WHERE m.id_usuario = $1 AND m.fecha_baja IS NULL AND p.id_remoto IS NOT NULL`, [this.idUsuario]);
+             WHERE m.id_usuario = $1 AND m.fecha_baja IS NULL AND p.id_remoto IS NOT NULL AND NOT p.no_disponible`, [this.idUsuario]);
         for (const f of filas) await this.vigilar(f.id_proyecto, f.id_remoto).catch(console.warn);
     }
 
@@ -119,7 +119,7 @@ export class CoordinadorSincronizacion {
         const filas = await this.p.ejecutar<{ id_proyecto: number }>(
             `SELECT p.id_proyecto FROM proyectos p
              JOIN proyecto_miembros m ON m.id_proyecto = p.id_proyecto
-             WHERE m.id_usuario = $1 AND m.fecha_baja IS NULL AND p.id_remoto IS NOT NULL`,
+             WHERE m.id_usuario = $1 AND m.fecha_baja IS NULL AND p.id_remoto IS NOT NULL AND NOT p.no_disponible`,
             [this.idUsuario]);
         const vigentes = new Set(filas.map(f => f.id_proyecto));
         for (const id of [...this.vigilados.keys()]) {
@@ -158,6 +158,18 @@ export class CoordinadorSincronizacion {
         for (const id of [...this.vigilados.keys()]) await this.sincronizarUno(id);
     }
 
+    private async sigoSiendoIntegrante(idProyecto: number): Promise<boolean> {
+        const f = await this.p.ejecutar(
+            `SELECT 1 FROM proyecto_miembros WHERE id_proyecto = $1 AND id_usuario = $2 AND fecha_baja IS NULL`,
+            [idProyecto, this.idUsuario]);
+        return f.length > 0;
+    }
+
+    private async nombreDe(idProyecto: number): Promise<string> {
+        const [f] = await this.p.ejecutar<{ nombre: string }>(`SELECT nombre FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
+        return f?.nombre ?? 'Proyecto';
+    }
+
     private async sincronizarUno(idProyecto: number): Promise<void> {
         if (!this.vigilados.has(idProyecto)) return; // lo soltaron mientras había un temporizador pendiente
         if (this.enCurso.has(idProyecto)) { this.repetir.add(idProyecto); return; } // evita sincronizaciones solapadas
@@ -165,7 +177,17 @@ export class CoordinadorSincronizacion {
         try {
             const r = await this.sincronizar.ejecutar({ idProyecto, idUsuario: this.idUsuario });
             if (r.recibidos > 0) this.emitir({ tipo: 'cambios_recibidos', idProyecto, cantidad: r.recibidos });
+            if (r.ahoraPropietario) this.emitir({ tipo: 'ahora_propietario', idProyecto, nombre: await this.nombreDe(idProyecto) });
         } catch (e) {
+            if (e instanceof ErrorSincronizacion && e.codigo === 'PROYECTO_NO_DISPONIBLE') {
+                await this.dejarDeVigilar(idProyecto);
+                // Si el usuario salió por su cuenta (abandonó o pasó la propiedad), no hay nada que preguntar.
+                if (!(await this.sigoSiendoIntegrante(idProyecto))) return;
+                // Se deja de sincronizar y queda marcado hasta que el usuario elija guardar una copia o borrarlo.
+                await this.p.ejecutar(`UPDATE proyectos SET no_disponible = TRUE WHERE id_proyecto = $1`, [idProyecto]);
+                this.emitir({ tipo: 'proyecto_no_disponible', idProyecto, nombre: await this.nombreDe(idProyecto) });
+                return;
+            }
             console.warn('[sync] error sincronizando proyecto', idProyecto, e);
             this.emitir({ tipo: 'error_sync', idProyecto, mensaje: e instanceof Error ? e.message : String(e) });
         } finally {

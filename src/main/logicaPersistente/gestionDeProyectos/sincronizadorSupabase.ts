@@ -150,6 +150,12 @@ export class SincronizadorSupabase implements ISincronizador, IBloqueador, IAvis
         return { cambios, versionServidor };
     }
 
+    async proyectoVisible(idRemoto: string): Promise<boolean> {
+        const fila = await this.consulta<{ id: string }>(() =>
+            this.db.from('proyectos_remotos').select('id').eq('id', idRemoto).maybeSingle() as never);
+        return fila != null;
+    }
+
     // Variante por id numérico local (compatibilidad con la interfaz original).
     async subirArchivo(idRemoto: string, idArchivo: number, contenido: Uint8Array): Promise<void> {
         await this.subirObjeto(`${idRemoto}/legacy/${idArchivo}`, contenido, true);
@@ -184,6 +190,18 @@ export class SincronizadorSupabase implements ISincronizador, IBloqueador, IAvis
 
     async gestionarMiembroPorMail(idRemoto: string, mail: string, accion: 'alta' | 'baja', rol?: RolMiembro): Promise<void> {
         await this.rpc('gestionar_miembro', { p_id: idRemoto, p_mail: mail, p_accion: accion, p_rol: rol ?? 'editor' });
+    }
+
+    async transferirPropiedad(idRemoto: string, mailNuevo: string): Promise<void> {
+        try {
+            await this.rpc('transferir_propiedad', { p_id: idRemoto, p_mail: mailNuevo }, 1);
+        } catch (e) {
+            // Sin la función en el servidor (falta correr db/supabase/transferir_propiedad.sql).
+            if (/transferir_propiedad|PGRST202|function/i.test(e instanceof Error ? e.message : String(e))) {
+                throw new Error('El servidor todavía no permite pasar la propiedad: falta crear la función transferir_propiedad en Supabase.');
+            }
+            throw e;
+        }
     }
 
     /* ---------------- IBloqueador ---------------- */

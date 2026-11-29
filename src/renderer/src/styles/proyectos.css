@@ -813,3 +813,105 @@
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+/* ---------- Propietario que se va: elegir quién queda a cargo ---------- */
+.modal.salida-propietario,
+.modal.no-disponible {
+  width: 440px;
+}
+
+.salida-propietario__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.salida-propietario__lista legend {
+  margin-bottom: 6px;
+  font-size: var(--tamano-sm);
+  font-weight: var(--peso-bold);
+  color: var(--color-text-primary);
+}
+
+.salida-propietario__opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.salida-propietario__opcion--elegida {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.salida-propietario__nombre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: var(--tamano-sm);
+}
+
+.salida-propietario__nombre small {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.salida-propietario__rol {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-frost-claro);
+  color: var(--color-text-secondary);
+  font-size: var(--tamano-xs);
+  white-space: nowrap;
+}
+
+.salida-propietario__opcion--elegida .salida-propietario__rol {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  color: var(--color-primary-text);
+  font-weight: var(--peso-bold);
+}
+
+.salida-propietario__nota,
+.no-disponible__detalle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--tamano-xs);
+  line-height: 1.5;
+}
+
+.salida-propietario__error {
+  margin: 0;
+  color: var(--color-error-texto);
+  font-size: var(--tamano-sm);
+}
+
+.app-boton.salida-propietario__eliminar {
+  border-color: var(--color-error-texto);
+  color: var(--color-error-texto);
+}
+
+.no-disponible__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  color: var(--color-primary-text);
+}

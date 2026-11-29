@@ -3,6 +3,7 @@ import { EliminarProyectoDTOSchema, EliminarProyectoDTO } from './dto';
 import { IPersistenciaProyectos, ISincronizador } from './interfacesSincronizacion';
 import { exigirPermiso } from './permisos';
 import { asegurarConexion } from './miembrosRemotos';
+import { ErrorSincronizacion } from './erroresSincronizacion';
 
 export class EliminarProyecto {
     constructor(
@@ -36,42 +37,58 @@ export class EliminarProyecto {
                     operacion: 'eliminar', payload: null, fechaCambio: new Date(), fechaEnvio: null,
                 }]);
             } catch (e) {
-                throw new Error(
-                    'No se pudo eliminar el proyecto del servidor, así que no se eliminó. ' +
-                    'Revisá tu conexión e intentá de nuevo. ' +
-                    `(${e instanceof Error ? e.message : String(e)})`);
+                if (!(await this.yaNoEstaEnServidor(idRemoto, e))) {
+                    throw new Error(
+                        'No se pudo eliminar el proyecto del servidor, así que no se eliminó. ' +
+                        (e instanceof Error ? e.message : String(e)));
+                }
             }
         }
 
         // 3) Borrado local.
-        const rutas = await this.persistencia.transaccion(async tx => {
-            const filas = await tx.ejecutar(
-                `SELECT id_nodo_raiz FROM proyectos WHERE id_proyecto = $1`, [dto.idProyecto]);
-            if (!filas[0]) throw new Error('Proyecto inexistente');
-            const idNodoRaiz: number = filas[0].id_nodo_raiz;
-
-            // proyectos -> nodos es RESTRICT: primero el proyecto, luego su carpeta.
-            await tx.ejecutar(`DELETE FROM proyectos WHERE id_proyecto = $1`, [dto.idProyecto]);
-
-            const subarbol = `WITH RECURSIVE subarbol AS (
-                SELECT id_nodo FROM nodos WHERE id_nodo = $1
-                UNION ALL
-                SELECT n.id_nodo FROM nodos n JOIN subarbol s ON n.id_padre = s.id_nodo
-            )`;
-
-            const archivos = await tx.ejecutar(
-                `${subarbol}
-                 DELETE FROM archivos WHERE id_padre IN (SELECT id_nodo FROM subarbol)
-                 RETURNING ruta_fisica`, [idNodoRaiz]);
-
-            await tx.ejecutar(
-                `${subarbol}
-                 DELETE FROM nodos WHERE id_nodo IN (SELECT id_nodo FROM subarbol)`, [idNodoRaiz]);
-
-            return archivos.map(a => a.ruta_fisica as string);
-        });
-
-        // Los archivos físicos se borran recién después del commit: si la transacción falla, no se pierde nada.
-        await Promise.allSettled(rutas.map(r => unlink(r)));
+        await borrarProyectoLocal(this.persistencia, dto.idProyecto);
     }
+
+    // Si el proyecto ya no está en el servidor (lo eliminó otra compu o el servidor se reinició),
+    // no hay nada que dejar huérfano allá: se puede borrar solo lo local.
+    private async yaNoEstaEnServidor(idRemoto: string, e: unknown): Promise<boolean> {
+        if (e instanceof ErrorSincronizacion && e.codigo === 'NO_ENCONTRADO') return true;
+        if (!this.sincronizador.proyectoVisible) return false;
+        try { return !(await this.sincronizador.proyectoVisible(idRemoto)); }
+        catch { return false; }
+    }
+}
+
+// Borra el proyecto de esta compu: el registro (en cascada tareas, eventos, metas, miembros...),
+// su carpeta con subcarpetas y archivos, y después los archivos físicos.
+export async function borrarProyectoLocal(persistencia: IPersistenciaProyectos, idProyecto: number): Promise<void> {
+    const rutas = await persistencia.transaccion(async tx => {
+        const filas = await tx.ejecutar(
+            `SELECT id_nodo_raiz FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
+        if (!filas[0]) throw new Error('Proyecto inexistente');
+        const idNodoRaiz: number = filas[0].id_nodo_raiz;
+
+        // proyectos -> nodos es RESTRICT: primero el proyecto, luego su carpeta.
+        await tx.ejecutar(`DELETE FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
+
+        const subarbol = `WITH RECURSIVE subarbol AS (
+            SELECT id_nodo FROM nodos WHERE id_nodo = $1
+            UNION ALL
+            SELECT n.id_nodo FROM nodos n JOIN subarbol s ON n.id_padre = s.id_nodo
+        )`;
+
+        const archivos = await tx.ejecutar(
+            `${subarbol}
+             DELETE FROM archivos WHERE id_padre IN (SELECT id_nodo FROM subarbol)
+             RETURNING ruta_fisica`, [idNodoRaiz]);
+
+        await tx.ejecutar(
+            `${subarbol}
+             DELETE FROM nodos WHERE id_nodo IN (SELECT id_nodo FROM subarbol)`, [idNodoRaiz]);
+
+        return archivos.map(a => a.ruta_fisica as string);
+    });
+
+    // Los archivos físicos se borran recién después del commit: si la transacción falla, no se pierde nada.
+    await Promise.allSettled(rutas.map(r => unlink(r)));
 }

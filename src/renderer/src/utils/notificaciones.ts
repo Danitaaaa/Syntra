@@ -19,8 +19,8 @@ export function tiempoRelativo(fecha: Date, ahora: Date): string {
 const RUTAS: Record<TipoNotificacion, string> = {
   evento: '/eventos',
   meta: '/dashboard',
-  sesion: '/proximamente/sesiones',
-  proyecto: '/proximamente/proyectos',
+  sesion: '/sesiones',
+  proyecto: '/proyectos',
 };
 
 export const rutaDeNotificacion = (tipo: TipoNotificacion) => RUTAS[tipo] ?? '/dashboard';

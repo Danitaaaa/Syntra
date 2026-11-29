@@ -5,7 +5,7 @@ import { materializarCambio } from './materializador';
 import { exigirPermiso } from './permisos';
 import { ErrorSincronizacion } from './erroresSincronizacion';
 import { esEditable, type ResumenSubida, type EdicionCompartida } from './edicionCompartida';
-import { aplicarMiembrosRemotos } from './miembrosRemotos';
+import { aplicarMiembrosRemotos, esCopiaLocal } from './miembrosRemotos';
 
 // Cada cuánto se vuelven a pedir los miembros al servidor (roles cambiados desde otra compu).
 const REVISAR_MIEMBROS_MS = 15_000;
@@ -15,6 +15,7 @@ export interface ResultadoSincronizacion {
     recibidos: number;
     versionServidor: number;
     ediciones: ResumenSubida; // ediciones pendientes subidas / bloqueadas / en conflicto / fallidas
+    ahoraPropietario?: boolean; // el propietario anterior le pasó el proyecto a este usuario
 }
 
 export type AplicadorCambios = (idProyecto: number, cambio: CambioPendiente) => Promise<void>;
@@ -34,8 +35,36 @@ export class SincronizarProyecto {
 
     async ejecutar(entrada: SincronizarProyectoDTO): Promise<ResultadoSincronizacion> {
         const dto = SincronizarProyectoDTOSchema.parse(entrada);
+        try {
+            return await this.sincronizar(dto);
+        } catch (e) {
+            // Si el proyecto ya no está en el servidor (lo eliminaron o quitaron al usuario), no tiene
+            // sentido reintentar: se avisa con un error propio para que la interfaz pregunte qué hacer.
+            if (await this.desaparecio(dto.idProyecto, e)) {
+                throw new ErrorSincronizacion('PROYECTO_NO_DISPONIBLE',
+                    'El proyecto ya no está en el servidor: lo eliminó el propietario o te quitaron.');
+            }
+            throw e;
+        }
+    }
+
+    private async desaparecio(idProyecto: number, e: unknown): Promise<boolean> {
+        const codigo = e instanceof ErrorSincronizacion ? e.codigo : null;
+        if (codigo === 'SIN_CONEXION' || codigo === 'SERVIDOR_NO_DISPONIBLE' || codigo === 'SESION_EXPIRADA') return false;
+        if (!this.sincronizador.proyectoVisible) return false;
+        const [p] = await this.persistencia.ejecutar<{ id_remoto: string | null }>(
+            `SELECT id_remoto FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
+        if (!p?.id_remoto) return false;
+        try { return !(await this.sincronizador.proyectoVisible(p.id_remoto)); }
+        catch { return false; }
+    }
+
+    private async sincronizar(dto: SincronizarProyectoDTO): Promise<ResultadoSincronizacion> {
         // Antes de mirar el rol: si lo cambiaron desde otra compu, acá ya se usa el nuevo.
+        const rolAntes = await this.miRol(dto.idProyecto, dto.idUsuario);
         const miembrosCambiaron = await this.actualizarMiembros(dto.idProyecto, dto.idUsuario);
+        const ahoraPropietario = miembrosCambiaron && rolAntes !== null && rolAntes !== 'propietario'
+            && (await this.miRol(dto.idProyecto, dto.idUsuario)) === 'propietario';
         // Los lectores también sincronizan, pero solo reciben.
         const rol = await exigirPermiso(this.persistencia, dto.idProyecto, dto.idUsuario, 'proyecto.sincronizar');
         const puedeEnviar = rol !== 'lector';
@@ -44,6 +73,10 @@ export class SincronizarProyecto {
         const [proy] = await this.persistencia.ejecutar(
             `SELECT id_remoto, nombre, version_servidor FROM proyectos WHERE id_proyecto = $1`, [dto.idProyecto]);
         if (!proy) throw new Error('Proyecto inexistente');
+        // La copia local de un proyecto eliminado no se sincroniza ni se vuelve a publicar.
+        if (!proy.id_remoto && await esCopiaLocal(this.persistencia, dto.idProyecto)) {
+            return { enviados: 0, recibidos: 0, versionServidor: 0, ediciones: { subidas: 0, bloqueadas: 0, conflictos: 0, fallidas: 0 } };
+        }
 
         // Primera vez: publicar el proyecto y guardar id remoto + enlace de invitación
         let idRemoto: string | null = proy.id_remoto;
@@ -114,7 +147,14 @@ export class SincronizarProyecto {
 
         // Un cambio de miembros cuenta como recibido: así la interfaz recarga roles y columnas.
         const recibidos = remotos.cambios.length + (miembrosCambiaron ? 1 : 0);
-        return { enviados, recibidos, versionServidor: versionFinal, ediciones };
+        return { enviados, recibidos, versionServidor: versionFinal, ediciones, ahoraPropietario };
+    }
+
+    private async miRol(idProyecto: number, idUsuario: number): Promise<string | null> {
+        const [f] = await this.persistencia.ejecutar<{ rol: string }>(
+            `SELECT rol FROM proyecto_miembros WHERE id_proyecto = $1 AND id_usuario = $2 AND fecha_baja IS NULL`,
+            [idProyecto, idUsuario]);
+        return f?.rol ?? null;
     }
 
     /**

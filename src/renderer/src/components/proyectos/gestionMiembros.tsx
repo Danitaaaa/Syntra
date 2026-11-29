@@ -5,11 +5,13 @@ import { usarAvisos } from '../../hooks/usarAvisos';
 import { leerPaleta } from '../../hooks/usarModo';
 import { buscarPaleta } from '../../styles/temas/paletas';
 import { PALETA, claveMiembro, coloresDeMiembros } from '../../utils/tablero';
+import { ModalSalidaPropietario } from './modalSalidaPropietario';
 
 type RolEditable = 'editor' | 'lector';
 
 interface Props {
     idProyecto: number;
+    nombreProyecto?: string;
     idUsuarioActual: number;
     miembros: Miembro[];
     onCambio: () => Promise<void> | void;
@@ -45,7 +47,7 @@ function IconoUsuarios() {
     );
 }
 
-export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambio, onAbandono }: Props) {
+export function GestionMiembros({ idProyecto, nombreProyecto = 'el proyecto', idUsuarioActual, miembros, onCambio, onAbandono }: Props) {
     const { confirmar } = usarAvisos();
     const [abierto, setAbierto] = useState(false);
     const [mail, setMail] = useState('');
@@ -55,6 +57,8 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
     const [error, setError] = useState<string | null>(null);
     const [aviso, setAviso] = useState<string | null>(null);
     const [invitaciones, setInvitaciones] = useState<InvitacionPendiente[]>([]);
+    // El propietario que sale elige antes quién queda a cargo.
+    const [eligiendoSucesor, setEligiendoSucesor] = useState(false);
     const raiz = useRef<HTMLDivElement>(null);
 
     // CAMBIO: defensivo, por si llega algún miembro dado de baja.
@@ -173,9 +177,20 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
             idProyecto, idUsuarioSolicitante: idUsuarioActual, mailMiembro: m.mail, rol,
         }));
 
+    // Integrantes que pueden quedar como propietario si el actual se va.
+    const candidatos = activos.filter((m) => !m.pendiente && m.idUsuario !== idUsuarioActual);
+
     // CAMBIO: manda mail siempre e id solo si existe.
     const quitar = async (m: Miembro) => {
         const propio = m.idUsuario === idUsuarioActual;
+        if (propio && m.rol === 'propietario') {
+            if (candidatos.length === 0) {
+                setError('Sos el único integrante: para irte, eliminá el proyecto desde Proyectos.');
+                return;
+            }
+            setEligiendoSucesor(true);
+            return;
+        }
         const texto = propio ? '¿Abandonar el proyecto?' : `¿Quitar a ${nombreDe(m)} del proyecto?`;
         if (!await confirmar(texto, {
             titulo: propio ? 'Abandonar proyecto' : 'Quitar integrante',
@@ -222,7 +237,7 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
                             const nombre = nombreDe(m);
                             const color = colores.get(claveMiembro(m)) ?? { fondo: 'var(--color-border)', texto: 'inherit' };
                             const editable = puedeCambiarRol && m.rol !== 'propietario' && !m.pendiente;
-                            const puedeQuitar = m.rol !== 'propietario' && (puedeQuitarOtros || propio);
+                            const puedeQuitar = propio || (m.rol !== 'propietario' && puedeQuitarOtros);
                             return (
                                 <li
                                     key={m.mail}
@@ -369,6 +384,21 @@ export function GestionMiembros({ idProyecto, idUsuarioActual, miembros, onCambi
                     {aviso && <p className="miembros-aviso" role="status">{aviso}</p>}
                     {error && <p className="miembros-error" role="alert">{error}</p>}
                 </section>
+            )}
+            {eligiendoSucesor && (
+                <ModalSalidaPropietario
+                    nombreProyecto={nombreProyecto}
+                    candidatos={candidatos}
+                    motivo="salir"
+                    onCancelar={() => setEligiendoSucesor(false)}
+                    onPasarYSalir={async (mail) => {
+                        await window.api.pasarPropiedadYSalir({
+                            idProyecto, idUsuarioSolicitante: idUsuarioActual, mailNuevoPropietario: mail,
+                        });
+                        setEligiendoSucesor(false);
+                        onAbandono();
+                    }}
+                />
             )}
         </div>
     );

@@ -23,28 +23,9 @@ export class QuitarMiembro {
         const objetivo = await buscarMiembroRemoto(this.sincronizador, idRemoto, mail);
         if (!objetivo || !objetivo.activo) throw new Error('El usuario no es miembro activo del proyecto');
 
-        // Si es el propietario quien abandona, debemos transferir el rol antes de darlo de baja
+        // El propietario no sale por acá: primero elige quién queda (PasarPropiedadYSalir).
         if (objetivo.rol === 'propietario') {
-            const miembrosActivos = await this.persistencia.ejecutar<{ id_usuario: number; email: string; rol: string }>(
-                `SELECT u.id_usuario, LOWER(u.email) AS email, pm.rol 
-                 FROM proyecto_miembros pm 
-                 JOIN usuarios u ON u.id_usuario = pm.id_usuario 
-                 WHERE pm.id_proyecto = $1 AND pm.fecha_baja IS NULL AND LOWER(u.email) != $2`,
-                [dto.idProyecto, mail]
-            );
-
-            if (miembrosActivos.length === 0) {
-                throw new Error('El propietario no puede abandonar el proyecto siendo el único miembro activo.');
-            }
-
-            const sucesor = miembrosActivos.find(m => m.rol === 'editor') || miembrosActivos[0];
-
-            // Actualizamos el rol en el servidor y en la base de datos local
-            await this.sincronizador.gestionarMiembroPorMail(idRemoto, sucesor.email, 'alta', 'propietario');
-            await this.persistencia.ejecutar(
-                `UPDATE proyecto_miembros SET rol = 'propietario' WHERE id_proyecto = $1 AND id_usuario = $2`,
-                [dto.idProyecto, sucesor.id_usuario]
-            );
+            throw new Error('Antes de salir, elegí quién queda como propietario del proyecto.');
         }
 
         // Luego procedemos a dar de baja al miembro en el servidor

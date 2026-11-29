@@ -13,6 +13,9 @@ import {
     SincronizarProyectoDTO,
     ListarInvitacionesDTO,
     CancelarInvitacionDTO,
+    PasarPropiedadDTO,
+    ListarNoDisponiblesDTO,
+    ResolverNoDisponibleDTO,
 } from '../logicaPersistente/gestionDeProyectos/dto';
 
 import { CrearProyecto } from '../logicaPersistente/gestionDeProyectos/crearProyecto';
@@ -28,6 +31,10 @@ import { ListarMiembros } from '../logicaPersistente/gestionDeProyectos/listarMi
 import { SincronizarProyecto } from '../logicaPersistente/gestionDeProyectos/sincronizarProyecto';
 import { ListarInvitaciones } from '../logicaPersistente/gestionDeProyectos/listarInvitaciones';
 import { CancelarInvitacion } from '../logicaPersistente/gestionDeProyectos/cancelarInvitacion';
+import { PasarPropiedadYSalir } from '../logicaPersistente/gestionDeProyectos/pasarPropiedad';
+import {
+    ListarProyectosNoDisponibles, ResolverProyectoNoDisponible, type ProyectoNoDisponible,
+} from '../logicaPersistente/gestionDeProyectos/proyectoNoDisponible';
 
 export class Proyectos {
     constructor(
@@ -44,6 +51,9 @@ export class Proyectos {
         private readonly cambiarRolMiembro_: CambiarRolMiembro,
         private readonly listarInvitaciones_: ListarInvitaciones,
         private readonly cancelarInvitacion_: CancelarInvitacion,
+        private readonly pasarPropiedad_: PasarPropiedadYSalir,
+        private readonly listarNoDisponibles_: ListarProyectosNoDisponibles,
+        private readonly resolverNoDisponible_: ResolverProyectoNoDisponible,
     ) {}
 
     /* ---------- Proyectos ---------- */
@@ -88,6 +98,21 @@ export class Proyectos {
 
     async listarMiembros(criterios: ListarMiembrosDTO): Promise<ProyectoMiembro[]> {
         return this.listarMiembros_.ejecutar(criterios);
+    }
+
+    // El propietario que se va deja a otro integrante como propietario y sale del proyecto.
+    async pasarPropiedadYSalir(datos: PasarPropiedadDTO): Promise<void> {
+        await this.pasarPropiedad_.ejecutar(datos);
+    }
+
+    /* ---------- Proyectos que ya no están en el servidor ---------- */
+
+    async listarNoDisponibles(datos: ListarNoDisponiblesDTO): Promise<ProyectoNoDisponible[]> {
+        return this.listarNoDisponibles_.ejecutar(datos);
+    }
+
+    async resolverNoDisponible(datos: ResolverNoDisponibleDTO): Promise<void> {
+        await this.resolverNoDisponible_.ejecutar(datos);
     }
 
     /* ---------- Invitaciones ---------- */

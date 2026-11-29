@@ -143,3 +143,23 @@ export const PortadaProyectoDTOSchema = z.object({
     idUsuario: z.number().int().positive(),
 });
 export type PortadaProyectoDTO = z.infer<typeof PortadaProyectoDTOSchema>;
+/* ---------- Propietario que se va y proyectos que desaparecieron del servidor ---------- */
+
+export const PasarPropiedadDTOSchema = z.object({
+    idProyecto: z.number().int(),
+    idUsuarioSolicitante: z.number().int(),
+    mailNuevoPropietario: z.string().trim().email().max(254),
+});
+export type PasarPropiedadDTO = z.infer<typeof PasarPropiedadDTOSchema>;
+
+export const ListarNoDisponiblesDTOSchema = z.object({
+    idUsuario: z.number().int(),
+});
+export type ListarNoDisponiblesDTO = z.infer<typeof ListarNoDisponiblesDTOSchema>;
+
+export const ResolverNoDisponibleDTOSchema = z.object({
+    idProyecto: z.number().int(),
+    idUsuario: z.number().int(),
+    guardarCopia: z.boolean(),
+});
+export type ResolverNoDisponibleDTO = z.infer<typeof ResolverNoDisponibleDTOSchema>;

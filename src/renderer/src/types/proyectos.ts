@@ -7,6 +7,7 @@ export interface Proyecto {
     fechaCreacion: string;
     fechaFin: string | null;
     rol?: RolMiembro; // rol del usuario que consulta, si el backend lo devuelve
+    copiaLocal?: boolean; // copia de un proyecto que se eliminó del servidor: solo en esta compu
     idNodoRaiz: number;
 }
 

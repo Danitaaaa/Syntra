@@ -131,6 +131,7 @@ function ProyectoDetalleContenido({ ID_USUARIO_ACTUAL }: { ID_USUARIO_ACTUAL: nu
                     <AvataresMiembros miembros={miembros} idUsuarioActual={ID_USUARIO_ACTUAL} />
                     <GestionMiembros
                         idProyecto={proyecto.idProyecto}
+                        nombreProyecto={proyecto.nombre}
                         idUsuarioActual={ID_USUARIO_ACTUAL}
                         miembros={miembros}
                         onCambio={recargarMiembros}

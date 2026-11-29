@@ -86,5 +86,4 @@ describe('eliminar proyecto (casos 6, 121, 122)', () => {
         await ejecutar();
         expect(unlink).not.toHaveBeenCalled();
     });
-    it.todo('conservar o no una copia local cuando otro miembro elimina el proyecto (casos 121, 122): no existe en el código aún');
 });

@@ -191,6 +191,11 @@ declare global {
       agregarMiembro: (datos: AgregarMiembroDatos) => Promise<Miembro>;
       quitarMiembro: (datos: QuitarMiembroDatos) => Promise<void>;
       listarMiembros: (criterios: ListarMiembrosCriterios) => Promise<Miembro[]>;
+      // El propietario que se va deja a otro integrante como propietario y sale.
+      pasarPropiedadYSalir: (datos: { idProyecto: number; idUsuarioSolicitante: number; mailNuevoPropietario: string }) => Promise<void>;
+      // Proyectos que desaparecieron del servidor (los eliminó el propietario o te quitaron).
+      listarProyectosNoDisponibles: (datos: { idUsuario: number }) => Promise<{ idProyecto: number; nombre: string }[]>;
+      resolverProyectoNoDisponible: (datos: { idProyecto: number; idUsuario: number; guardarCopia: boolean }) => Promise<void>;
       sincronizarProyecto: (datos: SincronizarProyectoDatos) => Promise<void>;
       unirseAProyecto: (datos: UnirseAProyectoDatos) => Promise<Proyecto>;
       agregarMiembroPorMail: (datos: {

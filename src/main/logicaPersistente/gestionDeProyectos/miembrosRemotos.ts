@@ -9,10 +9,20 @@ export async function idRemotoDe(persistencia: IPersistenciaProyectos, idProyect
     const f = await persistencia.ejecutar<{ id_remoto: string | null }>(
         `SELECT id_remoto FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
     if (!f[0]) throw new Error('Proyecto inexistente');
+    if (!f[0].id_remoto && await esCopiaLocal(persistencia, idProyecto)) {
+        throw new Error('Es una copia local de un proyecto eliminado: no se comparte con nadie.');
+    }
     if (!f[0].id_remoto) {
         throw new Error('El proyecto todavía no se publicó en el servidor. Esperá unos segundos y volvé a intentar.');
     }
     return f[0].id_remoto;
+}
+
+// Copia local de un proyecto eliminado del servidor: no se sincroniza ni se comparte.
+export async function esCopiaLocal(persistencia: IPersistenciaProyectos, idProyecto: number): Promise<boolean> {
+    const f = await persistencia.ejecutar<{ copia_local: boolean }>(
+        `SELECT copia_local FROM proyectos WHERE id_proyecto = $1`, [idProyecto]);
+    return f[0]?.copia_local === true;
 }
 
 export async function asegurarConexion(sincronizador: ISincronizador): Promise<void> {

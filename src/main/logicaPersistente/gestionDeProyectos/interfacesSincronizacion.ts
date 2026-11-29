@@ -57,6 +57,9 @@ export interface ISincronizador {
     // Trae los cambios hechos por otros miembros después de `desdeVersion`.
     recibirCambios(idRemoto: string, desdeVersion: number): Promise<CambiosRemotos>;
 
+    // false si el proyecto ya no está en el servidor o el usuario dejó de tener acceso (lo eliminaron o lo quitaron).
+    proyectoVisible?(idRemoto: string): Promise<boolean>;
+
     // Sube/baja el contenido binario de un archivo.
     subirArchivo(idRemoto: string, idArchivo: number, contenido: Uint8Array): Promise<void>;
     descargarArchivo(idRemoto: string, idArchivo: number): Promise<Uint8Array>;
@@ -72,6 +75,9 @@ export interface ISincronizador {
 
     // Alta/baja de un miembro por mail (sirve para quien todavía no tiene cuenta ni existe en esta base).
     gestionarMiembroPorMail(idRemoto: string, mail: string, accion: 'alta' | 'baja', rol?: RolMiembro): Promise<void>;
+
+    // El propietario conectado deja a otro integrante como propietario y sale, en un solo paso en el servidor.
+    transferirPropiedad?(idRemoto: string, mailNuevo: string): Promise<void>;
 }
 
 /* ---------------- Edición compartida (bloqueos + versiones) ---------------- */
@@ -138,4 +144,6 @@ export type EventoSincronizacion =
     | { tipo: 'conflicto_detectado'; idProyecto: number; clave: ClaveEntidad }
     | { tipo: 'conexion_perdida' }
     | { tipo: 'conexion_recuperada' }
-    | { tipo: 'error_sync'; idProyecto: number; mensaje: string };
+    | { tipo: 'error_sync'; idProyecto: number; mensaje: string }
+    | { tipo: 'proyecto_no_disponible'; idProyecto: number; nombre: string }
+    | { tipo: 'ahora_propietario'; idProyecto: number; nombre: string };

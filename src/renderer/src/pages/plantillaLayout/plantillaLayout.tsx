@@ -6,6 +6,7 @@ import { itemsPrincipales, itemsInferiores, accionesSuperiores, rutaDe } from ".
 import { BarraLateral } from "../../components/layout/barraLateral";
 import { BarraSuperior } from "../../components/layout/barraSuperior";
 import { PanelAyuda } from "../../components/layout/panelAyuda";
+import { AvisoProyectoNoDisponible } from "../../components/proyectos/avisoProyectoNoDisponible";
 import { cerrarSesion } from "../../../lib/sesion";
 import { usarBloqueoSesion } from "../../components/sesionEstudio/bloqueoPracticaActiva";
 
@@ -70,6 +71,7 @@ export function PlantillaLayout({
         </main>
       </div>
       {mostrarAyuda && <PanelAyuda onCerrar={() => setMostrarAyuda(false)} />}
+      <AvisoProyectoNoDisponible />
     </div>
   );
 }
