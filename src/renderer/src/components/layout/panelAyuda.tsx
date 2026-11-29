@@ -23,9 +23,9 @@ interface Integrante {
 }
 
 const INTEGRANTES: Integrante[] = [
-  { nombre: "Dana Diez Gomez", iniciales: "DDG", rol: "Desarrolladora full stack · Diseño e integración", frase: "Si no está en el calendario, no existe", github: "github-dana" },
-  { nombre: "Carolina Magagnini", iniciales: "CM", rol: "Desarrolladora full stack · Material de estudio", github: "github-caro" },
-  { nombre: "Alba Heredia", iniciales: "AH", rol: "Desarrolladora full stack · Usuarios y acceso facial", frase: "bok", github: "github-alba" },
+  { nombre: "Dana Diez Gomez", iniciales: "DDG", rol: "Desarrolladora full stack · Diseño e integración", frase: "Hecho con mate y muchas noches", github: "github-dana" },
+  { nombre: "Carolina Magagnini", iniciales: "CM", rol: "Desarrolladora full stack · Material de estudio", frase: "Primero café, después código", github: "github-caro" },
+  { nombre: "Alba Heredia", iniciales: "AH", rol: "Desarrolladora full stack · Usuarios y acceso facial", frase: "<div>a y bok", github: "github-alba" },
   { nombre: "Ludmila Peretti", iniciales: "LP", rol: "Desarrolladora full stack · Horarios y eventos", github: "github-ludmila" },
 ];
 
