@@ -38,7 +38,7 @@
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/material.png" alt="Material de estudio"><br><b>Material de estudio</b></td>
-    <td align="center"><img src="docs/capturas/flashcards.png" alt="Flashcards"><br><b>Flashcards</b></td>
+    <td align="center"><img src="docs/capturas/metodos.png" alt="Métodos de estudio"><br><b>Métodos de estudio</b></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/sesiones.png" alt="Sesiones de estudio"><br><b>Sesiones de estudio</b></td>
