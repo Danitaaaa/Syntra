@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura · Syntra</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<header class="nav">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="logo.png" alt="">Syntra</a>
+    <nav class="menu" aria-label="Documentación">
+      <a class="opc" href="index.html">Inicio</a>
+      <a data-p="req" href="requerimientos.html">Requerimientos</a>
+      <a data-p="arq" aria-current="page" href="arquitectura.html">Arquitectura</a>
+    </nav>
+    <button class="icono-btn" id="tema" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+<section class="portada">
+  <div class="contenedor">
+    <span class="eyebrow">Documentación</span>
+    <h1>Arquitectura</h1>
+    <p>Cómo está construida Syntra: capas, componentes, patrones, vistas 4+1 y las decisiones detrás de cada una.</p>
+    <div class="chips"><span>Modelo 4+1</span><span>ISO/IEC/IEEE 42010</span><span>Electron</span><span>PostgreSQL</span><span>Supabase</span></div>
+  </div>
+</section>
+<div class="contenedor cuerpo">
+  <nav class="indice" aria-label="En esta página">
+    <b>En esta página</b>
+<a class="n2" href="#introduccion">Introducción</a>
+<a class="n2" href="#contexto">Producto y contexto</a>
+<a class="n2" href="#requerimientos-arquitectonicos">Requerimientos arquitectónicos</a>
+<a class="n3" href="#objetivos">Objetivos clave</a>
+<a class="n3" href="#involucrados">Involucrados</a>
+<a class="n3" href="#consideraciones">Consideraciones del arquitecto</a>
+<a class="n3" href="#restricciones">Restricciones</a>
+<a class="n3" href="#atributos">Atributos de calidad y tácticas</a>
+<a class="n2" href="#patrones">Patrones y principios</a>
+<a class="n3" href="#grasp">Patrones GRASP</a>
+<a class="n3" href="#principios">Principios de diseño</a>
+<a class="n3" href="#patrones-diseno">Patrones de diseño</a>
+<a class="n2" href="#vistas">Vistas de la arquitectura</a>
+<a class="n3" href="#vista-escenarios">Vista de escenarios</a>
+<a class="n3" href="#vista-logica">Vista lógica</a>
+<a class="n3" href="#vista-procesos">Vista de procesos</a>
+<a class="n3" href="#vista-desarrollo">Vista de desarrollo</a>
+<a class="n3" href="#vista-fisica">Vista física</a>
+<a class="n3" href="#consistencia">Consistencia entre vistas</a>
+<a class="n2" href="#decisiones">Decisiones</a>
+<a class="n3" href="#implementacion">Aspectos de implementación</a>
+<a class="n2" href="#analisis">Análisis de la arquitectura</a>
+<a class="n3" href="#escenarios-calidad">Escenarios de calidad</a>
+<a class="n3" href="#riesgos">Riesgos</a>
+  </nav>
+  <main class="contenido">
+<h2 id="introduccion">Introducción</h2>
+<p>Este documento describe la arquitectura de Syntra. Las vistas siguen el modelo <b>4+1 de Kruchten</b>: lógica, de procesos, de desarrollo y física, más los escenarios que las unen. Para hablar de puntos de vista, involucrados, consistencia entre vistas y razón de ser de las decisiones se usa el vocabulario de <b>ISO/IEC/IEEE 42010</b>. El análisis con escenarios de calidad toma la idea de árbol de utilidad de <b>ATAM</b>.</p>
+<table class="t"><thead><tr><th>Vista (4+1)</th><th>Qué muestra en Syntra</th></tr></thead><tbody>
+<tr><td><b>Escenarios</b></td><td>Casos de uso que condicionan la arquitectura.</td></tr>
+<tr><td><b>Lógica</b></td><td>Modelo de dominio, capas, vista detallada con interfaces y modelo de datos.</td></tr>
+<tr><td><b>Procesos</b></td><td>Máquina de estados de la sesión de estudio y flujos principales.</td></tr>
+<tr><td><b>Desarrollo</b></td><td>Paquetes y carpetas del código.</td></tr>
+<tr><td><b>Física</b></td><td>Dónde corre cada parte y con qué servicios se comunica.</td></tr>
+</tbody></table>
+
+<h2 id="contexto">Producto y contexto</h2>
+<p>Syntra es una aplicación de escritorio para estudiantes universitarios, para Windows y Linux. Organiza material de estudio, formación académica, sesiones de estudio con Pomodoro, calendario, metas, tareas, flashcards y otros métodos de estudio con ayuda de IA. Funciona principalmente sin conexión; con conexión sincroniza proyectos colaborativos, se integra con Google Drive y Calendar, controla Spotify y usa una IA en línea.</p>
+<p>Cada instalación trabaja con un usuario activo a la vez. Los datos de uso diario viven en una base PostgreSQL local y solo los proyectos compartidos se sincronizan con Supabase.</p>
+<table class="t"><thead><tr><th>Sistema externo</th><th>Protocolo</th><th>Para qué se usa</th></tr></thead><tbody>
+<tr><td><b>Supabase</b></td><td>HTTPS / WSS</td><td>Autenticación, funciones remotas (RPC), Storage (archivos hasta 50 MB) y Realtime para proyectos colaborativos.</td></tr>
+<tr><td><b>Azure OpenAI (GPT-5 mini)</b></td><td>HTTPS</td><td>IA en línea con texto e imágenes y salida en JSON estructurado.</td></tr>
+<tr><td><b>Ollama + Gemma</b></td><td>HTTP local</td><td>IA local cuando no hay conexión o el usuario la elige.</td></tr>
+<tr><td><b>Google Drive y Calendar</b></td><td>HTTPS, OAuth 2.0</td><td>Sincronizar archivos de Office y mantener un calendario propio de Syntra.</td></tr>
+<tr><td><b>Spotify Web API</b></td><td>HTTPS, OAuth 2.0 con PKCE</td><td>Ver y controlar la reproducción de la app Spotify del usuario (los controles requieren Premium).</td></tr>
+<tr><td><b>Servidor de correo</b></td><td>SMTP sobre TLS</td><td>Códigos de verificación, invitaciones y recordatorios por correo.</td></tr>
+</tbody></table>
+
+<h2 id="requerimientos-arquitectonicos">Requerimientos arquitectónicos</h2>
+<h3 id="objetivos">Objetivos clave</h3>
+<div class="tarjetas">
+<div class="tarjeta"><span class="etq">O1</span><b>Funcionamiento sin conexión</b><span>Material, lectura de documentos, Pomodoro, búsqueda local e IA local siguen disponibles sin internet.</span></div>
+<div class="tarjeta"><span class="etq">O2</span><b>Sincronización confiable</b><span>Nunca perder ni duplicar cambios; una versión desactualizada no sobrescribe una confirmada.</span></div>
+<div class="tarjeta"><span class="etq">O3</span><b>Privacidad de los datos</b><span>Tokens protegidos, sin fotos del rostro, aislamiento por usuario y cumplimiento de la Ley 25.326.</span></div>
+<div class="tarjeta"><span class="etq">O4</span><b>Independencia de proveedores</b><span>Cambiar de servidor de sincronización o de proveedor de IA requiere solo un adaptador nuevo.</span></div>
+<div class="tarjeta"><span class="etq">O5</span><b>Respuesta ágil</b><span>Acciones comunes en 1–2 s, búsqueda sin bloquear e inicio de sesión facial en 3 s o menos.</span></div>
+<div class="tarjeta"><span class="etq">O6</span><b>Mantenibilidad y portabilidad</b><span>Módulos con pruebas unitarias, convenciones comunes, Windows y Linux.</span></div>
+</div>
+<h3 id="involucrados">Involucrados</h3>
+<table class="t"><thead><tr><th>Involucrado</th><th>Interés</th><th>Vistas que lo atienden</th></tr></thead><tbody>
+<tr><td><b>Estudiante</b></td><td>Usabilidad, funcionamiento sin conexión, privacidad de sus datos y tiempos de respuesta.</td><td>Escenarios, procesos, física</td></tr>
+<tr><td><b>Miembros de un proyecto</b></td><td>Permisos claros, no perder cambios, aviso de conflictos y bloqueos.</td><td>Lógica, procesos</td></tr>
+<tr><td><b>Equipo de desarrollo</b></td><td>Modularidad, pruebas, convenciones y facilidad para cambiar un proveedor.</td><td>Lógica, desarrollo</td></tr>
+<tr><td><b>Cátedra</b></td><td>Cumplimiento de IEEE 830 y de la plantilla de arquitectura, trazabilidad.</td><td>Todas</td></tr>
+<tr><td><b>Proveedores externos</b></td><td>Cumplimiento de sus términos de uso y límites de servicio.</td><td>Física, desarrollo</td></tr>
+</tbody></table>
+<h3 id="consideraciones">Consideraciones del arquitecto</h3>
+<ul>
+<li>Una instalación, un usuario activo: no hay concurrencia de usuarios sobre la base local.</li>
+<li>Local primero: toda operación se registra en la base local y la red es un complemento.</li>
+<li>Los tokens y las credenciales de servicios viven solo en el proceso principal de Electron.</li>
+<li>Entre instalaciones solo se comparten nodos, archivos, eventos, metas, tareas y categorías de proyectos, identificados con un UUID además del identificador local.</li>
+<li>La IA nunca decide por el usuario: lo que genera se muestra para revisar antes de guardarse.</li>
+</ul>
+<h3 id="restricciones">Restricciones</h3>
+<table class="t"><thead><tr><th>Tipo</th><th>Restricción</th></tr></thead><tbody>
+<tr><td><b>Tecnología</b></td><td>Electron, Node.js 24.17, PostgreSQL 18, TypeScript y React 18; ejecución nativa en Windows y Linux.</td></tr>
+<tr><td><b>Servicios de terceros</b></td><td>Spotify requiere la app abierta y cuenta Premium; Drive solo para archivos de Office; Calendar solo el calendario creado por Syntra; Supabase con clave pública y políticas de acceso en el servidor.</td></tr>
+<tr><td><b>Normativa</b></td><td>Ley 25.326 de Protección de Datos Personales y términos de uso de las APIs.</td></tr>
+<tr><td><b>Convenciones</b></td><td>Nombres iguales a los de los diagramas, comentario previo a cada función o clase y métodos ordenados por importancia.</td></tr>
+</tbody></table>
+<h3 id="atributos">Atributos de calidad y tácticas</h3>
+<table class="t"><thead><tr><th>Atributo</th><th>Requisito</th><th>Táctica</th></tr></thead><tbody>
+<tr><td><b>Disponibilidad</b></td><td>Funcionar sin internet, con degradación controlada.</td><td>Datos diarios en PostgreSQL local, IA local, selección automática del proveedor de IA y estado de conexión visible.</td></tr>
+<tr><td><b>Fiabilidad</b></td><td>Sin pérdida ni duplicación de cambios, sin sobrescrituras.</td><td>Cola local persistente, envío en lotes idempotentes, bloqueos que vencen a los 120 s y control de versión.</td></tr>
+<tr><td><b>Seguridad</b></td><td>Tokens protegidos, contraseñas con hash, datos aislados por usuario, HTTPS/WSS.</td><td>Tokens solo en el proceso principal con safeStorage, bcrypt, validación de roles y políticas del servidor.</td></tr>
+<tr><td><b>Rendimiento</b></td><td>Acciones en 1–2 s, login facial en 3 s o menos, sincronización en 10 s o menos.</td><td>Búsqueda local asíncrona, lotes de hasta 200 cambios y bloques de hasta 1000.</td></tr>
+<tr><td><b>Modificabilidad</b></td><td>Cambiar de proveedor sin tocar la lógica.</td><td>Interfaces <code>ISincronizador</code>, <code>IBloqueador</code>, <code>IAvisos</code> y una interfaz común para los proveedores de IA.</td></tr>
+<tr><td><b>Portabilidad</b></td><td>Windows y Linux.</td><td>Electron e instalador por sistema.</td></tr>
+</tbody></table>
+
+<h2 id="patrones">Patrones y principios</h2>
+<h3 id="grasp">Patrones GRASP</h3>
+<div class="tarjetas">
+<div class="tarjeta"><b>Controller</b><span>Los handlers IPC de <code>src/main/ipc</code> reciben los pedidos de la interfaz y coordinan la operación.</span></div>
+<div class="tarjeta"><b>Information Expert</b><span>Cada caso de uso conoce las reglas de su operación y resuelve con la información que tiene.</span></div>
+<div class="tarjeta"><b>Creator</b><span>Clases como <code>CrearTarea</code>, <code>CrearEvento</code> o <code>CrearProyecto</code> construyen los objetos cuyos datos manejan.</span></div>
+<div class="tarjeta"><b>Bajo acoplamiento</b><span>Inyección de dependencias por constructor e interfaces como <code>IPersistenciaProyectos</code>.</span></div>
+<div class="tarjeta"><b>Alta cohesión</b><span>La lógica se agrupa por módulo: cada «gestión de …» reúne responsabilidades relacionadas.</span></div>
+</div>
+<h3 id="principios">Principios de diseño</h3>
+<ul>
+<li><b>Responsabilidad única:</b> cada clase hace una cosa (<code>CrearTarea</code> crea, <code>ListarTarea</code> lista).</li>
+<li><b>Abierto/cerrado e inversión de dependencias:</b> la lógica depende de interfaces; un proveedor nuevo se suma sin modificarla.</li>
+<li><b>Encapsulación:</b> la interfaz nunca accede a la base ni a los tokens; todo pasa por el preload.</li>
+<li><b>Programación por contrato:</b> los casos de uso reciben DTO validados con esquemas Zod.</li>
+</ul>
+<h3 id="patrones-diseno">Patrones de diseño</h3>
+<div class="tarjetas">
+<div class="tarjeta"><span class="etq">State</span><b>Sesiones de estudio</b><span>Estados explícitos (sin empezar, en curso, atrasada, completada) con reglas de transición.</span></div>
+<div class="tarjeta"><span class="etq">Observer</span><b>Notificaciones</b><span>La sesión publica eventos y otros componentes reaccionan: avisos en la app y por correo.</span></div>
+<div class="tarjeta"><span class="etq">Strategy</span><b>Proveedores de IA</b><span>Azure OpenAI y Ollama implementan <code>ProveedorModelo</code> y un router elige cuál usar.</span></div>
+<div class="tarjeta"><span class="etq">Adapter</span><b>Sincronización</b><span><code>SincronizadorSupabase</code> implementa <code>ISincronizador</code> y encapsula todo lo de Supabase.</span></div>
+</div>
+
+<h2 id="vistas">Vistas de la arquitectura</h2>
+<h3 id="vista-escenarios">Vista de escenarios</h3>
+<p>Los casos de uso elegidos cubren todos los tipos de procesamiento del sistema: autenticación, operaciones sobre la base local, cálculos, procesos automáticos, inteligencia artificial y comunicación con el servidor de sincronización. Implementarlos permite validar cada capa.</p>
+<figure class="diag"><button type="button" aria-label="Ampliar diagrama de casos de uso arquitectónicos"><img src="diagramas/casos-de-uso-arquitectonicos.png" alt="Diagrama de casos de uso arquitectónicos" loading="lazy"></button><figcaption>Casos de uso arquitectónicos</figcaption></figure>
+<table class="t"><thead><tr><th>Caso de uso</th><th>Por qué es significativo</th></tr></thead><tbody>
+<tr><td><b>Registrar usuario y datos biométricos</b></td><td>Seguridad: crea la identidad, valida el correo con un servicio externo y registra la plantilla del rostro.</td></tr>
+<tr><td><b>Iniciar sesión</b></td><td>Seguridad: acceso con contraseña o reconocimiento facial.</td></tr>
+<tr><td><b>Recuperar contraseña</b></td><td>Verifica la identidad con un código por correo.</td></tr>
+<tr><td><b>Registrar, ver, modificar y eliminar archivo</b></td><td>Patrón de alta, consulta, modificación y baja sobre la base local y el sistema de archivos.</td></tr>
+<tr><td><b>Buscar archivo o carpeta</b></td><td>Búsqueda local con índices ante el crecimiento de los datos.</td></tr>
+<tr><td><b>Conectar y abrir con Google Drive</b></td><td>Servicio externo: autoriza la cuenta y trae la versión de Drive.</td></tr>
+<tr><td><b>Registrar formación y leer plan con IA</b></td><td>Transacción compleja: formación, materias y plan de estudios.</td></tr>
+<tr><td><b>Unirse a un proyecto y sincronizar</b></td><td>Proceso automático: envía pendientes, recibe cambios remotos y detecta conflictos.</td></tr>
+<tr><td><b>Generar estadísticas</b></td><td>Consultas agregadas sobre la base local sin bloquear la interfaz.</td></tr>
+<tr><td><b>Editar un elemento compartido</b></td><td>Adquiere, renueva y libera bloqueos para evitar sobrescrituras.</td></tr>
+<tr><td><b>Activar el modo voz</b></td><td>Accesibilidad: interacción por voz y teclado y compatibilidad con lectores de pantalla.</td></tr>
+</tbody></table>
+
+<h3 id="vista-logica">Vista lógica</h3>
+<p>Las capas y el proceso de Electron que ejecuta cada una:</p>
+<figure class="diag"><button type="button" aria-label="Ampliar vista global de capas"><img src="diagramas/capas.png" alt="Vista global de capas" loading="lazy"></button><figcaption>Vista global de capas</figcaption></figure>
+<table class="t"><thead><tr><th>Capa</th><th>Responsabilidad</th></tr></thead><tbody>
+<tr><td><b>Presentación (renderer)</b></td><td>Pantallas en React; envía pedidos al proceso principal por IPC y no accede a servicios ni a tokens.</td></tr>
+<tr><td><b>Lógica persistente</b></td><td>Reglas de negocio de cada módulo («Gestión de …») que leen y escriben datos.</td></tr>
+<tr><td><b>Lógica no persistente</b></td><td>Pomodoro, modo voz y validación de permisos por rol, sin estado almacenado.</td></tr>
+<tr><td><b>Integraciones externas</b></td><td>Adaptadores de sincronización, IA, Google, Spotify y notificaciones.</td></tr>
+<tr><td><b>Administración de persistencia</b></td><td>Materializa y desmaterializa en PostgreSQL local; archivos y almacén de tokens.</td></tr>
+</tbody></table>
+<figure class="diag"><button type="button" aria-label="Ampliar vista detallada"><img src="diagramas/vista-detallada.png" alt="Vista detallada con interfaces" loading="lazy"></button><figcaption>Vista detallada con interfaces</figcaption></figure>
+<h4>Modelo de dominio</h4>
+<figure class="diag"><button type="button" aria-label="Ampliar diagrama de clases" data-src="diagramas/clases.svg"><img src="diagramas/clases.svg" alt="Diagrama de clases" loading="lazy"></button><figcaption>Diagrama de clases</figcaption></figure>
+<h4>Modelo de datos</h4>
+<p>Las entidades compartidas llevan un identificador global (UUID) además del local, porque los identificadores locales se generan en cada instalación y chocarían entre usuarios.</p>
+<figure class="diag"><button type="button" aria-label="Ampliar diagrama de base de datos"><img src="diagramas/base-de-datos.png" alt="Diagrama de base de datos" loading="lazy"></button><figcaption>Diagrama de base de datos</figcaption></figure>
+
+<h3 id="vista-procesos">Vista de procesos</h3>
+<figure class="diag"><button type="button" aria-label="Ampliar máquina de estados"><img src="diagramas/estados-sesion.png" alt="Máquina de estados de la sesión de estudio" loading="lazy"></button><figcaption>Máquina de estados de SesiónEstudio</figcaption></figure>
+<table class="t"><thead><tr><th>Flujo</th><th>Cómo funciona</th></tr></thead><tbody>
+<tr><td><b>Login facial</b></td><td>La cámara captura el rostro, la interfaz calcula un vector de 128 dimensiones y el proceso principal lo compara por distancia euclídea con los rostros guardados (umbral 0,5). No se guardan fotos.</td></tr>
+<tr><td><b>Sincronización de un proyecto</b></td><td>Cada cambio entra en la cola local. Con conexión se envían lotes de hasta 200 cambios, que se marcan como enviados recién cuando el servidor los acepta; después se reciben bloques de hasta 1000. Si la versión base quedó vieja, se detecta el conflicto sin sobrescribir.</td></tr>
+<tr><td><b>Edición compartida</b></td><td>Se toma un bloqueo temporal que vence a los 120 s, se renueva mientras se edita y se libera al terminar. Realtime avisa a los demás miembros.</td></tr>
+<tr><td><b>Selección de IA</b></td><td>Se verifica cada proveedor: con conexión y clave se usa GPT-5 mini; si no, Gemma con Ollama. La IA local tiene un límite de 120 s y el usuario puede cancelar.</td></tr>
+</tbody></table>
+
+<h3 id="vista-desarrollo">Vista de desarrollo</h3>
+<figure class="diag"><button type="button" aria-label="Ampliar diagrama de paquetes"><img src="diagramas/paquetes.png" alt="Diagrama de paquetes" loading="lazy"></button><figcaption>Diagrama de paquetes</figcaption></figure>
+<table class="t"><thead><tr><th>Carpeta</th><th>Contenido</th><th>Capa</th></tr></thead><tbody>
+<tr><td><code>src/renderer/</code></td><td>Pantallas en React, modelos de rostro y componentes.</td><td>Presentación</td></tr>
+<tr><td><code>src/preload/</code></td><td>Puente entre la interfaz y el proceso principal (<code>window.api</code>).</td><td>Presentación</td></tr>
+<tr><td><code>src/main/ipc/</code></td><td>Un handler por módulo: valida con Zod y llama a la fachada.</td><td>Comunicación</td></tr>
+<tr><td><code>src/main/administracionDePersistencia/</code></td><td>Fachadas: un único punto de entrada por módulo.</td><td>Administración</td></tr>
+<tr><td><code>src/main/logicaPersistente/</code></td><td>Casos de uso por módulo: usuarios, material, materias, sesiones, métodos, eventos, metas, tareas, proyectos y más.</td><td>Lógica persistente</td></tr>
+<tr><td><code>src/main/logicaNoPersistente/</code></td><td>IA, dictado, notificaciones, lectura de planes, Drive, Calendar y Spotify.</td><td>Lógica no persistente</td></tr>
+<tr><td><code>src/main/persistencia/</code></td><td>Conexión a PostgreSQL y ejecución de SQL.</td><td>Persistencia</td></tr>
+<tr><td><code>db/init/</code></td><td>Scripts SQL numerados que crean y actualizan las tablas.</td><td>Base de datos</td></tr>
+</tbody></table>
+
+<h3 id="vista-fisica">Vista física</h3>
+<figure class="diag"><button type="button" aria-label="Ampliar vista de despliegue"><img src="diagramas/despliegue.png" alt="Vista de despliegue" loading="lazy"></button><figcaption>Vista de despliegue</figcaption></figure>
+
+<h3 id="consistencia">Consistencia entre vistas</h3>
+<table class="t"><thead><tr><th>Subsistema</th><th>Clases del dominio</th><th>Implementación</th><th>Nodo físico</th></tr></thead><tbody>
+<tr><td><b>Usuarios</b></td><td>Usuario, Sesión</td><td><code>gestionDeUsuarios</code></td><td>App, cámara</td></tr>
+<tr><td><b>Métodos de estudio</b></td><td>Mazo, Flashcard, HistorialRepetición, Dificultad</td><td><code>gestionDeMaterialIA</code>, <code>ia</code></td><td>App, PostgreSQL, IA</td></tr>
+<tr><td><b>Sesiones de estudio</b></td><td>SesiónEstudio, Materia</td><td><code>gestionDeSesionEstudio</code></td><td>App, PostgreSQL</td></tr>
+<tr><td><b>Proyectos</b></td><td>Proyecto, ProyectoMiembro, Tarea, Meta, Evento</td><td><code>gestionDeProyectos</code></td><td>App, PostgreSQL, Supabase</td></tr>
+<tr><td><b>Material de estudio</b></td><td>Nodo, Archivo</td><td><code>gestionMaterialEstudio</code></td><td>App, carpeta de Syntra, PostgreSQL</td></tr>
+<tr><td><b>Eventos y notificaciones</b></td><td>Evento, Notificación, CategoríaEvento, Prioridad</td><td><code>gestionDeEventos</code>, <code>gestionDeNotificaciones</code></td><td>App, SMTP</td></tr>
+<tr><td><b>Materias y formación</b></td><td>Materia, Formación, Cuaderno</td><td><code>gestionDeMaterias</code>, <code>lectorPlanEstudios</code></td><td>App, GPT-5 mini, PostgreSQL</td></tr>
+<tr><td><b>Copia de seguridad</b></td><td>—</td><td><code>gestionDeCopiaSeguridad</code></td><td>App, Drive API</td></tr>
+<tr><td><b>Chat con IA</b></td><td>—</td><td><code>gestionDeChatIA</code>, <code>ia</code></td><td>App, GPT-5 mini, micrófono</td></tr>
+<tr><td><b>Google y Spotify</b></td><td>—</td><td><code>drive</code>, <code>spotify</code></td><td>App, APIs de Google y Spotify</td></tr>
+<tr><td><b>Modo voz</b></td><td>—</td><td><code>dictado</code></td><td>App, micrófono, parlantes</td></tr>
+</tbody></table>
+
+<h2 id="decisiones">Decisiones</h2>
+<table class="t"><thead><tr><th>Decisión</th><th>Alternativa descartada</th><th>Razón</th></tr></thead><tbody>
+<tr><td><b>Aplicación de escritorio con Electron</b></td><td>Aplicación web</td><td>Funcionar sin conexión, usar cámara, micrófono y carpetas locales, y ejecutar IA local.</td></tr>
+<tr><td><b>PostgreSQL local para el uso diario</b></td><td>Base solo en la nube</td><td>Disponibilidad sin internet y respuesta inmediata.</td></tr>
+<tr><td><b>Supabase detrás de interfaces</b></td><td>Llamadas directas desde la lógica</td><td>Cambiar de proveedor con un único adaptador nuevo.</td></tr>
+<tr><td><b>UUID además del identificador local</b></td><td>Solo identificador autoincremental</td><td>Los autoincrementales de cada instalación chocan entre usuarios; el UUID lo evita sin coordinar.</td></tr>
+<tr><td><b>IA en línea y local con interfaz común</b></td><td>Un único proveedor</td><td>Seguir funcionando sin conexión y permitir que los datos no salgan del equipo.</td></tr>
+<tr><td><b>Tokens solo en el proceso principal</b></td><td>Tokens accesibles desde la interfaz</td><td>Reducir la exposición ante fallas de la interfaz.</td></tr>
+</tbody></table>
+<h3 id="implementacion">Aspectos de implementación</h3>
+<ul>
+<li><b>Lenguaje y plataforma:</b> TypeScript sobre Electron y Node.js, con interfaz en React.</li>
+<li><b>Persistencia:</b> PostgreSQL local y Supabase para los proyectos compartidos.</li>
+<li><b>Pruebas:</b> unitarias por módulo con Vitest y scripts con tsx.</li>
+<li><b>Configuración:</b> credenciales y direcciones de los servicios en variables de entorno.</li>
+</ul>
+
+<h2 id="analisis">Análisis de la arquitectura</h2>
+<h3 id="escenarios-calidad">Escenarios de calidad</h3>
+<table class="t"><thead><tr><th>#</th><th>Estímulo</th><th>Respuesta esperada</th><th>Medida</th><th>Táctica</th></tr></thead><tbody>
+<tr><td>E1</td><td>Se crea una flashcard sin conexión</td><td>Se guarda localmente y queda disponible</td><td>1–2 s</td><td>Base local</td></tr>
+<tr><td>E2</td><td>Un miembro edita un archivo que otro está editando</td><td>Se informa quién tiene el bloqueo</td><td>Vence a los 120 s</td><td>Bloqueos</td></tr>
+<tr><td>E3</td><td>Dos miembros guardan sobre la misma versión</td><td>Se detecta el conflicto y no se sobrescribe</td><td>0 sobrescrituras</td><td>Control de versión</td></tr>
+<tr><td>E4</td><td>Se corta la red durante una sincronización</td><td>Se reintenta sin duplicar cambios</td><td>0 duplicados</td><td>Cola e idempotencia</td></tr>
+<tr><td>E5</td><td>Se pide un resumen con IA sin conexión</td><td>Se usa la IA local y se avisa</td><td>120 s o menos</td><td>Proveedor de respaldo</td></tr>
+<tr><td>E6</td><td>Inicio de sesión con el rostro</td><td>Se autentica o se rechaza</td><td>3 s o menos</td><td>Comparación local</td></tr>
+<tr><td>E7</td><td>Se cambia el servidor de sincronización</td><td>Solo se reemplaza el adaptador</td><td>Sin cambios en la lógica</td><td>Adaptador</td></tr>
+<tr><td>E8</td><td>Pasan 60 días desde una repetición</td><td>Se elimina el historial automáticamente</td><td>Diario</td><td>Tarea programada</td></tr>
+</tbody></table>
+<h3 id="riesgos">Riesgos</h3>
+<table class="t"><thead><tr><th>Riesgo</th><th>Impacto</th><th>Mitigación</th></tr></thead><tbody>
+<tr><td>Los vectores faciales se guardan sin cifrar en la base local.</td><td>Exposición de datos biométricos.</td><td>Cifrarlos como mejora futura y documentar la limitación.</td></tr>
+<tr><td>En Linux, el cifrado de tokens depende del llavero del sistema.</td><td>Sin llavero no hay cifrado.</td><td>Detectarlo, avisar y no guardar tokens sin cifrar.</td></tr>
+<tr><td>Equipos con poca RAM pueden trabarse con la IA local.</td><td>Mala experiencia o pérdida de trabajo.</td><td>Verificar requisitos mínimos y permitir desactivarla.</td></tr>
+<tr><td>Dependencia de Supabase y de los límites del plan gratuito.</td><td>Interrupción de la colaboración.</td><td>Adaptador intercambiable y mensajes claros ante los límites.</td></tr>
+</tbody></table>
+
+  </main>
+</div>
+<footer>
+  <div class="contenedor">
+    <span>Syntra · Seminario Integrador · UTN FRVM · 2026</span>
+    <a href="index.html#docs">Volver a la documentación</a>
+  </div>
+</footer>
+<script src="doc.js"></script>
+</body>
+</html>

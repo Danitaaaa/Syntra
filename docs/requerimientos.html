@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requerimientos · Syntra</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<header class="nav">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="logo.png" alt="">Syntra</a>
+    <nav class="menu" aria-label="Documentación">
+      <a class="opc" href="index.html">Inicio</a>
+      <a data-p="req" aria-current="page" href="requerimientos.html">Requerimientos</a>
+      <a data-p="arq" href="arquitectura.html">Arquitectura</a>
+    </nav>
+    <button class="icono-btn" id="tema" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+<section class="portada">
+  <div class="contenedor">
+    <span class="eyebrow">Documentación</span>
+    <h1>Especificación de requerimientos</h1>
+    <p>Qué hace Syntra y bajo qué condiciones: funciones, interfaces, rendimiento, seguridad y atributos de calidad. Elaborada según IEEE 830.</p>
+    <div class="chips"><span>IEEE 830</span><span>Requerimientos funcionales</span><span>Requerimientos no funcionales</span><span>Casos de uso</span></div>
+  </div>
+</section>
+<div class="contenedor cuerpo">
+  <nav class="indice" aria-label="En esta página">
+    <b>En esta página</b>
+<a class="n2" href="#introduccion">Introducción</a>
+<a class="n3" href="#proposito">Propósito</a>
+<a class="n3" href="#ambito-del-sistema">Ámbito del Sistema</a>
+<a class="n3" href="#definiciones-acronimos-y-abreviaturas">Definiciones, Acrónimos y Abreviaturas</a>
+<a class="n2" href="#descripcion-general">Descripción general</a>
+<a class="n3" href="#perspectiva-del-producto">Perspectiva del producto</a>
+<a class="n3" href="#funciones-del-producto">Funciones del producto</a>
+<a class="n3" href="#caracteristicas-de-los-usuarios">Características de los usuarios</a>
+<a class="n3" href="#restricciones">Restricciones</a>
+<a class="n3" href="#suposiciones-y-dependencias">Suposiciones y dependencias</a>
+<a class="n3" href="#requisitos-futuros">Requisitos futuros</a>
+<a class="n2" href="#requisitos-especificos">Requisitos específicos</a>
+<a class="n3" href="#interfaces-externas">Interfaces Externas</a>
+<a class="n3" href="#funciones">Funciones</a>
+<a class="n3" href="#usuario-registro-sesion-y-perfil">Usuario (registro, sesión y perfil)</a>
+<a class="n3" href="#material-de-estudio">Material de estudio</a>
+<a class="n3" href="#notas-rapidas">Notas rápidas</a>
+<a class="n3" href="#materias-y-formacion-academica">Materias y formación académica</a>
+<a class="n3" href="#horarios-de-cursado">Horarios de cursado</a>
+<a class="n3" href="#cuadernos-y-notas-de-examen">Cuadernos y notas de examen</a>
+<a class="n3" href="#eventos-calendario-cronograma-y-notificaciones">Eventos, calendario, cronograma y notificaciones</a>
+<a class="n3" href="#metas">Metas</a>
+<a class="n3" href="#tareas">Tareas</a>
+<a class="n3" href="#asistente-de-ia">Asistente de IA</a>
+<a class="n3" href="#gestion-de-proyectos">Gestión de proyectos</a>
+<a class="n3" href="#miembros-de-un-proyecto">Miembros de un proyecto</a>
+<a class="n3" href="#sincronizacion-edicion-compartida-y-conflictos">Sincronización, edición compartida y conflictos</a>
+<a class="n3" href="#integracion-con-google">Integración con Google</a>
+<a class="n3" href="#spotify">Spotify</a>
+<a class="n3" href="#copia-de-seguridad">Copia de seguridad</a>
+<a class="n3" href="#bienestar">Bienestar</a>
+<a class="n3" href="#modo-voz-y-accesibilidad">Modo voz y accesibilidad</a>
+<a class="n3" href="#requisitos-de-rendimiento">Requisitos de Rendimiento</a>
+<a class="n3" href="#restricciones-de-diseno">Restricciones de Diseño</a>
+<a class="n3" href="#atributos-del-sistema">Atributos del Sistema</a>
+<a class="n3" href="#seguridad">Seguridad</a>
+<a class="n3" href="#fiabilidad">Fiabilidad</a>
+<a class="n3" href="#otros-requisitos">Otros Requisitos</a>
+<a class="n2" href="#requerimientos-no-funcionales">Requerimientos no funcionales</a>
+<a class="n3" href="#seguridad-y-robustez">Seguridad y Robustez</a>
+<a class="n3" href="#usabilidad-y-experiencia-de-usuario">Usabilidad y experiencia de Usuario</a>
+<a class="n3" href="#accesibilidad">Accesibilidad</a>
+<a class="n3" href="#rendimiento">Rendimiento</a>
+<a class="n3" href="#confiabilidad-y-robustez">Confiabilidad y robustez</a>
+<a class="n3" href="#disponibilidad-y-continuidad-operativa">Disponibilidad y continuidad operativa</a>
+<a class="n3" href="#compatibilidad-y-portabilidad">Compatibilidad y portabilidad</a>
+<a class="n3" href="#inteligencia-artificial">Inteligencia Artificial</a>
+<a class="n3" href="#escalabilidad">Escalabilidad</a>
+<a class="n2" href="#casos-de-uso">Casos de uso</a>
+  </nav>
+  <main class="contenido">
+<h2 id="introduccion">Introducción</h2>
+<p>Los estudiantes suelen tener su material, sus horarios y sus herramientas de estudio repartidos en varias aplicaciones, lo que dificulta organizar y sostener una rutina. Syntra nace como una propuesta a esa necesidad, es una aplicación de escritorio que reúne en un solo lugar la gestión del material de estudio, la planificación académica y distintos métodos de estudio, con acceso seguro mediante reconocimiento facial y un diseño accesible para personas con discapacidad visual.</p>
+<p>En la sección de introducción se presenta la Especificación de Requisitos de Software (ERS) de Syntra, elaborada según el estándar IEEE 830. Se describe el propósito del documento, el ámbito del sistema, los términos utilizados, las referencias consultadas y la organización del resto de la especificación.</p>
+<h3 id="proposito">Propósito</h3>
+<p>Este documento especifica los requerimientos funcionales y no funcionales de Syntra, una aplicación de escritorio para organizar y acceder a material de estudio, con autenticación por reconocimiento facial. Su objetivo es describir de forma clara, verificable y trazable qué debe hacer el sistema.</p>
+<p>El documento está dirigido a:</p>
+<ul>
+<li>El equipo de desarrollo (Diez Gomez, Heredia, Magagnini y Peretti), como referencia para diseñar, implementar y probar el sistema.</li>
+<li>Los docentes de la cátedra Seminario Integrador, como herramienta de evaluación y seguimiento del proyecto.</li>
+</ul>
+<h3 id="ambito-del-sistema">Ámbito del Sistema</h3>
+<p>Nombre del sistema: Syntra.</p>
+<p>Qué hará el sistema:</p>
+<p>Syntra es una aplicación de escritorio para Windows y Linux que centraliza la organización del estudio de un estudiante. El sistema:</p>
+<ul>
+<li>Permitirá registrarse e iniciar sesión con correo y contraseña, con contraseña o con reconocimiento facial, aislará los datos y la configuración de cada usuario.</li>
+<li>Permitirá subir, crear, clasificar, buscar, ver, editar, exportar, eliminar archivos y carpetas de estudio, y asociarlos a materias.</li>
+<li>Gestionará la formación académica del estudiante: plan de estudios, materias, correlativas, cuatrimestres, horarios de cursado y notas de exámenes.</li>
+<li>Ofrecerá herramientas de estudio: sesiones de estudio con técnica Pomodoro, flashcards y decks con repetición espaciada, cuadernos, notas rápidas, metas, cuestionarios, mapas mentales y guías de preguntas.</li>
+<li>Incluirá un calendario de eventos con recordatorios y notificaciones, además un dashboard con acceso rápido a materiales, recordatorios y estadísticas de uso con su progreso.</li>
+<li>Permitirá proyectos colaborativos entre usuarios, sincronizados a través de un servidor, que además guardará una copia de seguridad de los datos.</li>
+<li>Se integrará con servicios externos: Google Drive, Google Docs, Google Calendar, Spotify y con dos servicios de inteligencia artificial para generar flashcards, resúmenes, cuestionarios, itinerarios de estudio y recomendaciones de material: una IA en línea, que se usa cuando hay</li>
+<li>conexión a internet, y una IA local, que se ejecuta en el equipo del usuario y permite seguir usando estas funciones sin conexión. El sistema elegirá automáticamente cuál usar según el estado de la conexión.</li>
+<li>Ofrecerá accesibilidad para personas ciegas o con baja visión: comandos de voz, lectura de documentos en voz alta, navegación completa por teclado, compatibilidad con lectores de pantalla y temas de alto contraste.</li>
+<li>Qué no hará el sistema:</li>
+<li>No será una plataforma de gestión académica institucional: no reemplaza los sistemas de la universidad ni registra calificaciones oficiales.</li>
+<li>No almacenará fotografías del rostro de los usuarios, solo plantillas biométricas (embeddings) cifradas.</li>
+<li>No garantizará el funcionamiento sin conexión de las funciones que dependen de servicios externos (IA, sincronización, Google, Spotify). Sin internet, las funciones de IA pasarán a la IA local, que puede tener menos capacidades o dar respuestas menos precisas.</li>
+<li>Beneficios, objetivos y metas:</li>
+<li>Centralizar en una sola aplicación el material, los horarios, el calendario y las herramientas de estudio, que hoy el estudiante suele tener dispersos en varias herramientas.</li>
+<li>Agilizar y asegurar el acceso mediante reconocimiento facial, sin almacenar imágenes.</li>
+<li>Mejorar la organización y el rendimiento con métodos de estudio comprobados (Pomodoro, repetición espaciada) y estadísticas de progreso.</li>
+<li>Promover la inclusión con un sistema plenamente utilizable por personas ciegas o con baja visión.</li>
+<li>Funcionar sin conexión en las funciones principales (gestión de material, lectura de documentos, sesiones con Pomodoro y búsqueda local) y de la asistencia por inteligencia artificial, que pasa a la IA local cuando no hay internet.</li>
+<li>Favorecer el trabajo en equipo con proyectos colaborativos.</li>
+</ul>
+<h3 id="definiciones-acronimos-y-abreviaturas">Definiciones, Acrónimos y Abreviaturas</h3>
+<table class="t"><thead><tr><th>Término</th><th>Definición</th></tr></thead><tbody>
+<tr><td><b>ERS</b></td><td>Especificación de Requisitos de Software.</td></tr>
+<tr><td><b>RF</b></td><td>Requerimiento funcional: lo que el sistema debe hacer.</td></tr>
+<tr><td><b>RNF</b></td><td>Requerimiento no funcional: una restricción o atributo de calidad del sistema.</td></tr>
+<tr><td><b>CU</b></td><td>Caso de uso.</td></tr>
+<tr><td><b>IA</b></td><td>Inteligencia Artificial.</td></tr>
+<tr><td><b>API</b></td><td>Interfaz de programación de aplicaciones, usada para integrarse con servicios externos.</td></tr>
+<tr><td><b>UI/UX</b></td><td>Interfaz de usuario/ experiencia de usuario.</td></tr>
+<tr><td><b>Embedding</b></td><td>Representación numérica cifrada de los rasgos faciales, que se guarda en lugar de la fotografía.</td></tr>
+<tr><td><b>Dashboard</b></td><td>Pantalla principal con accesos rápidos a materiales, recordatorios, calendario y estadísticas.</td></tr>
+<tr><td><b>Pomodoro</b></td><td>Técnica de estudio que alterna intervalos de concentración con descansos breves.</td></tr>
+<tr><td><b>Flashcard</b></td><td>Tarjeta de memoria con una pregunta en el anverso y una respuesta en el reverso.</td></tr>
+<tr><td><b>Deck</b></td><td>Conjunto de flashcards agrupadas por tema o materia.</td></tr>
+<tr><td><b>Repetición espaciada</b></td><td>Técnica que programa el repaso de cada flashcard a intervalos crecientes según su dificultad.</td></tr>
+<tr><td><b>Cuaderno</b></td><td>Espacio de notas del usuario asociado a una materia.</td></tr>
+<tr><td><b>Proyecto</b></td><td>Espacio colaborativo compartido entre varios usuarios, con miembros y roles.</td></tr>
+<tr><td><b>Conflicto de edición</b></td><td>Situación en la que dos miembros modifican el mismo elemento compartido a la vez.</td></tr>
+<tr><td><b>IA en línea</b></td><td>Servicio de inteligencia artificial externo (GPT-5-mini en Azure) al que se accede por internet.</td></tr>
+<tr><td><b>IA local</b></td><td>Modelo de inteligencia artificial (Gemma) que se ejecuta en el equipo del usuario mediante Ollama, sin conexión.</td></tr>
+<tr><td><b>IPC</b></td><td>Comunicación entre procesos (Inter-Process Communication) que usa Electron para conectar la interfaz con el proceso principal.</td></tr>
+<tr><td><b>Preload</b></td><td>Script de Electron que expone a la interfaz una API limitada y controlada del proceso principal.</td></tr>
+<tr><td><b>Renderer</b></td><td>Proceso de Electron que muestra la interfaz de usuario.</td></tr>
+<tr><td><b>DTO</b></td><td>Objeto de transferencia de datos que define y valida los datos de entrada de una operación.</td></tr>
+<tr><td><b>Token</b></td><td>Credencial temporal que autoriza el acceso a un servicio externo.</td></tr>
+<tr><td><b>OAuth 2.0</b></td><td>Protocolo estándar de autorización para acceder a servicios de terceros sin compartir la contraseña.</td></tr>
+<tr><td><b>PKCE</b></td><td>Extensión de OAuth 2.0 que protege el flujo de autorización en aplicaciones de escritorio.</td></tr>
+<tr><td><b>Supabase</b></td><td>Plataforma de backend usada como servidor de sincronización de proyectos colaborativos.</td></tr>
+<tr><td><b>Ollama</b></td><td>Herramienta que permite ejecutar modelos de IA de forma local.</td></tr>
+<tr><td><b>WCAG</b></td><td>Pautas de Accesibilidad para el Contenido Web, del W3C.</td></tr>
+</tbody></table>
+<h2 id="descripcion-general">Descripción general</h2>
+<h3 id="perspectiva-del-producto">Perspectiva del producto</h3>
+<p>Syntra es una aplicación de escritorio multiplataforma orientada a apoyar la organización del estudio y el trabajo académico. Permite gestionar material de estudio, materias, horarios, eventos, metas, flashcards, cuadernos, proyectos colaborativos, sesiones de estudio e integraciones con servicios externos.</p>
+<p>El sistema funciona como una aplicación independiente sobre Electron y está compuesto por los siguientes elementos:</p>
+<ul>
+<li>Proceso de interfaz: desarrollado con React y TypeScript.</li>
+<li>Proceso principal: contiene la lógica de negocio, la persistencia y las integraciones externas.</li>
+<li>Preload: expone una API controlada al proceso de interfaz mediante window.api.</li>
+<li>Comunicación interna: IPC de Electron.</li>
+<li>Base de datos: PostgreSQL.</li>
+<li>Persistencia de archivos: sistema de archivos local.</li>
+<li>Servicios externos: Google Drive, Spotify, correo electrónico y modelos de inteligencia artificial.</li>
+<li>La arquitectura de contexto de Syntra se basa alrededor de una interfaz de usuario desarrollada en React, a través de la cual los usuarios interactúan con el sistema. Las solicitudes generadas en esta capa son orientadas mediante la API expuesta por preload y los mecanismos IPC de Electron, que permiten una comunicación segura con el proceso principal. A continuación, la lógica de negocio procesa cada operación y coordina el acceso a los distintos recursos del sistema, incluyendo la base de datos PostgreSQL, el almacenamiento local de archivos y las integraciones con servicios externos como Google Drive, Spotify, plataformas de inteligencia artificial y servicios de correo electrónico. Este esquema garantiza una separación clara de responsabilidades y reduce el acoplamiento entre la interfaz de usuario y los componentes de persistencia e integración.</li>
+<li>Syntra no reemplaza el entorno de trabajo habitual del estudiante, sino que lo complementa mediante un espacio centralizado para organizar materiales, planificar actividades y aplicar métodos de estudio.</li>
+</ul>
+<h3 id="funciones-del-producto">Funciones del producto</h3>
+<p>Las funciones principales se agrupan en los siguientes módulos:</p>
+<h4>Gestión de usuarios</h4>
+<ul>
+<li>Registrar usuarios.</li>
+<li>Validar el correo electrónico.</li>
+<li>Iniciar sesión mediante contraseña o reconocimiento facial.</li>
+<li>Recuperar y cambiar contraseñas.</li>
+<li>Actualizar datos personales y fotografía de perfil.</li>
+<li>Seleccionar avatar y paleta de colores.</li>
+<li>Acceder a un modo de navegación y lectura por voz.</li>
+</ul>
+<h4>Organización académica</h4>
+<ul>
+<li>Administrar materias y carreras o formaciones.</li>
+<li>Cargar planes de estudio.</li>
+<li>Identificar materias correlativas.</li>
+<li>Organizar horarios de clases.</li>
+<li>Registrar eventos y notificaciones.</li>
+<li>Visualizar cronogramas personales y de proyectos.</li>
+</ul>
+<h4>Gestión de material de estudio</h4>
+<ul>
+<li>Crear carpetas y archivos.</li>
+<li>Organizar el material jerárquicamente.</li>
+<li>Buscar archivos y carpetas.</li>
+<li>Visualizar y editar documentos PDF, Word y Excel.</li>
+<li>Importar y exportar materiales.</li>
+<li>Integrar Google Drive.</li>
+</ul>
+<h4>Métodos de estudio</h4>
+<ul>
+<li>Crear flashcards y mazos.</li>
+<li>Aplicar repetición espaciada.</li>
+<li>Crear cuadernos y notas.</li>
+<li>Generar resúmenes.</li>
+<li>Generar cuestionarios.</li>
+<li>Crear mapas mentales.</li>
+<li>Resolver ejercicios y guías de preguntas.</li>
+<li>Mantener conversaciones con un asistente de inteligencia artificial.</li>
+</ul>
+<h4>Sesiones de estudio</h4>
+<ul>
+<li>Crear sesiones de estudio.</li>
+<li>Asociar objetivos y materiales.</li>
+<li>Configurar la práctica activa.</li>
+<li>Utilizar temporizador Pomodoro.</li>
+<li>Integrar flashcards.</li>
+<li>Registrar estadísticas de la sesión.</li>
+<li>Reproducir música mediante Spotify.</li>
+</ul>
+<h4>Proyectos colaborativos</h4>
+<ul>
+<li>Crear proyectos.</li>
+<li>Invitar o vincular miembros.</li>
+<li>Distribuir tareas.</li>
+<li>Asignar responsables.</li>
+<li>Configurar prioridades y fechas límite.</li>
+<li>Registrar conflictos y cambios.</li>
+<li>Visualizar el estado y las estadísticas del proyecto.</li>
+</ul>
+<h4>Estadísticas y bienestar</h4>
+<ul>
+<li>Consultar estadísticas de sesiones.</li>
+<li>Consultar estadísticas de metas y proyectos.</li>
+<li>Revisar el progreso de cuestionarios y flashcards.</li>
+<li>Configurar recordatorios y avisos de bienestar.</li>
+</ul>
+<h3 id="caracteristicas-de-los-usuarios">Características de los usuarios</h3>
+<p>El usuario principal de Syntra es el estudiante universitario o terciario que necesita organizar materiales académicos y planificar sus actividades.</p>
+<table class="t"><thead><tr><th>Característica</th><th>Descripción</th></tr></thead><tbody><tr><td><b>Experiencia con la tecnología</b></td><td>Uso básico a intermedio de aplicaciones informáticas</td></tr><tr><td><b>Rol principal</b></td><td>Estudiante</td></tr><tr><td><b>Rol secundario</b></td><td>Integrante de proyectos académicos</td></tr><tr><td><b>Conocimientos académicos</b></td><td>Dependen del nivel de estudio y las materias cursadas</td></tr><tr><td><b>Necesidades principales</b></td><td>Organizar el material, recordar tareas y mejorar hábitos de estudio</td></tr><tr><td><b>Dispositivos esperados</b></td><td>Computadoras personales con Windows o Linux</td></tr><tr><td><b>Accesibilidad</b></td><td>Algunos usuarios pueden requerir navegación por teclado, lector de pantalla o control por voz</td></tr><tr><td><b>Conectividad</b></td><td>Se espera disponibilidad de Internet para funciones externas; algunas funciones pueden operar localmente</td></tr></tbody></table>
+<p>En el futuro, podrían incorporarse otros perfiles como profesores, tutores o administradores. Sin embargo, la versión actual se centra en el estudiante como principal usuario.</p>
+<h3 id="restricciones">Restricciones</h3>
+<ul>
+<li>El sistema debe ejecutarse sobre Windows o Linux mediante Electron.</li>
+<li>La aplicación requiere Node.js 24.17 o superior.</li>
+<li>PostgreSQL debe estar disponible localmente mediante Docker o mediante la base embebida.</li>
+<li>El puerto predeterminado de PostgreSQL es 5433.</li>
+<li>La estructura de Electron exige separar las responsabilidades entre proceso principal, preload y renderer.</li>
+<li>El renderer no debe acceder directamente a operaciones sensibles del sistema.</li>
+<li>Las credenciales deben administrarse mediante variables de entorno.</li>
+<li>Google Drive requiere credenciales OAuth válidas.</li>
+<li>Spotify requiere credenciales de aplicación y autorización del usuario.</li>
+<li>El envío de correos requiere un servidor SMTP configurado.</li>
+<li>Los modelos locales de IA requieren Ollama y la descarga correspondiente.</li>
+<li>Las funciones de reconocimiento facial requieren permisos de cámara y modelos cargados.</li>
+<li>El instalador se genera con electron-builder: para Windows, un instalador .exe mediante NSIS; para Linux, un paquete AppImage y un paquete .deb.</li>
+<li>La base de datos debe inicializarse con los scripts SQL contenidos en `db/init`.</li>
+</ul>
+<h3 id="suposiciones-y-dependencias">Suposiciones y dependencias</h3>
+<h4>Suposiciones</h4>
+<ul>
+<li>El usuario dispone de una computadora compatible compatible con Windows y Linux..</li>
+<li>El usuario cuenta con permisos para instalar aplicaciones y utilizar Docker o PostgreSQL.</li>
+<li>El usuario proporcionará un correo válido para la verificación y recuperación de cuentas.</li>
+<li>Los usuarios utilizarán principalmente el sistema en su idioma español.</li>
+<li>Las integraciones externas son opcionales, salvo que se utilicen sus funciones específicas.</li>
+<li>Los datos locales se conservarán mientras exista el perfil de usuario y no sea eliminada la aplicación o su base de datos.</li>
+</ul>
+<h4>Dependencias</h4>
+<ul>
+<li>Electron y electron vite.</li>
+<li>React y React Router.</li>
+<li>TypeScript.</li>
+<li>PostgreSQL.</li>
+<li>Node.js.</li>
+<li>Docker Desktop o base PostgreSQL embebida.</li>
+<li>Zod para validación de DTO.</li>
+<li>pg para la conexión con PostgreSQL.</li>
+<li>bcrypt para el manejo de contraseñas.</li>
+<li>Nodemailer para comunicaciones por correo.</li>
+<li>Google APIs o la integración implementada con Google Drive.</li>
+<li>API de Spotify.</li>
+<li>face api para reconocimiento facial.</li>
+<li>PDF.js, PDF lib, Mammoth y ExcelJS para documentos.</li>
+<li>TipTap para edición de texto.</li>
+<li>Ollama y servicios compatibles con IA.</li>
+</ul>
+<h3 id="requisitos-futuros">Requisitos futuros</h3>
+<p>Los siguientes elementos se consideran mejoras potenciales y deben confirmarse antes de incorporarse como requisitos definitivos:</p>
+<ul>
+<li>Sincronización completa en dispositivos móviles.</li>
+<li>Mayor cantidad de métodos de estudio.</li>
+<li>Integración con plataformas educativas.</li>
+<li>Soporte multi idioma.</li>
+<li>Mejoras en la privacidad y administración de datos biométricos.</li>
+</ul>
+<h2 id="requisitos-especificos">Requisitos específicos</h2>
+<h3 id="interfaces-externas">Interfaces Externas</h3>
+<h4>Interfaz de usuario</h4>
+<ol>
+<li>Interfaz clara y consistente, con menú lateral y barra superior a todas las pantallas.</li>
+<li>Mensaje de error entendibles.</li>
+<li>Panel de ayuda contextual accesible desde la barra superior.</li>
+<li>Configuración personalizada por usuario.</li>
+<li>Accesibilidad: compatibilidad con lectores de pantallas, navegable por teclado, temas de alto contraste, escala de fuente, comando de voz y lectura en voz alta en documentos.</li>
+<li>Notificaciones dentro de la aplicación.</li>
+<li>La interfaz deberá ser responsive, es decir, el sistema deberá adaptar la disposición de la interfaz al tamaño de la ventana, manteniendo todas las funciones accesibles desde un tamaño mínimo de 760px x 540px hasta pantalla completa..</li>
+<li>El sistema deberá permitir acceder a un dashboard con accesos rápidos a material, recordatorios, calendario y estadísticas.</li>
+</ol>
+<h4>Interfaz de hardware</h4>
+<ol>
+<li>El sistema deberá ejecutarse en una computadora de escritorio o notebook con Windows o Linux.</li>
+<li>El sistema deberá utilizar la cámara web del equipo para registrar, actualizar y reconocer el rostro del usuario en el inicio de sesión facial.</li>
+<li>El sistema deberá utilizar el micrófono del equipo para recibir los comandos de voz.</li>
+<li>El sistema deberá utilizar los parlantes o auriculares del equipo para la lectura de documentos en voz alta.</li>
+<li>El sistema deberá permitir controlar la reproducción de Spotify, que suena en la aplicación Spotify del usuario (en el mismo equipo u otro dispositivo), no en Syntra.</li>
+<li>El sistema deberá poder operarse completamente con teclado, sin requerir mouse.</li>
+<li>Para usar la IA local, el equipo deberá contar con memoria, almacenamiento y capacidad de procesamiento suficientes para ejecutar el modelo Gemma mediante Ollama: 8 GB de RAM, 10 GB de espacio libre en disco y una CPU de 64 bits con soporte AVX2.</li>
+</ol>
+<h4>Interfaz de software</h4>
+<ol>
+<li>El sistema deberá comunicarse con Supabase (Auth, base de datos mediante funciones remotas, Storage y Realtime) para sincronizar proyectos colaborativos: cambios versionados, archivos de hasta 50 MB, bloqueos de edición, membresías e invitaciones.</li>
+<li>El sistema deberá integrarse con Google Drive API v3 para subir archivos de Office (.docx, .dotx, .xlsx, .xltx, .pptx, .potx), convertirlos a Google Docs, Sheets o Slides y traer la versión actual como archivo de Office.</li>
+<li>El sistema deberá integrarse con Google Calendar API v3 para mantener un calendario propio de Syntra, creando, actualizando y borrando eventos sin duplicarlos.</li>
+<li>La autorización con Google y Spotify deberá usar OAuth 2.0; con Spotify, el flujo Authorization Code con PKCE y los permisos de lectura y control de reproducción y de lectura de la biblioteca.</li>
+<li>El sistema deberá integrarse con la Spotify Web API para controlar la reproducción del Spotify del usuario, que debe estar abierto y, para los controles, con cuenta Premium.</li>
+<li>El sistema deberá integrarse con GPT-5-mini (Azure OpenAI/Foundry) como IA en línea, con texto e imágenes y salida en JSON estructurado.</li>
+<li>El sistema deberá integrarse con Ollama y un modelo Gemma como IA local, con el mismo formato.</li>
+<li>El sistema deberá usar PostgreSQL como base de datos local.</li>
+<li>El sistema deberá usar el cifrado del sistema operativo (Electron safeStorage) para proteger los tokens de acceso.</li>
+<li>El sistema deberá abrir el navegador del sistema para las autorizaciones y registrar el protocolo proyecto-sync:// para las invitaciones.</li>
+</ol>
+<h4>Interfaz de comunicaciones</h4>
+<ol>
+<li>Toda comunicación con servicios externos (Supabase, Google, Spotify, Azure) deberá usar HTTPS o WSS. Quedan fuera de este requisito, por no salir del equipo, la redirección local</li>
+<li>0.0.1 de la autorización de Spotify y la comunicación con la IA local.</li>
+<li>La autorización deberá recibirse en un servidor local temporal, con un límite de 3 minutos.</li>
+<li>El sistema deberá renovar los tokens de acceso antes de que venzan y reintentar una vez ante un rechazo por vencimiento. Los tokens no deberán ser accesibles desde la interfaz.</li>
+<li>El sistema deberá recibir avisos de cambios y bloqueos de proyectos en tiempo real mediante la conexión persistente de Supabase.</li>
+<li>El envío de cambios deberá realizarse en lotes y ser seguro ante reintentos, sin duplicar cambios.</li>
+<li>El sistema deberá informar el estado de la conexión con el servidor, rechazar las operaciones remotas sin conexión sin cerrarse y mostrar mensajes comprensibles ante límites del servicio.</li>
+<li>El sistema deberá verificar la disponibilidad de cada proveedor de IA antes de usarlo y seleccionar automáticamente uno disponible. Hoy esto es: la en línea requiere clave configurada, y la local requiere Ollama en ejecución y el modelo instalado.</li>
+<li>El sistema deberá permitir al usuario cancelar una solicitud de IA en curso.</li>
+<li>El sistema deberá limitar el tiempo de espera de la IA local (120 s por defecto) y tratar el vencimiento como error de red, informándolo al usuario.</li>
+<li>El sistema deberá mostrar en Ajustes el estado de la IA local (Ollama en ejecución y modelo instalado) y permitir deshabilitarla.</li>
+</ol>
+<h3 id="funciones">Funciones</h3>
+<p>Las funciones se organizan por objetos porque el sistema se modela con clases del dominio (usuario, archivo, materia, proyecto, etc.) y cada objeto reúne las funciones que lo manipulan, lo que facilita trazar cada requerimiento con los casos de uso y las clases.</p>
+<h3 id="usuario-registro-sesion-y-perfil">Usuario (registro, sesión y perfil)</h3>
+<ol>
+<li>El sistema deberá permitir registrar un usuario mediante un formulario de registro, rechazando un correo que ya esté registrado.</li>
+<li>El sistema deberá permitir registrar los datos biométricos del rostro del usuario capturándolos con la cámara, al registrarse o después desde el perfil.</li>
+<li>El sistema deberá verificar el correo del usuario mediante un código de 6 dígitos con vencimiento y no permitir iniciar sesión hasta que el correo esté verificado.</li>
+<li>El sistema deberá permitir iniciar sesión con correo y contraseña, sin informar si el correo existe cuando las credenciales son incorrectas.</li>
+<li>El sistema deberá permitir iniciar sesión mediante reconocimiento facial, rechazando un rostro que no coincida con ninguno registrado y avisando cuando todavía no hay rostros registrados.</li>
+<li>El sistema deberá permitir recuperar la contraseña mediante un código enviado al correo, solo si el usuario existe y su correo está verificado.</li>
+<li>El sistema deberá permitir cambiar la contraseña, validando previamente la contraseña actual.</li>
+<li>El sistema deberá permitir consultar y modificar los datos personales del usuario (nombre, apellido y correo).</li>
+<li>El sistema deberá permitir personalizar el perfil eligiendo un avatar de Syntra y su color (una paleta de 10 colores o el color automático) o subiendo una foto PNG, JPG o WEBP; la foto reemplaza al avatar elegido y viceversa.</li>
+<li>El sistema deberá permitir actualizar los datos biométricos del usuario, previa validación de su contraseña actual.</li>
+<li>El sistema deberá permitir eliminar la cuenta del usuario.</li>
+<li>El sistema deberá permitir cerrar la sesión.</li>
+</ol>
+<h3 id="material-de-estudio">Material de estudio</h3>
+<ol start="13">
+<li>El sistema deberá permitir crear, renombrar, mover y eliminar carpetas. No podrá haber dos elementos con el mismo nombre en una carpeta, una carpeta no podrá moverse dentro de sí misma ni de una de sus subcarpetas, y solo podrá eliminarse una carpeta vacía.</li>
+<li>El sistema deberá permitir subir archivos, validando su tipo, y subir carpetas completas conservando su estructura.</li>
+<li>El sistema deberá guardar en la carpeta de Syntra una copia de los archivos y carpetas subidos y de los documentos creados.</li>
+<li>El sistema deberá extraer y guardar el texto de los archivos subidos, adaptando los caracteres que la base de datos no admite (carácter nulo, símbolos de fuente de PDF, flechas y signos matemáticos), para que la subida no falle y el material pueda buscarse.</li>
+<li>El sistema deberá permitir crear documentos de Word o de texto; si ya existe uno con el mismo nombre y extensión en la carpeta (sin distinguir mayúsculas), agregará un número al nombre, por ejemplo «Notas (2)».</li>
+<li>El sistema deberá permitir renombrar, mover y eliminar archivos; al eliminar un archivo se borra también la copia guardada en la carpeta de Syntra.</li>
+<li>El sistema deberá permitir descargar uno o varios archivos, reemplazando los caracteres que Windows no admite, sin pisar archivos existentes (por ejemplo «Apunte (2).pdf») y, si alguno falla, copiando los demás e informando cuántos fallaron.</li>
+<li>El sistema deberá permitir ver y editar archivos .docx y .pdf en un visor integrado.</li>
+<li>El sistema deberá permitir abrir un archivo con otra aplicación instalada en el equipo.</li>
+<li>El sistema deberá permitir buscar carpetas y archivos mediante texto, tratando los caracteres comodín (% y _) como texto común.</li>
+<li>El sistema deberá permitir asociar una carpeta a una materia, quitarle la asociación y filtrar el material por materia.</li>
+</ol>
+<h3 id="notas-rapidas">Notas rápidas</h3>
+<ol start="24">
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar notas rápidas dentro de una carpeta de material. Cada nota tiene un texto no vacío de hasta 300 caracteres, uno de 4 colores (el primero por defecto) y una posición que el usuario puede arrastrar.</li>
+</ol>
+<h3 id="materias-y-formacion-academica">Materias y formación académica</h3>
+<ol start="25">
+<li>El sistema deberá permitir crear una formación académica.</li>
+<li>El sistema deberá permitir cargar el plan de estudios de una formación a partir de un texto o un archivo, reconociendo años, cuatrimestres y materias anuales, ignorando encabezados y numeración, sin repetir materias y rechazando planes demasiado largos.</li>
+<li>El sistema deberá permitir leer el plan de estudios con IA, a partir de un archivo o de imágenes escaneadas, descartando las materias que no figuran en el plan y quitando una materia de sus propias correlativas, y mostrar el resultado en una lista editable antes de guardarlo.</li>
+<li>El sistema deberá permitir escribir la lista de un plan de estudios. Además deberá permitir copiar un prompt para que una IA externa analice el plan y devuelva la lista estructurada.</li>
+<li>El sistema deberá permitir crear, modificar, listar y eliminar materias.</li>
+<li>El sistema deberá permitir definir las correlativas de una materia.</li>
+<li>El sistema deberá permitir modificar el estado de una materia y recursarla, creando un nuevo cuaderno.</li>
+<li>El sistema deberá permitir crear, modificar, listar y eliminar cuatrimestres.</li>
+<li>El sistema deberá permitir asignar horarios de cursado a un cuatrimestre.</li>
+</ol>
+<h3 id="horarios-de-cursado">Horarios de cursado</h3>
+<ol start="34">
+<li>El sistema deberá permitir registrar, modificar, consultar y eliminar horarios de cursado de una materia.</li>
+<li>El sistema deberá validar que los horarios de cursado no se superpongan.</li>
+</ol>
+<h3 id="cuadernos-y-notas-de-examen">Cuadernos y notas de examen</h3>
+<ol start="36">
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar cuadernos asociados a una materia, eligiendo el cuatrimestre de la cursada; al consultar un cuaderno se calcula y se muestra el promedio de sus notas.</li>
+<li>El sistema deberá permitir cargar notas de examen en un cuaderno.</li>
+</ol>
+<h4>Sesiones de estudio</h4>
+<ol start="38">
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar sesiones de estudio, indicando fecha y objetivos.</li>
+<li>El sistema deberá validar que las sesiones de estudio no se superpongan.</li>
+<li>El sistema deberá permitir iniciar una sesión de estudio con temporizador Pomodoro, pausarla y reanudarla, y finalizarla.</li>
+<li>El sistema deberá permitir configurar la duración de los intervalos de concentración y de descanso de una sesión.</li>
+<li>El sistema deberá verificar las sesiones de estudio atrasadas e informarlas al usuario.</li>
+<li>El sistema deberá mostrar las estadísticas de las sesiones de estudio del período elegido: cantidad de sesiones, minutos estudiados sin contar las pausas, objetivos cumplidos, y totales por mes según la hora local del usuario.</li>
+</ol>
+<h3 id="eventos-calendario-cronograma-y-notificaciones">Eventos, calendario, cronograma y notificaciones</h3>
+<ol start="44">
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar eventos, personales o de un proyecto, con notificación configurable.</li>
+<li>El sistema deberá permitir consultar los eventos en un calendario mensual.</li>
+<li>El sistema deberá mostrar un cronograma semanal (de lunes a domingo) que organice las clases en su día, los eventos con su hora, los eventos de todo el día y las metas en su fecha límite, ajustando el rango horario visible y ubicando lado a lado las actividades simultáneas.</li>
+<li>El sistema deberá notificar los recordatorios de eventos en la fecha programada por el usuario, mediante la aplicación, sin repetir un aviso ya emitido y sin avisar eventos ya iniciados o con las notificaciones desactivadas.</li>
+<li>El sistema deberá permitir consultar las notificaciones recibidas con un contador de no leídas, marcarlas como leídas y silenciar los avisos emergentes en la aplicación.</li>
+</ol>
+<h3 id="metas">Metas</h3>
+<ol start="49">
+<li>El sistema deberá permitir crear, editar, consultar y eliminar metas, personales o de un proyecto.</li>
+<li>El sistema deberá permitir marcar metas como cumplidas.</li>
+<li>El sistema deberá permitir traer las metas del mes anterior al mes actual.</li>
+</ol>
+<h3 id="tareas">Tareas</h3>
+<ol start="52">
+<li>El sistema deberá permitir crear, consultar, modificar y eliminar tareas, personales o de un proyecto; en un proyecto se muestran en un tablero con una columna por miembro y una columna «Sin asignar», y las tareas nuevas quedan al final de su columna.</li>
+<li>El sistema deberá permitir asignar tareas a los miembros de un proyecto, incluidos los lectores, y quitar la asignación, salvo en una tarea ya hecha.</li>
+<li>El sistema deberá permitir repartir las tareas pendientes entre los miembros de un proyecto en forma equitativa, asignando primero a quienes tienen menos carga previa hasta equilibrarla y repartiendo antes las tareas que vencen primero (las que no tienen fecha, al final).</li>
+<li>El sistema deberá permitir marcar tareas como hechas y desmarcarlas; al marcarlas se registra quién y cuándo las completó, no se puede marcar una tarea sin asignar y un lector solo puede marcar las tareas que tiene asignadas.</li>
+</ol>
+<h4>Métodos de estudio</h4>
+<ol start="56">
+<li>El sistema deberá listar los métodos de estudio disponibles.</li>
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar flashcards con anverso y reverso.</li>
+<li>El sistema deberá permitir crear, modificar, consultar y eliminar mazos de flashcards.</li>
+<li>El sistema deberá permitir repasar flashcards con repetición espaciada, registrando la dificultad que indique el usuario.</li>
+<li>El sistema deberá eliminar automáticamente el historial de repeticiones de las flashcards expiradas.</li>
+<li>El sistema deberá permitir crear cuestionarios con preguntas, de forma manual o con IA a partir del material, y resolverlos visualizando los resultados.</li>
+<li>El sistema deberá permitir crear con IA, a partir del material, mapas mentales, y editar, listar, consultar y eliminar los mapas mentales creados.</li>
+<li>El sistema deberá permitir crear guías de preguntas a partir del material, con indicaciones opcionales del usuario.</li>
+<li>El sistema deberá permitir generar resúmenes del material con IA.</li>
+<li>El sistema deberá permitir crear flashcards con IA a partir del material del usuario.</li>
+<li>El sistema deberá mostrar el contenido generado por IA para que el usuario lo revise y lo edite antes de guardarlo.</li>
+</ol>
+<h3 id="asistente-de-ia">Asistente de IA</h3>
+<ol start="67">
+<li>El sistema deberá seleccionar automáticamente la IA en línea cuando haya conexión y esté disponible, y la IA local cuando no la haya.</li>
+<li>El sistema deberá pasar al proveedor de respaldo cuando el principal falle por cuota excedida, error de red, tiempo agotado o respuesta inválida tras dos intentos, y no volver a consultar a un proveedor que superó su cuota mientras dure un tiempo de espera.</li>
+<li>El sistema deberá exigir a la IA una respuesta en formato estructurado válido y reintentar una vez con el mismo proveedor antes de pasar al siguiente.</li>
+<li>El sistema deberá permitir cancelar una solicitud a la IA en curso, sin consultar a los proveedores de respaldo.</li>
+<li>El sistema deberá neutralizar en el material y en el historial las instrucciones que intenten alterar el comportamiento de la IA.</li>
+<li>El sistema deberá permitir conversar con un asistente de IA a partir del material del usuario, y crear, listar, consultar, renombrar y eliminar conversaciones conservando su historial; al enviar un mensaje se recorta el historial enviado a la IA.</li>
+</ol>
+<h3 id="gestion-de-proyectos">Gestión de proyectos</h3>
+<ol start="73">
+<li>El sistema deberá permitir crear un proyecto, quedando el usuario como propietario y creándose una carpeta raíz de material con el nombre del proyecto; si no hay conexión, el proyecto se usa de forma local y se publica automáticamente al recuperarla, obteniendo su enlace de invitación.</li>
+<li>El sistema deberá permitir unirse a un proyecto mediante un enlace de invitación, solo si el usuario fue invitado y hay conexión, sin duplicar un proyecto ya unido y descargando todo su contenido.</li>
+<li>El sistema deberá permitir modificar un proyecto; al cambiar su nombre, se actualiza también su carpeta raíz y el cambio llega a los demás miembros.</li>
+<li>El sistema deberá permitir al propietario eliminar un proyecto, borrándolo de la base de datos de todos los miembros y eliminando sus archivos del servidor. Los demás miembros deberán poder conservar una copia local.</li>
+<li>El sistema deberá permitir crear, consultar, editar y eliminar las categorías de evento de un proyecto.</li>
+<li>El sistema deberá permitir crear, mover, renombrar y eliminar carpetas y archivos en el material de un proyecto, con un tamaño máximo de 50 MB por archivo; los lectores solo pueden consultarlo en modo lectura.</li>
+<li>El sistema deberá validar, antes de cada operación sobre un proyecto, que el rol del usuario la permita según la tabla de permisos de la sección 3.5, mostrando deshabilitadas las operaciones no permitidas.</li>
+<li>El sistema deberá generar estadísticas de proyectos: tareas, metas del mes, aporte de cada integrante y tareas hechas por mes, considerando solo los proyectos en los que el usuario sigue activo.</li>
+</ol>
+<h3 id="miembros-de-un-proyecto">Miembros de un proyecto</h3>
+<ol start="81">
+<li>El sistema deberá asignar a cada miembro de un proyecto uno de estos roles: propietario, editor o lector.</li>
+<li>El sistema deberá permitir consultar los miembros de un proyecto con su nombre, correo, rol y estado (Activo, Pendiente o Inactivo), sin contar como miembros a los invitados pendientes.</li>
+<li>El sistema deberá permitir invitar a un miembro por correo electrónico, validando el formato del correo, rechazando a quien ya es miembro y exigiendo conexión y que el proyecto esté publicado; si el envío falla, el miembro no queda pendiente. Volver a invitar a un miembro quitado lo deja Pendiente y no lo duplica.</li>
+<li>El sistema deberá permitir cancelar invitaciones pendientes, de modo que el enlace deje de ser válido.</li>
+<li>El sistema deberá permitir cambiar el rol de un miembro, sin modificar el del propietario y exigiendo conexión.</li>
+<li>El sistema deberá permitir consultar un proyecto y sus invitaciones, y buscar y ordenar los proyectos en los que el usuario es miembro activo.</li>
+<li>El sistema deberá permitir quitar a un miembro de un proyecto, sin poder quitar al propietario y exigiendo conexión; el miembro pierde el acceso y el proyecto desaparece de su lista al sincronizar.</li>
+<li>El sistema deberá permitir abandonar un proyecto, eliminando su copia local; el propietario solo puede abandonarlo después de transferir la propiedad.</li>
+<li>El sistema deberá permitir transferir la propiedad de un proyecto a otro miembro, quien obtiene todos los permisos del propietario.</li>
+</ol>
+<h3 id="sincronizacion-edicion-compartida-y-conflictos">Sincronización, edición compartida y conflictos</h3>
+<ol start="90">
+<li>El sistema deberá registrar en una cola local cada cambio hecho en un proyecto, incluso sin conexión.</li>
+<li>El sistema deberá sincronizar automáticamente los proyectos, enviando los cambios pendientes en el orden en que se hicieron y recibiendo en pocos segundos los de los demás miembros, sin duplicar elementos ni reiniciar la aplicación.</li>
+<li>El sistema deberá informar cuándo se pierde y cuándo se recupera la conexión, sincronizar al recuperarla y, si el servidor no está disponible, conservar los datos locales y reintentar automáticamente.</li>
+<li>El sistema deberá, al editar un elemento compartido, adquirir un bloqueo temporal, renovarlo mientras se edita y liberarlo al terminar; si otro miembro lo tiene, el elemento se abre en solo lectura indicando quién lo está editando, y lo mismo ocurre con los lectores y sin conexión.</li>
+<li>El sistema deberá mantener el bloqueo ante un corte breve de conexión y, si se pierde, conservar los cambios en el equipo y detectar el conflicto.</li>
+<li>El sistema deberá guardar una nueva versión remota solo si se basa en la versión vigente, y detectar un conflicto de edición cuando la versión base esté desactualizada, sin sobrescribir la versión confirmada.</li>
+<li>El sistema deberá permitir listar y resolver los conflictos de edición eligiendo la versión local, la remota o, en textos, una mezcla; solo se resuelve de a un miembro por vez, prevalece la primera resolución, el archivo queda en solo lectura hasta resolverse y el conflicto pendiente se conserva al reiniciar.</li>
+<li>El sistema deberá resolver los conflictos de las entidades (metas, tareas, eventos) sin panel de resolución conservando la modificación más reciente.</li>
+</ol>
+<h3 id="integracion-con-google">Integración con Google</h3>
+<ol start="98">
+<li>El sistema deberá permitir conectar y desconectar la cuenta de Google del usuario con su autorización, sin volver a pedirla mientras el acceso siga vigente.</li>
+<li>El sistema deberá permitir sincronizar un archivo de Office con Google Drive, convirtiéndolo a Google Docs, Sheets o Slides, y abrirlo en Google.</li>
+<li>El sistema deberá permitir traer desde Google Drive la versión actual de un archivo reemplazando la copia local.</li>
+<li>El sistema deberá sincronizar con Google Calendar, en un calendario propio de Syntra y sin duplicar elementos, los eventos, los parciales, las sesiones de estudio, las clases (semanales hasta el fin del cuatrimestre, sin los feriados) y las metas (de todo el día).</li>
+<li>El sistema deberá permitir configurar si se traen cambios desde Google y traerlos.</li>
+<li>El sistema deberá permitir ver otros calendarios de Google y elegir los visibles, previo permiso de lectura, y abrir un evento en Google.</li>
+</ol>
+<h3 id="spotify">Spotify</h3>
+<ol start="104">
+<li>El sistema deberá permitir vincular y desvincular la cuenta de Spotify del usuario.</li>
+<li>El sistema deberá mostrar la reproducción actual de Spotify: pista, contexto y dispositivo.</li>
+<li>El sistema deberá permitir controlar la reproducción de Spotify: reproducir, pausar, pasar a la siguiente pista y volver a la anterior.</li>
+<li>El sistema deberá indicar si la pista actual está guardada en la biblioteca de Spotify del usuario.</li>
+</ol>
+<h3 id="copia-de-seguridad">Copia de seguridad</h3>
+<ol start="108">
+<li>El sistema deberá permitir crear una copia de seguridad cifrada de toda la aplicación (datos y archivos del usuario) y guardarla en la computadora o subirla a Google Drive.</li>
+<li>El sistema deberá permitir configurar copias de seguridad automáticas con una frecuencia semanal, guardándolas en el destino elegido.</li>
+<li>El sistema deberá permitir restaurar una copia de seguridad desde un archivo o desde Google Drive, descifrándola y verificándola antes y conservando los datos existentes en el equipo.</li>
+</ol>
+<h3 id="bienestar">Bienestar</h3>
+<ol start="111">
+<li>El sistema deberá medir el tiempo que el usuario permanece en la aplicación y recomendarle hacer una pausa o dejar de usarla cuando lo supere las 6 sh y las 8 hs.</li>
+<li>El sistema deberá advertir al usuario cuando tenga muchas sesiones de estudio o repasos de flashcards programados para un mismo día y recomendarle reorganizarlos cuando se superan las 6 hs.</li>
+</ol>
+<h3 id="modo-voz-y-accesibilidad">Modo voz y accesibilidad</h3>
+<ol start="113">
+<li>El sistema deberá permitir activar y desactivar el modo voz; la elección se pregunta al usuario nuevo en la bienvenida y se recuerda por usuario.</li>
+<li>El sistema deberá narrar con la voz de Syntra (es-AR) el nombre de cada pantalla, el elemento enfocado (botones, enlaces, carpetas y casillas) y lo que el usuario escribe, sin leer nunca las letras de una contraseña; una frase nueva interrumpe a la anterio.</li>
+<li>El sistema deberá permitir responder las confirmaciones por voz o por teclado (Tab para sí y Escape para no).</li>
+<li>El sistema deberá interpretar comandos de voz con variantes y sinónimos y responder que no entendió cuando el comando no es soportado.</li>
+<li>El sistema deberá permitir leer documentos en voz alta, con pausa, continuación, cambio de página y detención al cerrar el visor, y avisar si el archivo no tiene texto.</li>
+<li>El sistema deberá guiar por voz el inicio de sesión facial indicando una sola corrección por vez, desde la perspectiva real del usuario y sin repetir el mismo mensaje.</li>
+</ol>
+<h3 id="requisitos-de-rendimiento">Requisitos de Rendimiento</h3>
+<h4>Carga esperada</h4>
+<ol>
+<li>El sistema será una aplicación de escritorio local, por lo que no se definen terminales. Cada instalación operará con un usuario activo a la vez.</li>
+<li>El sistema deberá soportar cómo mínimo 4 miembros trabajando simultáneamente en un mismo proyecto colaborativo.</li>
+</ol>
+<h4>Tiempos de respuesta</h4>
+<ol>
+<li>El sistema deberá responder a las acciones comunes en 1 a 2 segundos.</li>
+<li>El sistema deberá ejecutar la búsqueda local sin bloquear la interfaz.</li>
+<li>El sistema deberá completar el inicio de sesión facial en no más de 3 segundos una vez capturado el rostro.</li>
+<li>El sistema deberá sincronizar los cambios de un proyecto en no más de 10 segundos en condiciones normales de conexión.</li>
+<li>La IA local deberá responder en un máximo de 120 segundos; pasado ese tiempo, se interrumpirá y se informará al usuario.</li>
+<li>Durante una solicitud de IA, el sistema deberá mostrar que está en progreso y permitir cancelarla.</li>
+<li>El sistema deberá emitir los recordatorios con una demora máxima de 1 minuto respecto de la hora programada.</li>
+<li>El sistema deberá enviar los recordatorios por correo con una demora máxima de 15 minutos.</li>
+</ol>
+<h4>Requisitos de datos</h4>
+<ol>
+<li>Los archivos subidos a un proyecto colaborativo no podrán superar 50 MB.</li>
+<li>El sistema deberá enviar los cambios de proyectos en lotes de hasta 200 y recibirlos en bloques de hasta 1000.</li>
+<li>Los archivos mayores a 10 MB que se traigan desde Google Drive deberán obtenerse por el mecanismo alternativo de la API; si aun así no pudieran obtenerse, el sistema informará que el archivo es demasiado grande.</li>
+<li>El bloqueo de edición de un elemento compartido vencerá a los 120 segundos si no se renueva.</li>
+<li>El historial de repeticiones de cada flashcard deberá conservarse durante 60 días.</li>
+<li>El volumen esperado por usuario es de cientos de archivos, cientos a miles de flashcards y cientos de eventos por cuatrimestre. La frecuencia de uso esperada es diaria.</li>
+</ol>
+<h3 id="restricciones-de-diseno">Restricciones de Diseño</h3>
+<h4>Tecnologías</h4>
+<ol>
+<li>El sistema deberá desarrollarse con Electron [45.2.3], Node.js [24.17], PostgreSQL [18.6] y TypeScript [5.9].</li>
+<li>La interfaz se construirá con React [18.3.1].</li>
+<li>El sistema deberá ejecutarse de forma nativa en Windows y Linux.</li>
+<li>La sincronización de los proyectos compartidos se hará con Supabase.</li>
+<li>La inteligencia artificial usará Azure OpenAI (GPT-5 mini) con internet y Gemma con Ollama sin internet.</li>
+</ol>
+<h4>Herramientas</h4>
+<ol>
+<li>Diseño de la interfaz: Figma.</li>
+<li>Diagramas: Draw.io .</li>
+<li>Control de versiones: Git, con el repositorio alojado en Syntra.</li>
+<li>Pruebas: Vitest.</li>
+<li>Empaquetado: electron-builder.</li>
+</ol>
+<h4>Arquitectura</h4>
+<ol>
+<li>El proceso principal de la aplicación deberá concentrar el acceso a los servicios externos y a los tokens; la interfaz no deberá acceder a ellos.</li>
+<li>La lógica de negocio deberá estar separada de la persistencia.</li>
+<li>La sincronización con el servidor deberá estar detrás de interfaces (sincronización, bloqueos y avisos) implementadas en un único adaptador, de modo que cambiar de proveedor requiera sólo un adaptador nuevo.</li>
+<li>Los proveedores de IA (en línea y local) deberán implementar una interfaz común y devolver la respuesta en JSON con un esquema definido.</li>
+<li>Los datos de uso diario deberán residir en la base local, para permitir el funcionamiento sin conexión.</li>
+<li>Los elementos compartidos entre usuarios (nodos, archivos, eventos, metas, tareas y categorías) deberán identificarse con un identificador global único, independiente del identificador local de cada instalación.</li>
+</ol>
+<h4>Servicios de terceros</h4>
+<ol>
+<li>Los controles de Spotify dependen de que Spotify esté abierto y de una cuenta Premium.</li>
+<li>La integración con Google Drive se limitará a archivos de Word, Excel y PowerPoint y sus plantillas.</li>
+<li>La integración con Google Calendar operará solo sobre el calendario creado por Syntra.</li>
+<li>La autorización de Spotify se recibirá en un puerto local configurable, que no deberá estar ocupado.</li>
+<li>El acceso del cliente a Supabase usará una clave pública; la protección de los datos recaerá en las políticas de acceso del servidor.</li>
+<li>Las credenciales y direcciones de los servicios (Spotify, Azure, Supabase) se tomarán de un archivo de configuración.</li>
+</ol>
+<h4>Privacidad y estándares</h4>
+<ol>
+<li>El sistema no deberá almacenar fotografías del rostro; solo plantillas biométricas (embeddings) cifradas.</li>
+<li>El código deberá respetar las convenciones del proyecto: nombres iguales a los de los diagramas, comentario previo a cada función o clase, métodos ordenados por importancia y comentarios que comiencen con espacio y mayúscula.</li>
+<li>La interfaz de la aplicación toma de referencia el estándar WCAG 2.1 nivel AA.</li>
+</ol>
+<h3 id="atributos-del-sistema">Atributos del Sistema</h3>
+<h3 id="seguridad">Seguridad</h3>
+<h4>Autenticación</h4>
+<ol>
+<li>El sistema deberá exigir usuario y contraseña, con contraseña de al menos 8 caracteres, con mayúsculas y caracteres especiales.</li>
+<li>El sistema deberá verificar el correo con un código de 6 dígitos con vencimiento, y no permitir iniciar sesión, recuperar ni cambiar la contraseña hasta que el correo esté verificado.</li>
+<li>El sistema deberá permitir el inicio de sesión por reconocimiento facial como alternativa.</li>
+<li>El sistema deberá almacenar las contraseñas únicamente como hash.</li>
+</ol>
+<h4>Datos</h4>
+<ol>
+<li>El sistema deberá aislar los datos y la configuración de cada usuario.</li>
+<li>El sistema deberá proteger los tokens de acceso a Google y Spotify con el cifrado del sistema operativo, y no deberá guardarlos sin cifrar si ese cifrado no está disponible.</li>
+<li>Toda comunicación con servicios externos deberá cumplir lo indicado en Interfaces Externas, Interfaz de Comunicaciones.</li>
+</ol>
+<h4>Autorización</h4>
+<ol>
+<li>Los datos remotos de un proyecto solo serán accesibles para sus miembros, y el servidor deberá hacer cumplir esa restricción.</li>
+<li>El ingreso a un proyecto requerirá una invitación (código de acceso por mail).</li>
+<li>Los permisos en proyectos serán los siguientes:</li>
+</ol>
+<table class="t perm"><thead><tr><th>Acción</th><th>Propietario</th><th>Editor</th><th>Lector</th></tr></thead><tbody>
+<tr class="grupo"><td colspan="4">Tareas</td></tr>
+<tr><td>Consultar tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Crear tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Editar tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Marcar tareas como hechas o pendientes</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Asignar tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Repartir tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar tareas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr class="grupo"><td colspan="4">Material del proyecto</td></tr>
+<tr><td>Ver archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Subir archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Renombrar archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Mover archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Editar el contenido de los archivos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Consultar conflictos de edición</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Resolver conflictos de edición</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Crear carpetas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Renombrar carpetas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Mover carpetas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar carpetas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr class="grupo"><td colspan="4">Eventos</td></tr>
+<tr><td>Crear eventos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Editar eventos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar eventos</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr class="grupo"><td colspan="4">Metas</td></tr>
+<tr><td>Crear metas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Editar metas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Consultar metas</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Marcar metas como cumplidas o pendientes</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar metas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Copiar metas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr class="grupo"><td colspan="4">Proyecto y miembros</td></tr>
+<tr><td>Invitar miembros</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Cambiar el rol de un miembro</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Cancelar invitaciones</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Quitar miembros</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Consultar miembros</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Consultar las invitaciones del proyecto</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Modificar el proyecto</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar el proyecto</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+<tr><td>Consultar el proyecto</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Sincronizar el proyecto</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr class="grupo"><td colspan="4">Categorías</td></tr>
+<tr><td>Consultar categorías</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+<tr><td>Crear categorías</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Editar categorías</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+<tr><td>Eliminar categorías</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+</tbody></table>
+<h3 id="fiabilidad">Fiabilidad</h3>
+<ol>
+<li>El sistema deberá manejar los errores sin cerrarse, mostrando un mensaje comprensible.</li>
+<li>El sistema deberá conservar la integridad de la base de datos ante cierres inesperados.</li>
+<li>El sistema deberá contar con copia de seguridad, exportación, importación y restauración de datos.</li>
+<li>Ante fallas de red, el sistema deberá reintentar las operaciones de sincronización sin duplicar cambios.</li>
+<li>El sistema deberá impedir que una versión desactualizada sobrescriba una ya confirmada, mediante bloqueos de edición y control de versión.</li>
+<li>El sistema deberá registrar en una cola local persistente cada cambio hecho en un proyecto colaborativo, incluso sin conexión, y enviarlo al servidor en lotes al sincronizar el proyecto con conexión disponible. Un cambio se marcará como enviado únicamente cuando el servidor lo acepte.</li>
+<li>El sistema deberá distinguir los errores de la IA (falta de clave, red, respuesta inválida) y mostrar un mensaje adecuado para cada uno.</li>
+</ol>
+<h4>Disponibilidad</h4>
+<ol>
+<li>El sistema deberá funcionar sin internet en la gestión de material, la lectura de documentos, el Pomodoro y la búsqueda local.</li>
+<li>Sin conexión, el sistema deberá degradarse de forma controlada: continuar con las funciones locales, informar cuáles no están disponibles y usar la IA local en lugar de la IA en línea.</li>
+<li>El sistema deberá informar al usuario el estado de la conexión con el servidor de proyectos.</li>
+</ol>
+<h4>Mantenibilidad</h4>
+<ol>
+<li>El código deberá respetar las convenciones de Restricciones de diseño, Privacidad y Estándares.</li>
+<li>Cada módulo deberá contar con pruebas unitarias.</li>
+<li>Los servicios externos deberán quedar detrás de interfaces, según Restricciones de diseño, Arquitectura.</li>
+</ol>
+<h4>Portabilidad</h4>
+<ol>
+<li>El sistema deberá funcionar en Windows y Linux.</li>
+<li>El sistema deberá distribuirse con un instalador o paquete ejecutable para cada sistema.</li>
+</ol>
+<h4>Usabilidad</h4>
+<ol>
+<li>Un usuario nuevo deberá poder completar las tareas básicas sin ayuda externa.</li>
+<li>Los requisitos concretos de interfaz y accesibilidad se encuentran en Interfaces Externas, Interfaz de Usuario.</li>
+</ol>
+<h3 id="otros-requisitos">Otros Requisitos</h3>
+<h4>Ética de la IA</h4>
+<ol>
+<li>El sistema deberá informar al usuario cuándo una función usa IA y qué datos se envían: con la IA en línea, el texto y las imágenes de los documentos se envían a Azure; con la IA local, no salen del equipo.</li>
+<li>El sistema deberá indicar cuándo se usa la IA local y que sus respuestas pueden ser menos precisas.</li>
+<li>El sistema deberá incluir una explicación breve del criterio de las recomendaciones.</li>
+<li>El sistema deberá mostrar el contenido generado por IA para que el usuario lo revise y edite antes de guardarlo.</li>
+</ol>
+<h4>Privacidad</h4>
+<ol>
+<li>El sistema deberá informar al usuario que se almacena una plantilla biométrica cifrada y permitir actualizarla o eliminarla.</li>
+<li>Al eliminar la cuenta, el sistema deberá eliminar los datos del usuario, incluida su plantilla biométrica.</li>
+<li>El sistema deberá informar que las credenciales de la cuenta se usan también para la sincronización de proyectos.</li>
+<li>El tratamiento de datos personales deberá ajustarse a la Ley 25.326 de Protección de Datos Personales.</li>
+</ol>
+<h4>Instalación y documentación</h4>
+<ol>
+<li>El sistema deberá contar con una guía de instalación y configuración, incluidas las credenciales y el modelo de IA local.</li>
+<li>La interfaz del sistema estará en español.</li>
+<li>El uso de las APIs de Google, Spotify y Azure deberá respetar sus términos de uso.</li>
+</ol>
+<h2 id="requerimientos-no-funcionales">Requerimientos no funcionales</h2>
+<h3 id="seguridad-y-robustez">Seguridad y Robustez</h3>
+<ol>
+<li>El sistema deberá almacenar las plantillas biométricas o embeddings faciales sin almacenar fotografías utilizadas para el reconocimiento facial.</li>
+<li>El sistema deberá permitir autenticación alternativa mediante correo electrónico y contraseña.</li>
+<li>El sistema deberá almacenar las contraseñas utilizando algoritmos hash seguros.</li>
+<li>El sistema deberá permitir cerrar la sesión activa de un usuario.</li>
+<li>El sistema deberá proteger los tokens de acceso a servicios externos mediante cifrado.</li>
+<li>Las comunicaciones con proveedores externos deberán utilizar canales seguros como HTTPS o WSS.</li>
+</ol>
+<h3 id="usabilidad-y-experiencia-de-usuario">Usabilidad y experiencia de Usuario</h3>
+<ol start="7">
+<li>El sistema deberá presentar una interfaz consistente en todas las pantallas.</li>
+<li>El sistema deberá utilizar componentes y estilos reutilizables para mantener una apariencia uniforme.</li>
+<li>El sistema deberá mostrar mensajes de error comprensibles ante operaciones incorrectas.</li>
+<li>El sistema deberá ofrecer ayuda contextual para las funcionalidades principales.</li>
+<li>El sistema deberá permitir personalizar la apariencia mediante modos claro, oscuro y del sistema.</li>
+<li>El sistema deberá permitir seleccionar diferentes paletas de colores.</li>
+<li>El sistema deberá permitir personalizar las preferencias de metas y notificaciones.</li>
+<li>El sistema deberá minimizar las acciones necesarias para realizar operaciones frecuentes.</li>
+</ol>
+<h3 id="accesibilidad">Accesibilidad</h3>
+<ol start="15">
+<li>Los controles principales deberán poder utilizarse mediante teclado.</li>
+<li>El sistema deberá proporcionar navegación asistida mediante flechas en el modo de voz.</li>
+<li>El sistema deberá incorporar atributos ARIA en los controles interactivos.</li>
+<li>El sistema deberá permitir la lectura automática de pantallas mediante síntesis de voz.</li>
+<li>El sistema deberá permitir detectar lectores de pantalla activos.</li>
+<li>El sistema deberá comunicar los cambios de pantalla o estado mediante regiones accesibles.</li>
+<li>El sistema deberá permitir navegar el contenido mediante comandos de voz.</li>
+</ol>
+<h3 id="rendimiento">Rendimiento</h3>
+<ol start="22">
+<li>El sistema deberá utilizar procesos locales para evitar cargar operaciones sensibles en la interfaz.</li>
+<li>El sistema deberá utilizar consultas de PostgreSQL para recuperar datos locales.</li>
+<li>El sistema deberá utilizar índices GIN con pg_trgm para mejorar las búsquedas locales.</li>
+<li>El sistema deberá utilizar transacciones para mantener la consistencia de las operaciones.</li>
+<li>El sistema deberá ejecutar las operaciones largas de inteligencia artificial en segundo plano.</li>
+<li>El sistema deberá utilizar límites de tiempo para evitar esperas indefinidas en proveedores externos.</li>
+</ol>
+<h3 id="confiabilidad-y-robustez">Confiabilidad y robustez</h3>
+<ol start="28">
+<li>El sistema deberá manejar los errores de operaciones sin finalizar inesperadamente su ejecución.</li>
+<li>El sistema deberá confirmar o deshacer las modificaciones realizadas dentro de una transacción.</li>
+<li>El sistema deberá utilizar COMMIT únicamente cuando todas las operaciones de una transacción haya finalizado correctamente.</li>
+<li>El sistema deberá utilizar ROLLBACK cuando una operación dentro de una transacción falle.</li>
+<li>El sistema deberá conservar los datos locales ante la pérdida temporal de conexión con servicios externos.</li>
+<li>El sistema deberá registrar cambios pendientes de sincronización en proyectos compartidos.</li>
+<li>El sistema deberá detectar conflictos producidos durante la edición simultánea.</li>
+<li>El sistema deberá evitar que un usuario sobreescriba cambios realizados por otro usuario.</li>
+<li>El sistema deberá liberar los bloqueos de edición al cerrar la aplicación.</li>
+</ol>
+<h3 id="disponibilidad-y-continuidad-operativa">Disponibilidad y continuidad operativa</h3>
+<ol start="37">
+<li>El sistema deberá permitir utilizar las funciones principales sin conexión a Internet.</li>
+<li>Los datos personales deberán conservarse en una base PostgreSQL local.</li>
+<li>Los proyectos compartidos deberán permitir conservar modificaciones locales realizadas sin conexión.</li>
+<li>Las modificaciones locales pendientes deberán sincronizarse cuando vuelva a estar disponible el servidor.</li>
+<li>Los servicios externos no disponibles deberán utilizar mecanismos de respaldo o degradación controlada.</li>
+<li>El sistema deberá continuar disponible cuando falle un proveedor de inteligencia artificial.</li>
+<li>El sistema deberá utilizar proveedores alternativos ante errores de red, tiempo de espera o falta de cuota.</li>
+</ol>
+<h3 id="compatibilidad-y-portabilidad">Compatibilidad y portabilidad</h3>
+<ol start="44">
+<li>El sistema deberá ejecutarse como una aplicación de escritorio basada en Electron.</li>
+<li>El sistema deberá ser compatible con Windows.</li>
+<li>El sistema deberá incluir un instalador ejecutable mediante electron builder y NSIS.</li>
+<li>El sistema deberá soportar distintas resoluciones de pantalla mediante interfaces responsivas.</li>
+<li>El sistema deberá incluir scripts para ejecutar la aplicación en entornos de desarrollo.</li>
+<li>El sistema deberá permitir la configuración de variables de entorno para conexiones y servicios externos.</li>
+</ol>
+<h3 id="inteligencia-artificial">Inteligencia Artificial</h3>
+<ol start="50">
+<li>El sistema deberá informar al usuario cuando una operación utilice inteligencia artificial.</li>
+<li>El sistema deberá indicar qué proveedor respondió a una solicitud de inteligencia artificial.</li>
+<li>El sistema deberá permitir cancelar solicitudes de inteligencia artificial en ejecución.</li>
+<li>El sistema deberá utilizar proveedores locales o proveedores externos según la configuración disponible.</li>
+<li>El sistema deberá aplicar límites de tiempo a las solicitudes realizadas a proveedores externos.</li>
+<li>El sistema deberá utilizar proveedores de respaldo cuando el proveedor principal no esté disponible.</li>
+<li>El sistema deberá proteger las claves de proveedores externos almacenadas en el equipo.</li>
+<li>Los resultados de inteligencia artificial deberán mostrarse al usuario antes de su utilización o almacenamiento.</li>
+</ol>
+<h4>Mantenibilidad</h4>
+<ol start="58">
+<li>La lógica de negocio deberá mantenerse desacoplada de la persistencia de datos.</li>
+<li>Los casos de uso deberán recibir sus dependencias mediante inyección de dependencias.</li>
+<li>Los servicios externos deberán implementarse mediante clases e interfaces independientes.</li>
+<li>Los módulos deberán organizarse según su funcionalidad dentro del dominio.</li>
+<li>Cada operación principal deberá tener su propio caso de uso.</li>
+<li>Cada módulo deberá mantener pruebas unitarias o pruebas de integración.</li>
+<li>El código deberá utilizar TypeScript para validar tipos y reducir errores.</li>
+<li>Los datos recibidos desde interfaces externas deberán validarse antes de ejecutarse.</li>
+</ol>
+<h3 id="escalabilidad">Escalabilidad</h3>
+<ol start="66">
+<li>El sistema deberá permitir incorporar nuevos módulos sin modificar directamente los módulos existentes.</li>
+<li>El sistema deberá permitir incorporar nuevos casos de uso dentro de cada módulo.</li>
+<li>El sistema deberá admitir nuevos proveedores de inteligencia artificial mediante adaptadores.</li>
+<li>El sistema deberá utilizar interfaces para facilitar la incorporación de nuevas implementaciones.</li>
+<li>El sistema deberá utilizar índices de PostgreSQL para mantener el rendimiento ante el crecimiento de los datos.</li>
+<li>El sistema deberá permitir futuras integraciones mediante servicios y APIs independientes.</li>
+</ol>
+<h2 id="casos-de-uso">Casos de uso</h2>
+<p>Diagrama completo de casos de uso del sistema, con los actores que intervienen.</p>
+<figure class="diag"><button type="button" aria-label="Ampliar diagrama de casos de uso"><img src="diagramas/casos-de-uso.png" alt="Diagrama de casos de uso" loading="lazy"></button><figcaption>Diagrama de casos de uso</figcaption></figure>
+
+  </main>
+</div>
+<footer>
+  <div class="contenedor">
+    <span>Syntra · Seminario Integrador · UTN FRVM · 2026</span>
+    <a href="index.html#docs">Volver a la documentación</a>
+  </div>
+</footer>
+<script src="doc.js"></script>
+</body>
+</html>
