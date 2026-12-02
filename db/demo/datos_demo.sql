@@ -13,6 +13,8 @@
 -- Entrar con:  sofi@syntra.demo / demo1234
 -- Caro y Alba (caro@syntra.demo, alba@syntra.demo, misma contraseña) son las compañeras de proyecto.
 -- Sofi es editora y no propietaria: así los proyectos de demo no se publican en Supabase al entrar.
+-- También trae lo de fin de noviembre: cuatrimestre con horarios, mazos con fecha límite y uno repasado,
+-- una sesión con su mapa mental y cuestionario conectados, y un plan de estudio en el historial del chat.
 
 BEGIN;
 
@@ -33,6 +35,7 @@ DECLARE
   mazo_prob INT; mazo_redes INT; cuest_prob INT; cuest_redes INT; cuest_bd INT; conv INT;
   t_rep INT; t_flash INT; t_mapa INT; t_prac INT;
   i INT;
+  cuat INT; ses_mapa INT;
 BEGIN
   -- Usuarios
   INSERT INTO usuarios (nombre, apellido, apodo, email, password_hash, email_verificado)
@@ -358,9 +361,9 @@ BEGIN
     "titulo": "Distribuciones de probabilidad",
     "preguntas": [
       {"tipo": "opcion_multiple", "enunciado": "¿Qué distribución modela la cantidad de éxitos en n ensayos independientes?", "opciones": ["Binomial", "Poisson", "Normal", "Exponencial"], "indiceCorrecta": 0, "respuesta": null, "explicacion": "La binomial cuenta éxitos en n ensayos con la misma probabilidad p.", "tema": "Binomial"},
-      {"tipo": "opcion_multiple", "enunciado": "¿Cuál es la media de una Poisson con parámetro λ?", "opciones": ["λ²", "λ", "1/λ", "√λ"], "indiceCorrecta": 1, "respuesta": null, "explicacion": "En la Poisson la media y la varianza valen λ.", "tema": "Poisson"},
+      {"tipo": "opcion_multiple", "enunciado": "¿Cuál es la media de una Poisson con parámetro lambda?", "opciones": ["lambda²", "lambda", "1/lambda", "raíz de lambda"], "indiceCorrecta": 1, "respuesta": null, "explicacion": "En la Poisson la media y la varianza valen lambda.", "tema": "Poisson"},
       {"tipo": "completar_seleccion", "enunciado": "La distribución normal estándar tiene media 0 y desvío ___.", "opciones": ["1", "0", "10"], "indiceCorrecta": 0, "respuesta": null, "explicacion": "La normal estándar es N(0, 1).", "tema": "Normal"},
-      {"tipo": "completar_escrito", "enunciado": "Para estandarizar se resta la media y se divide por el ___.", "opciones": [], "indiceCorrecta": null, "respuesta": "desvío", "explicacion": "Z = (X − μ) / σ.", "tema": "Normal"},
+      {"tipo": "completar_escrito", "enunciado": "Para estandarizar se resta la media y se divide por el ___.", "opciones": [], "indiceCorrecta": null, "respuesta": "desvío", "explicacion": "Z = (X - media) / desvío.", "tema": "Normal"},
       {"tipo": "opcion_multiple", "enunciado": "¿Qué distribución modela el tiempo entre llegadas de un proceso de Poisson?", "opciones": ["Uniforme", "Binomial", "Exponencial", "Normal"], "indiceCorrecta": 2, "respuesta": null, "explicacion": "Los tiempos entre eventos de un proceso de Poisson son exponenciales.", "tema": "Exponencial"}
     ]}$j$::jsonb, ARRAY['gptMini'], now() - interval '75 days', m_prob) RETURNING id_material_ia INTO cuest_prob;
 
@@ -444,7 +447,7 @@ BEGIN
   INSERT INTO cuaderno (id_usuario, id_materia, nombre) VALUES
     (sofi, m_prob, 'Probabilidad y Estadística'), (sofi, m_com, 'Comunicaciones de Datos'),
     (sofi, m_bd, 'Bases de Datos'), (sofi, m_numerico, 'Análisis Numérico')
-  ON CONFLICT (id_materia) DO NOTHING;
+  ON CONFLICT DO NOTHING;
 
   INSERT INTO nota (id_cuaderno, tipo, nombre, fecha, nota, estado)
   SELECT c.id_cuaderno, v.tipo, v.nombre, hoy + v.dias, v.nota, v.estado
@@ -479,11 +482,56 @@ BEGIN
   VALUES (sofi, 'Diferencia entre binomial y Poisson', now() - interval '2 days', now() - interval '2 days') RETURNING id_conversacion INTO conv;
   INSERT INTO mensajes_ia (id_conversacion, rol, texto, proveedor, fecha) VALUES
     (conv, 'usuario', '¿Cuándo uso una binomial y cuándo una Poisson?', NULL, now() - interval '2 days'),
-    (conv, 'ia', 'Usá la **binomial** cuando tenés una cantidad fija de ensayos (n) y en cada uno hay éxito o fracaso con la misma probabilidad p. Usá la **Poisson** cuando contás eventos en un intervalo de tiempo o espacio y no hay un número fijo de ensayos, por ejemplo, llamadas por hora. Si n es grande y p chica, la binomial se aproxima con una Poisson de λ = n·p.', 'gptMini', now() - interval '2 days' + interval '20 seconds'),
+    (conv, 'ia', 'Usá la **binomial** cuando tenés una cantidad fija de ensayos (n) y en cada uno hay éxito o fracaso con la misma probabilidad p. Usá la **Poisson** cuando contás eventos en un intervalo de tiempo o espacio y no hay un número fijo de ensayos, por ejemplo, llamadas por hora. Si n es grande y p chica, la binomial se aproxima con una Poisson de lambda = n·p.', 'gptMini', now() - interval '2 days' + interval '20 seconds'),
     (conv, 'usuario', 'Dame un ejemplo de cada una', NULL, now() - interval '2 days' + interval '2 minutes'),
     (conv, 'ia', '**Binomial:** de 10 preguntas de opción múltiple con 4 opciones, ¿cuál es la probabilidad de acertar 3 respondiendo al azar? (n = 10, p = 0,25).
 
-**Poisson:** a una mesa de ayuda llegan en promedio 4 consultas por hora. ¿Cuál es la probabilidad de que lleguen 6 en la próxima hora? (λ = 4).', 'gptMini', now() - interval '2 days' + interval '2 minutes 15 seconds');
+**Poisson:** a una mesa de ayuda llegan en promedio 4 consultas por hora. ¿Cuál es la probabilidad de que lleguen 6 en la próxima hora? (lambda = 4).', 'gptMini', now() - interval '2 days' + interval '2 minutes 15 seconds');
+
+  -- ===== Novedades de fin de noviembre =====
+
+  -- Cuatrimestre actual, con los horarios asignados (así las clases van hasta el fin de la cursada).
+  INSERT INTO cuatrimestre (id_usuario, anio, tipo, fecha_inicio, fecha_fin)
+  VALUES (sofi, extract(year FROM hoy)::int, CASE WHEN en_segundo THEN 'segundo' ELSE 'primero' END,
+          CASE WHEN en_segundo THEN make_date(extract(year FROM hoy)::int, 8, 10) ELSE make_date(extract(year FROM hoy)::int, 3, 9) END,
+          GREATEST(CASE WHEN en_segundo THEN make_date(extract(year FROM hoy)::int, 11, 28) ELSE make_date(extract(year FROM hoy)::int, 7, 10) END, hoy + 21))
+  RETURNING id_cuatrimestre INTO cuat;
+  IF NOT en_segundo THEN
+    INSERT INTO cuatrimestre_receso (id_cuatrimestre, desde, hasta, descripcion)
+    VALUES (cuat, make_date(extract(year FROM hoy)::int, 4, 13), make_date(extract(year FROM hoy)::int, 4, 17), 'Semana de parciales');
+  END IF;
+  UPDATE horarios_cursado h
+     SET id_cuatrimestre = cuat,
+         id_materia = (SELECT m.id_materia FROM materia m WHERE m.id_formacion = f_isi AND m.nombre = h.titulo LIMIT 1)
+   WHERE h.usuario_id = sofi;
+
+  -- Repaso de los mazos: Física ya está repasado; Probabilidad y Redes tienen fecha límite (el parcial).
+  UPDATE decks SET repaso_pausado = TRUE WHERE id_deck = mazo_fisica;
+  UPDATE decks SET repasar_hasta = hoy + 5 WHERE id_deck = mazo_prob;
+  UPDATE decks SET repasar_hasta = hoy + 14 WHERE id_deck = mazo_redes;
+
+  -- La sesión de hoy a la noche usa el mazo de Probabilidad y tiene conectados el mapa mental y el cuestionario.
+  SELECT id_sesion_estudio INTO ses_mapa FROM sesion_estudio WHERE id_usuario = sofi AND nombre = 'Distribuciones para el parcial';
+  UPDATE sesion_estudio SET id_deck = mazo_prob WHERE id_sesion_estudio = ses_mapa;
+  INSERT INTO sesion_estudio_material_ia (id_sesion_estudio, id_material_ia)
+  SELECT ses_mapa, id_material_ia FROM materiales_ia
+   WHERE id_usuario = sofi AND (titulo = 'Variables aleatorias' OR id_material_ia = cuest_prob);
+
+  -- Un plan de estudio guardado en el historial del chat.
+  INSERT INTO conversaciones_ia (id_usuario, titulo, fecha_creacion, fecha_actualizacion)
+  VALUES (sofi, 'Plan para el segundo parcial de Probabilidad', now() - interval '1 day', now() - interval '1 day') RETURNING id_conversacion INTO conv;
+  INSERT INTO mensajes_ia (id_conversacion, rol, texto, proveedor, fecha) VALUES
+    (conv, 'usuario', 'Armame un plan para el segundo parcial de Probabilidad y Estadística: entran distribuciones continuas, intervalos de confianza y pruebas de hipótesis.', NULL, now() - interval '1 day'),
+    (conv, 'ia', '**Plan para el segundo parcial de Probabilidad y Estadística**
+
+**Cómo conviene estudiarlo:** son temas con muchas fórmulas y pasos, así que conviene combinar **flashcards** para las fórmulas y definiciones con **práctica activa** de ejercicios tipo parcial. Un **mapa mental** ayuda a ver cuándo usar cada distribución.
+
+1. **Distribuciones continuas** (60 min): normal, exponencial y uniforme. Repasá con el mazo de Probabilidad y hacé 5 ejercicios de cálculo de probabilidades.
+2. **Intervalos de confianza** (60 min): para la media y para la proporción. Armá una flashcard por fórmula y resolvé 4 ejercicios.
+3. **Pruebas de hipótesis** (90 min): planteo de H0 y H1, error tipo I y II, valor p. Usá el mapa mental para ordenar los pasos.
+4. **Simulacro** (90 min): un parcial viejo completo, con tiempo.
+
+Te dejo las sesiones repartidas en los próximos días para no pasar de 6 horas por día.', 'gptMini', now() - interval '1 day' + interval '25 seconds');
 
   RAISE NOTICE 'Listo: entrá con sofi@syntra.demo / demo1234';
 END $demo$;
